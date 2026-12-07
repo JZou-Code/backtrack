@@ -1,0 +1,114 @@
+import type { MatchMetrics, Side, Teamfight } from '@dota-postgame/shared';
+import { clock, number, signed } from '../format.ts';
+import { sideName } from './teams.ts';
+
+export type EventKind = 'teamfight' | 'tower' | 'roshan' | 'first_blood';
+
+export interface ChartEvent {
+  id: string;
+  kind: EventKind;
+  // The side that gained: more gold in a fight, the tower destroyed, Roshan killed, the first
+  // kill. null when a fight was even.
+  side: Side | null;
+  time: number;
+  // Total deaths in a teamfight. 0 for other events.
+  deaths: number;
+  title: string;
+  facts: string[];
+}
+
+function fightSide(fight: Teamfight): Side | null {
+  if (fight.gold !== null && fight.gold.radiant !== fight.gold.dire) {
+    return fight.gold.radiant > fight.gold.dire ? 'radiant' : 'dire';
+  }
+  if (fight.deaths.radiant !== fight.deaths.dire) {
+    return fight.deaths.radiant < fight.deaths.dire ? 'radiant' : 'dire';
+  }
+  return null;
+}
+
+function fightEvent(fight: Teamfight, index: number): ChartEvent {
+  const side = fightSide(fight);
+  const facts = [`Deaths: Radiant ${fight.deaths.radiant}, Dire ${fight.deaths.dire}`];
+  if (fight.gold !== null) {
+    facts.push(
+      `Gold gained: Radiant ${signed(fight.gold.radiant)}, Dire ${signed(fight.gold.dire)}`,
+    );
+    if (side !== null) {
+      const lead = Math.abs(fight.gold.radiant - fight.gold.dire);
+      facts.push(`${sideName(side)} gained ${number(lead)} more gold`);
+    }
+  } else {
+    facts.push('Gold gained: not in the data');
+  }
+  return {
+    id: `fight-${index}`,
+    kind: 'teamfight',
+    side,
+    time: fight.start,
+    deaths: fight.deaths.radiant + fight.deaths.dire,
+    title: `Teamfight ${clock(fight.start)} to ${clock(fight.end)}`,
+    facts,
+  };
+}
+
+function towerName(tier: number | null, lane: string | null): string {
+  return [tier === null ? null : `tier ${tier}`, lane, 'tower'].filter((p) => p !== null).join(' ');
+}
+
+// Every event the lead chart marks, in time order.
+export function chartEvents(metrics: MatchMetrics): ChartEvent[] {
+  const events: ChartEvent[] = [];
+  if (metrics.teamfights.applies) {
+    metrics.teamfights.value.fights.forEach((fight, index) =>
+      events.push(fightEvent(fight, index)),
+    );
+  }
+  if (metrics.objectives.applies) {
+    const { firstBlood, towersLost, roshanKills } = metrics.objectives.value;
+    if (firstBlood !== null) {
+      const { killer, victim, side } = firstBlood;
+      events.push({
+        id: 'first-blood',
+        kind: 'first_blood',
+        side,
+        time: firstBlood.time,
+        deaths: 0,
+        title: `First blood at ${clock(firstBlood.time)}`,
+        facts:
+          killer === null || victim === null
+            ? ['The players are not in the data']
+            : [`${killer.heroName} killed ${victim.heroName}`],
+      });
+    }
+    for (const lost of ['radiant', 'dire'] as const) {
+      const gainer: Side = lost === 'radiant' ? 'dire' : 'radiant';
+      towersLost[lost].forEach((tower, index) => {
+        const name = towerName(tower.tier, tower.lane);
+        events.push({
+          id: `tower-${lost}-${index}`,
+          kind: 'tower',
+          side: gainer,
+          time: tower.time,
+          deaths: 0,
+          title: `${sideName(lost)} lost a tower at ${clock(tower.time)}`,
+          facts: [`${name.charAt(0).toUpperCase()}${name.slice(1)}`],
+        });
+      });
+    }
+    for (const killer of ['radiant', 'dire'] as const) {
+      roshanKills[killer].forEach((time, index) => {
+        events.push({
+          id: `roshan-${killer}-${index}`,
+          kind: 'roshan',
+          side: killer,
+          time,
+          deaths: 0,
+          title: `${sideName(killer)} killed Roshan at ${clock(time)}`,
+          facts: [],
+        });
+      });
+    }
+  }
+  return events.sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
+}
