@@ -1,0 +1,88 @@
+{
+  "patch_number": "7.36",
+  "patch_name": "7.36",
+  "patch_timestamp": 1716361200,
+  "heroes": [
+    {
+      "hero_id": 1,
+      "subsections": [
+        {
+          "title": "Innate Ability",
+          "style": "innate",
+          "facet": null,
+          "facet_icon": "aghs",
+          "facet_color": "",
+          "abilities": [
+            {
+              "ability_id": 5003,
+              "ability_notes": [
+                {
+                  "indent_level": 1,
+                  "note": "Now is an Innate ability. Passive, can be leveled up with skill points"
+                },
+                {
+                  "indent_level": 1,
+                  "note": "Mana Burned per hit rescaled from 25/30/35/40 to 16/23/30/37/44"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Magebane's Mirror",
+          "style": "hero_facet",
+          "facet": "antimage_magebanes_mirror",
+          "facet_icon": "ricochet",
+          "facet_color": "Purple1",
+          "abilities": [
+            {
+              "ability_id": 7314,
+              "ability_notes": [
+                {
+                  "indent_level": 1,
+                  "note": "Reflects spells when activated"
+                },
+                {
+                  "indent_level": 1,
+                  "note": "Ally: Reflects spells when activated"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mana Thirst",
+          "style": "hero_facet",
+          "facet": "antimage_mana_thirst",
+          "facet_icon": "mana",
+          "facet_color": "Blue3",
+          "general_notes": [
+            {
+              "indent_level": 1,
+              "note": "Grants bonus attack damage when an enemy hero within 2500 range has less than 60% mana, increasing as their mana is depleted further, up to a maximum of 20/45/70 bonus attack damage at 15% mana, in which Anti-Mage gains vision and True Sight of that hero",
+              "icon": "damage"
+            }
+          ]
+        }
+      ],
+      "talent_notes": [
+        {
+          "indent_level": 1,
+          "note": "Level 10 Talent +9 Strength replaced with +10% Counterspell Magic Resistance"
+        }
+      ],
+      "abilities": [
+        {
+          "ability_id": 5004,
+          "ability_notes": [
+            {
+              "indent_level": 1,
+              "note": "Mana Cost increased from 45 to 50"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "success": true
+}

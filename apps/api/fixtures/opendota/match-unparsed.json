@@ -1,0 +1,56 @@
+{
+  "match_id": 9124853730,
+  "start_time": 1796587320,
+  "duration": 2139,
+  "radiant_win": true,
+  "game_mode": 2,
+  "lobby_type": 1,
+  "patch": 61,
+  "version": null,
+  "od_data": {
+    "has_api": true,
+    "has_gcdata": true,
+    "has_parsed": false,
+    "has_archive": false
+  },
+  "radiant_score": 39,
+  "dire_score": 24,
+  "leagueid": 20635,
+  "cluster": 378,
+  "players": [
+    {
+      "player_slot": 0,
+      "account_id": 111111111,
+      "hero_id": 7,
+      "isRadiant": true,
+      "kills": 8,
+      "deaths": 6,
+      "assists": 14,
+      "last_hits": 286,
+      "denies": 4,
+      "gold_per_min": 603,
+      "xp_per_min": 781,
+      "net_worth": 20530,
+      "level": 21,
+      "rank_tier": 80,
+      "hero_damage": 22209
+    },
+    {
+      "player_slot": 128,
+      "account_id": null,
+      "hero_id": 114,
+      "isRadiant": false,
+      "kills": 4,
+      "deaths": 9,
+      "assists": 9,
+      "last_hits": 397,
+      "denies": 10,
+      "gold_per_min": 599,
+      "xp_per_min": 817,
+      "net_worth": 19502,
+      "level": 22,
+      "rank_tier": 80,
+      "hero_damage": 16228
+    }
+  ]
+}

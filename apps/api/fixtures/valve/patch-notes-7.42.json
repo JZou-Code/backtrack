@@ -1,0 +1,198 @@
+{
+  "patch_number": "7.42",
+  "patch_name": "7.42",
+  "patch_timestamp": 1794988800,
+  "general_notes": [
+    {
+      "title": "Global Mechanics",
+      "generic": [
+        {
+          "indent_level": 1,
+          "hide_dot": true,
+          "note": "<span class=\"Subtitle\">Hero Stats</span>"
+        },
+        {
+          "indent_level": 1,
+          "note": "Base hero Health increased from 120 to 200"
+        },
+        {
+          "indent_level": 1,
+          "note": "Health gained per point of Strength decreased from 22 to 20"
+        },
+        {
+          "indent_level": 1,
+          "note": "Magic Resistance gained per point of Intelligence increased from 0.1% to 0.125%",
+          "info": "8 intelligence for 1% magic resistance"
+        },
+        {
+          "indent_level": 1,
+          "hide_dot": true,
+          "note": "<br>"
+        },
+        {
+          "indent_level": 1,
+          "hide_dot": true,
+          "note": "<span class=\"Subtitle\">Gold and Experience</span>"
+        },
+        {
+          "indent_level": 1,
+          "note": "Passive gold per minute no longer scales over game time",
+          "info": "Used to increase from 90 to 111 at 60:00. Now it's a constant 90 gold per minute"
+        },
+        {
+          "indent_level": 1,
+          "note": "Hero kill bounty rescaled",
+          "info": "OLD: 125 + (8 * VictimLevel) + KillstreakFactor<br>NEW: 100 + (10 * VictimLevel) + KillstreakFactor"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "ability_id": -1,
+      "postfix_lines": 1,
+      "title": "Basic Items",
+      "is_general_note": true
+    },
+    {
+      "ability_id": 1951,
+      "postfix_lines": 1,
+      "title": "<span class=\"New\">New Item</span>",
+      "ability_notes": [
+        {
+          "indent_level": 2,
+          "note": "Dropped from Tormentor on every death"
+        },
+        {
+          "indent_level": 2,
+          "note": "Use: Grand Call to Arms. Summons a wave of mega creeps on each of your lanes. The number of creeps depends on the current creep amount in a wave, but always summons at least 1 siege unit and 1 flagbearer on each lane"
+        }
+      ]
+    },
+    {
+      "ability_id": 1123,
+      "postfix_lines": 1,
+      "ability_notes": [
+        {
+          "indent_level": 1,
+          "note": "Restock time decreased from 180s to 150s"
+        }
+      ]
+    }
+  ],
+  "neutral_items": [
+    {
+      "ability_id": -1,
+      "postfix_lines": 2,
+      "title": "Global Changes",
+      "is_general_note": true,
+      "ability_notes": [
+        {
+          "indent_level": 1,
+          "note": "Number of item tiers decreased from 5 to 4"
+        },
+        {
+          "indent_level": 2,
+          "note": "Tier 1 - 0:00"
+        }
+      ]
+    },
+    {
+      "ability_id": 1593,
+      "postfix_lines": 1,
+      "ability_notes": [
+        {
+          "indent_level": 1,
+          "note": "Tiers changed from 2-3 to 3"
+        },
+        {
+          "indent_level": 1,
+          "note": "<font color='#e03e2e'>Damage penalty</font> changed from <font color='#e03e2e'>35/70</font> to <font color='#e03e2e'>70</font>"
+        }
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "hero_id": 1,
+      "talent_notes": [
+        {
+          "indent_level": 1,
+          "note": "Level 10 Talent +200 Mana Void Radius replaced with +10% Mana Break Mana Burned As Damage"
+        },
+        {
+          "indent_level": 1,
+          "note": "Level 10 Talent +3 Health Regeneration replaced with +25% Counterspell Reflected Spell Debuff Duration"
+        }
+      ]
+    },
+    {
+      "hero_id": 2,
+      "hero_notes": [
+        {
+          "indent_level": 1,
+          "note": "Agility gain decreased from 1.7 to 1.5",
+          "icon": "agility"
+        }
+      ],
+      "talent_notes": [
+        {
+          "indent_level": 1,
+          "note": "Level 25 Talent Berserker's Call AoE decreased from +85 to +70",
+          "info": "As a part of the comprehensive Spell Power Reduction"
+        }
+      ],
+      "abilities": [
+        {
+          "ability_id": 5008,
+          "ability_notes": [
+            {
+              "indent_level": 1,
+              "note": "Movement Slow decreased from 18/22/26/30% to 16/19/22/25%",
+              "info": "As a part of the comprehensive Spell Power Reduction"
+            }
+          ]
+        },
+        {
+          "ability_id": 5009,
+          "ability_notes": [
+            {
+              "indent_level": 1,
+              "note": "Attacks that miss Axe (due to evasion, blindness, or uphill disadvantage) now count towards the Counter Helix counter"
+            },
+            {
+              "indent_level": 1,
+              "note": "Aghanim's Scepter Debuff Duration increased from 6s to 7s",
+              "aghanims": "scepter"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "neutral_creeps": [
+    {
+      "name": "npc_dota_neutral_kobold",
+      "localized_name": "Kobold",
+      "neutral_creep_notes": [
+        {
+          "indent_level": 1,
+          "note": "Health increased from 240 to 280"
+        },
+        {
+          "indent_level": 1,
+          "note": "Damage increased from 15-16 to 18-19"
+        },
+        {
+          "indent_level": 1,
+          "note": "Gold Bounty increased from 3-5 to 6-8"
+        },
+        {
+          "indent_level": 1,
+          "note": "XP Bounty increased from 14 to 18"
+        }
+      ]
+    }
+  ],
+  "success": true
+}

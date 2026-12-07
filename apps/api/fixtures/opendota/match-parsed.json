@@ -1,0 +1,152 @@
+{
+  "match_id": 9124853730,
+  "start_time": 1796587320,
+  "duration": 2139,
+  "radiant_win": true,
+  "game_mode": 2,
+  "lobby_type": 1,
+  "patch": 61,
+  "version": 22,
+  "od_data": {
+    "has_api": true,
+    "has_gcdata": true,
+    "has_parsed": true,
+    "has_archive": false
+  },
+  "radiant_score": 39,
+  "dire_score": 24,
+  "leagueid": 20635,
+  "cluster": 378,
+  "players": [
+    {
+      "player_slot": 0,
+      "account_id": 111111111,
+      "hero_id": 7,
+      "isRadiant": true,
+      "kills": 8,
+      "deaths": 6,
+      "assists": 14,
+      "last_hits": 286,
+      "denies": 4,
+      "gold_per_min": 603,
+      "xp_per_min": 781,
+      "net_worth": 20530,
+      "level": 21,
+      "lane": 2,
+      "lane_role": 2,
+      "rank_tier": 80,
+      "hero_damage": 22209,
+      "gold_t": [63, 441, 669, 910],
+      "xp_t": [50, 338, 797, 1238],
+      "lh_t": [0, 3, 7, 11],
+      "dn_t": [0, 2, 4, 4],
+      "purchase_log": [
+        {
+          "time": -89,
+          "key": "branches"
+        },
+        {
+          "time": -89,
+          "key": "ward_observer"
+        },
+        {
+          "time": -89,
+          "key": "branches"
+        }
+      ],
+      "kills_log": [
+        {
+          "time": 568,
+          "key": "npc_dota_hero_bounty_hunter"
+        },
+        {
+          "time": 927,
+          "key": "npc_dota_hero_bounty_hunter"
+        }
+      ],
+      "deaths_log": [
+        {
+          "gold_fed": 286,
+          "time": 234,
+          "gold_lost": 34,
+          "key": "npc_dota_hero_bounty_hunter",
+          "time_dead": 21
+        },
+        {
+          "gold_fed": 318,
+          "time": 412,
+          "gold_lost": 53,
+          "key": "npc_dota_hero_queenofpain",
+          "time_dead": 24
+        }
+      ]
+    },
+    {
+      "player_slot": 128,
+      "account_id": 222222222,
+      "hero_id": 114,
+      "isRadiant": false,
+      "kills": 4,
+      "deaths": 9,
+      "assists": 9,
+      "last_hits": 397,
+      "denies": 10,
+      "gold_per_min": 599,
+      "xp_per_min": 817,
+      "net_worth": 19502,
+      "level": 22,
+      "lane": 3,
+      "lane_role": 1,
+      "rank_tier": 80,
+      "hero_damage": 16228,
+      "gold_t": [27, 338, 597, 981],
+      "xp_t": [20, 193, 520, 862],
+      "lh_t": [0, 3, 9, 17],
+      "dn_t": [0, 0, 1, 2],
+      "purchase_log": [
+        {
+          "time": -89,
+          "key": "slippers"
+        },
+        {
+          "time": -89,
+          "key": "slippers"
+        },
+        {
+          "time": -89,
+          "key": "magic_stick"
+        }
+      ],
+      "kills_log": [
+        {
+          "tracked_death": true,
+          "tracked_sourcename": "npc_dota_hero_bounty_hunter",
+          "time": 1083,
+          "key": "npc_dota_hero_muerta"
+        },
+        {
+          "tracked_death": true,
+          "tracked_sourcename": "npc_dota_hero_bounty_hunter",
+          "time": 1244,
+          "key": "npc_dota_hero_earthshaker"
+        }
+      ],
+      "deaths_log": [
+        {
+          "gold_fed": 260,
+          "time": -47,
+          "gold_lost": 14,
+          "key": "npc_dota_hero_muerta",
+          "time_dead": 12
+        },
+        {
+          "gold_fed": 252,
+          "time": 199,
+          "gold_lost": 38,
+          "key": "npc_dota_hero_brewmaster",
+          "time_dead": 18
+        }
+      ]
+    }
+  ]
+}

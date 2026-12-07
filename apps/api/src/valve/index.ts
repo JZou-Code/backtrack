@@ -1,0 +1,11 @@
+export { checkPatchVersion, parsePatchNotes, ValveClient } from './client.ts';
+export type { PatchNotesResult, RawPatchNotes, ValveClientOptions } from './client.ts';
+export { ENTITY_TYPES, flattenPatchNotes, NOTE_KINDS } from './flatten.ts';
+export type { EntityType, NoteKind, PatchNoteRow } from './flatten.ts';
+export { patchAt } from './patch-at.ts';
+export type { PatchRelease } from './patch-at.ts';
+export { patchListSchema, patchNotesSchema, toPatches } from './schema.ts';
+export type { HeroSubsection, Patch, PatchNote, PatchNotes, PatchNotesItem } from './schema.ts';
+export { toPlainText } from './text.ts';
+export { TrackedValveClient } from './tracked-client.ts';
+export type { TrackedValveClientOptions, ValveApi, ValveCall } from './tracked-client.ts';
