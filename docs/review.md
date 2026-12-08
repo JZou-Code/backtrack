@@ -15,7 +15,7 @@ Without a key nothing changes: the sample generator writes the review and answer
 
 ## The tools
 
-Twelve tools in `apps/api/src/review/tools/catalog.ts`. Each is a pure function over what the tools may read (`ToolData`): the stored OpenDota blob, read through a loose schema that never takes player names, account ids or the chat; the metrics; the patch notes in force; and the constants snapshot the match uses, with its raw hero, item and ability files. Each has a zod input schema, a description written for the model, and a compact result. Rows are capped and the result says what was cut; a result past 8,000 characters is cut as a guard.
+Fifteen tools in `apps/api/src/review/tools/catalog.ts`. Each is a pure function over what the tools may read (`ToolData`): the stored OpenDota blob, read through a loose schema that never takes player names, account ids or the chat; the metrics; the patch notes in force; and the constants snapshot the match uses, with its raw hero, item and ability files. Each has a zod input schema, a description written for the model, and a compact result. Rows are capped and the result says what was cut; a result past 8,000 characters is cut as a guard.
 
 Players are named by slot or by hero name: case, spaces and punctuation do not matter, and a unique start ("outworld"), the unit name ("skeleton_king") or the initials ("WK") match. Otherwise the error lists the players with their slots.
 
@@ -33,6 +33,9 @@ Players are named by slot or by hero name: case, spaces and punctuation do not m
 | `game_values` | A hero's, item's or ability's values from the snapshot, naming the snapshot's patch | `game_value` |
 | `compare_players` | Two players over chosen stats (19 to choose from) | `radar_axis`, `position_row` where they apply |
 | `income_sources` | Gold and xp by OpenDota's reason codes, named as OpenDota names them | `income` |
+| `player_events` | A player's buybacks, the runes they picked up (named; bottled runes are not in the log) and their disconnects | `buyback`, `rune` |
+| `damage_taken` | The damage a player took, after reductions, by kind of source, by enemy hero, and by the ability or item that dealt it | `damage_taken` |
+| `actions_and_targets` | Actions per minute (OpenDota counts the time before the horn too), the common order types named, and the heroes each ability was used on (only uses the game logged with a hero target) | `actions` |
 
 What the blobs hold for vision, checked on 2026-12-08 in the stored parsed matches: `obs_log` and `sen_log` (placing time, key, handle, position), `obs_left_log` and `sen_left_log` (the time it ended and `attackername`), and the counts `obs_placed`, `sen_placed`, `observer_kills`, `sentry_kills`. A ward whose end names its own placer ran out; OpenDota logs a ward running out that way. The tool offers only these.
 
@@ -40,7 +43,7 @@ The reason codes come from OpenDota's own web code (see data-sources.md). Codes 
 
 ## Evidence the page cannot show
 
-Four kinds are cite-only: `ward`, `income`, `damage` and `game_value`, and the `objective` kinds `barracks`, `aegis` and `tormentor`. The page has nothing that shows them, so their chip names the fact with a dashed outline and does not jump. `player_series` jumps to the player's gold and experience curve in the player panel when it shows that player, else to the scoreboard row. The citation check resolves the cite-only kinds against facts read from the same match data (`tools/facts.ts`).
+Seven kinds are cite-only: `ward`, `income`, `damage`, `game_value`, `rune`, `damage_taken` and `actions`, and the `objective` kinds `barracks`, `aegis` and `tormentor`. `draft` jumps to the pick or ban in the draft strip, `buyback` and `pause` to their markers on the event strip; the check resolves those three, `rune` and `damage_taken` against the metrics, and `actions` against the replay. The page has nothing that shows them, so their chip names the fact with a dashed outline and does not jump. `player_series` jumps to the player's gold and experience curve in the player panel when it shows that player, else to the scoreboard row. The citation check resolves the cite-only kinds against facts read from the same match data (`tools/facts.ts`).
 
 ## The harness
 
@@ -69,9 +72,9 @@ Structured output does not take length, count or range limits, so `outputSchemaO
 - A final answer that breaks the format, or cites an id the run never showed, gets one repair turn straight away, without tools and outside the step cap; a repaired answer is complete. A second failure ends the run as failed.
 - The step cap (8 model turns by default, the forced last one included; a repair after it can add one) and the token cap (150,000 tokens of every kind across the run) end the research: one more turn without tools asks for an answer from what is known, which is marked incomplete: a note in the unknowns of a review, a line after an answer.
 
-The match context (`context.ts`) is a JSON summary: the match, the ten players, the net worth lead every 5 minutes (each point citing the five minutes before it), the largest swing, the winner's worst deficit, the ten fights with the largest gold difference, and for the chosen player the lane at 10:00, major items, death times with the kill log caveat in words, radar scores and two benchmarks, each with its `cite` list. Measured on the live runs, the first turn of a run (system prompt, tools and context) is about 7,000 tokens for a question and 7,500 to 8,300 for a review on claude-sonnet-5-5.
+The match context (`context.ts`) is a JSON summary: the match, the ten players, the draft (each pick and ban a reference, with what the order means for the mode), the pauses, the net worth lead every 5 minutes (each point citing the five minutes before it), the largest swing, the winner's worst deficit, the ten fights with the largest gold difference, and for the chosen player the lane at 10:00, major items, death times with the kill log caveat in words, radar scores and two benchmarks, each with its `cite` list. Measured on the live runs, the first turn of a run (system prompt, tools and context) is about 7,000 tokens for a question and 7,500 to 8,300 for a review on claude-sonnet-5-5.
 
-Prompts are in `harness/prompts/` (`review-p3.ts`, `question-p3.ts`), marked as drafts for Ji to rewrite. The version names the prompt text and what the harness shows the model with it (the context and the tool results); a change to either is a new version. The generator id is the version and the model, such as `review-p3+claude-sonnet-5-5`, so cached answers of an older version are not served.
+Prompts are in `harness/prompts/` (`review-p4.ts`, `question-p4.ts`), marked as drafts for Ji to rewrite. p4 has the text of p3; the version moved because the context gained the draft and pauses and there are three more tools. The version names the prompt text and what the harness shows the model with it (the context and the tool results); a change to either is a new version. The generator id is the version and the model, such as `review-p4+claude-sonnet-5-5`, so cached answers of an older version are not served.
 
 ## Runs, cache and limits
 

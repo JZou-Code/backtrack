@@ -60,19 +60,21 @@ npm run dev
 
 This starts the API on http://localhost:3010 and the web page on http://localhost:5180. The page sends `/api` requests on to the API. Open http://localhost:5180/?match=9124853730 to load a match directly. Set `PORT` in `.env` to move the API; the web page follows it. The web port is fixed and the dev server stops if 5180 is taken.
 
-The first page explains what the review shows and offers three example matches. Once a match is entered, the input moves to the top bar and the page reads top to bottom:
+Explanations of each section sit behind a "?" beside its heading: point at it, tab to it or tap it to read, Escape to close. The first page explains what the review shows and offers three example matches. Once a match is entered, the input moves to the top bar and the page reads top to bottom:
 
 - the result, duration, mode, patch and date, with both teams' heroes facing each other around the kill score
-- how the game went: the net worth lead (or experience) minute by minute as an area above and below zero, with teamfights, towers, Roshan kills and first blood marked on the same time line, up to five key moments stated as facts, and the review's turning points as numbered markers above the chart
+- the draft: each side's bans and picks, numbered in draft order in Captains Mode and by pick order otherwise, with a pick nobody played marked; a note when the game was paused for a minute or more, or a player was away that long
+- how the game went: the net worth lead (or experience) minute by minute as an area above and below zero, with teamfights, towers, Roshan kills, first blood, buybacks and pauses marked on the same time line, the review's turning points as numbered markers above the chart, and how far behind the winner was when it came back
 - the review, marked as sample text from templates or as written by the model, which it names: "Which hero were you?" with the ten heroes; two to four turning points, each linked to its marker on the chart; for the chosen hero, three to five findings marked went well, cost you or mixed, one of them on the build against the patch notes; what the data cannot show; and a box of suggested questions with the lookups each answer used. Every claim carries evidence chips that jump to the chart, the scoreboard, the lane, the position row, the radar, the player panel or the patch note they cite, and a Back to the review button (or Escape) returns. The chosen hero is `&player=<slot>` in the address, the same as the player panel's
 - the scoreboard: K/D/A, net worth as a bar against the richest player, last hits and denies, GPM and XPM, and the final items; the purchase time of a major item shows on hover
 - the lanes at 10:00: in each lane the players paired by net worth rank, with who was ahead in gold, experience and last hits, the lane totals, and the players who roamed or were in the jungle
-- by position at the end: Radiant position 1 to 5 beside Dire's, with who was ahead in net worth, experience and K/D/A
+- by position at the end: Radiant position 1 to 5 beside Dire's, each stat as both players' values in columns with bars growing outward and the difference in a pill on the better side; positions 4 and 5 by lane, or by net worth when the lanes do not tell
+- wards: every observer and sentry standing in a ten-minute phase, on OpenDota's map of the match's patch (7.40 to 7.42a so far)
 - hero against hero: a radar of one Radiant and one Dire hero, picked from the lists, on six axes scored against the best of the ten players, with the values behind each score in a table
-- one player in depth, chosen from the scoreboard or with `&player=<slot>` in the address: major items and deaths on the time line, gold or experience against the lane opponent, gold and experience at 10, 20 and 30 minutes, and how the game compares with other games on the hero
+- one player in depth, chosen from the scoreboard or with `&player=<slot>` in the address: major items and deaths on the time line, gold or experience against the lane opponent, gold and experience at 10, 20 and 30 minutes, how the game compares with other games on the hero, buybacks and runes picked up, damage taken by source, and where the hero stood until 10:00 on the map
 
 - the patch changes: the patches in force, from the base patch of the match's version to its own patch, and for each hero and item of the match how many notes each patch has, with the notes one click away
-- a review of the match: written by a model through twelve tools over the stored match when a key is in `.env`, otherwise sample text from fixed templates; both follow one contract and one citation check. [docs/review.md](docs/review.md) describes the tools, the harness, the limits and how to add a key
+- a review of the match: written by a model through fifteen tools over the stored match when a key is in `.env`, otherwise sample text from fixed templates; both follow one contract and one citation check. [docs/review.md](docs/review.md) describes the tools, the harness, the limits and how to add a key
 
 A link such as `/?match=<id>` only reads a match. A match nobody has looked up shows the form with its id filled in, and is fetched only when Look up is pressed. A failed lookup shows when it can be tried again, and a Try again button once it can.
 
@@ -90,7 +92,7 @@ While OpenDota parses a replay, the page shows the header and scoreboard and che
 
 Hero and item images are Valve's, hot-linked from the Steam CDN at the paths OpenDota's constants give. This site is not affiliated with Valve.
 
-`npm run screenshots -w apps/web`, with the dev servers running, opens the page in one headless Chromium and saves full-page screenshots of each state to `docs/screenshots`. It needs the Chromium build Playwright 1.63.0 uses (1243) in `~/Library/Caches/ms-playwright`.
+`npm run screenshots -w apps/web`, with the dev servers running, opens the page in one headless Chromium and saves full-page screenshots of each state to `docs/screenshots`. Every review and question request is answered from the sample fixtures, never by the API, so a full run spends no model run; the shots marked live (the model's label, a chip jump, a free question, the running state) go to the API and run only when named. It needs the Chromium build Playwright 1.63.0 uses (1243) in `~/Library/Caches/ms-playwright`.
 
 The API process also runs the worker that processes matches. A new match costs OpenDota calls as `npm run match` does; a match already done costs none. When the API starts it picks up the jobs that were still open when it stopped. It does not sync patches; run `npm run patches:sync` for that.
 

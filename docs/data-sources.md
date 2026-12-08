@@ -69,6 +69,26 @@ All observed 2026-12-07 in the six stored matches.
 - `lane`, `lane_role` and `is_roaming` are set in the three parsed 10-player matches; 9124853730 has three roaming players. The event game and the unparsed matches have no lane.
 - `purchase_log` has each component and then the assembled item as its own entry: Ogre Axe, Mithril Hammer, then Black King Bar.
 
+### What the parsed fields mean
+
+Read in OpenDota's code on 2026-12-08 (odota/parser at 3ed840663c4d, odota/core at ee679da9616a, odota/web at a076d88a9aa6, dotaconstants at 3c962c20ddec). The match JSON comes from the parser's `CreateParsedDataBlob.java`. Every `time` is game seconds from the horn; from patch 7.32e replays on, paused ticks are left out, so the game clock stops in a pause.
+
+| Field | What it is | How it was checked here |
+|-------|------------|-------------------------|
+| `picks_bans` | Valve's draft: `order`, `team` (0 Radiant), `is_pick`, `hero_id`. Present in unparsed matches | Picks against the heroes played on all stored matches; the two Captains Mode matches follow the mode's 24-step structure. All pick lists the picks first and the bans after |
+| `pauses` | Each pause's start in game time and its length in whole seconds; only for replays from 7.32e on | Read in the parser |
+| `connection_log` | Only `disconnect` (the chat event "disconnected, waiting for reconnect") and `reconnect`; abandons and other connection messages are dropped by the parser | Read in the parser; 9124853730 has reconnects with no disconnect at the 15:00 pause |
+| `buyback_log` | One entry per buyback | Matches `buyback_count` for every player of every stored parsed match |
+| `runes_log`, `runes` | The rune pickup chat event's rune type; bottled runes are a different event and are not recorded | Names from odota/web `en-US.json` (`rune_0` to `rune_9`). On the stored matches the codes with their own spawn times fit: Bounty (5) picked up at 0:00, Water (7) only between 2:07 and 5:04, Wisdom (8) just after each 7-minute mark; power runes first after 6:00; no Water, Wisdom or Shield in the 2019 match |
+| `damage_taken` | Combat log damage to this hero (not its illusions), by the source's unit name, any source | Each entry from an enemy equals that enemy's `damage` to this hero; a hero's damage to enemy heroes equals Valve's `hero_damage` to within 8 points, so the amounts are after reductions and illusion damage is the owner's |
+| `damage_inflictor_received` | The same from hero sources, by ability or item; `null` is attacks and other | Read in the parser |
+| `obs_log`, `sen_log`, `*_left_log` | Ward placed and gone, in map cells (128 world units); `ehandle` pairs them; every end names an attacker, a timed-out ward too | Timed-out ends sit at 360 s (observer) and 420 s (sentry) on the 7.40 to 7.42a matches |
+| `lane_pos` | Hero position each second up to 10:00, from before the horn, by cell | Drawn on the map: runs on the lanes, gathers at the fountains |
+| `actions`, `actions_per_min` | Orders by unit order type; OpenDota divides by the game plus the time before the horn | Names: dotaconstants `order_types.json` (1 to 40) and Valve's `dotaunitorder_t` (41, 42) |
+| `ability_targets` | Ability uses logged with a hero as the target, allies and self included; area spells only when a target was logged | Read in the parser |
+
+The map image: OpenDota draws wards on its own map images, one per era (`DotaMap.tsx`), with the transform x - 64 across and 127 - (y - 64) down over 127 cells. Backtrack loads the same image from jsDelivr at that pinned commit, `https://cdn.jsdelivr.net/gh/odota/web@a076d88a9aa6ea2485c3758df24735c8be29aacc/public/assets/images/dota2/map/detailed_740.jpg` (900 by 900), and only for the patches it was checked against (metrics.md).
+
 ### Constants
 
 - `/constants/{resource}` holds the current patch only. Observed 2026-12-07. That is why a snapshot is captured for each patch, and only for the patch in force when it is taken. Older patches can get one from the dotaconstants repository (below).

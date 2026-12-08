@@ -2,7 +2,7 @@
 
 The facts `src/metrics` takes from one stored match. Each metric is one small pure function. To change or drop a metric, change its function and this entry, and raise `METRICS_VERSION` in `src/metrics/types.ts` so stored metrics are computed again.
 
-Metrics version: 4. Version 4 adds the positions and the radar scores, drops pure components from the major items, measures the winner's deficit as a share of both teams' total, and says why a death count and the death times differ. Version 3 kept the whole per-minute series for the charts, named the players of first blood, and gave each lost tower its tier and lane. Version 2 paired lane players by net worth rank (below); version 1 compared every player with the lane's richest enemy.
+Metrics version: 5. Version 5 adds the draft, pauses, each player's buybacks, runes, disconnects, damage taken and lane positions, the wards and the map image they are drawn on, and decides positions 4 and 5 by lane. Version 4 adds the positions and the radar scores, drops pure components from the major items, measures the winner's deficit as a share of both teams' total, and says why a death count and the death times differ. Version 3 kept the whole per-minute series for the charts, named the players of first blood, and gave each lost tower its tier and lane. Version 2 paired lane players by net worth rank (below); version 1 compared every player with the lane's richest enemy.
 
 ## Rules for every metric
 
@@ -21,6 +21,8 @@ Metrics version: 4. Version 4 adds the positions and the radar scores, drops pur
 | Not 10 players | Basic only. Reason "not a standard 5v5: N players" |
 | A game mode outside the standard list | Basic only. Reason "not a standard 5v5: game mode N (name)" |
 | Parsed, 10 players, standard mode | Every block. A block that cannot be worked out for one player says why, and the rest still apply |
+
+The draft is the exception: Valve's match details carry it, so it applies to an unparsed match too (such as the turbo match 9125266122) whenever it covers the ten heroes.
 
 Standard modes are the ones OpenDota's `game_mode` constants mark `balanced: true`, without 0 (unknown), read on 2026-12-07: 1 all pick, 2 captains mode, 3 random draft, 4 single draft, 5 all random, 12 least played, 16 captains draft, 17 balanced draft, 22 ranked all pick. Turbo (23), event (19), ability draft (18), mid only (11), 1v1 (21) and the rest are not.
 
@@ -138,13 +140,62 @@ It flags one game of five, the same as before for net worth; for xp it no longer
 - Definition: positions 1 to 5 for each team (`teamPositions` in `src/metrics/positions.ts`), then Radiant position N beside Dire position N with net worth, final experience and K/D/A, and the differences Radiant minus Dire. The rule, per team:
   1. Position 1 is the richest player (final net worth) whose lane role is safe lane (`lane_role` 1); position 2 the richest middle player (2); position 3 the richest off lane player (3).
   2. A roaming player (`is_roaming`) and a jungle player (`lane_role` 4) are never 1, 2 or 3.
-  3. The players left fill the open positions in order by net worth, highest first, so the poorer of the last two is 5. When a team has no safe lane player, position 1 is the richest of the players left.
-  4. Ties in net worth go to the lower player slot.
-- Each player carries how the position was decided (`basis`: safe lane, middle, off lane, or net worth).
+  3. Of the two players left, the one in the off lane is 4 and the one in the safe lane is 5, as is the usual convention. A roaming or jungle player is 4 when the other is in the safe lane.
+  4. When the lanes do not tell the two apart (both in the same lane, both roaming or in the jungle, one in the middle, or off lane beside roaming), or a core lane had no one so more than two positions are open, the players left fill the open positions by net worth, highest first.
+  5. Ties in net worth go to the lower player slot.
+- Each player carries how the position was decided (`basis`): safe lane, middle, off lane (the richest of that lane, 1 to 3); support off lane, support roaming, support safe lane (4 and 5 by lane); net worth (the fallback). The page says "by net worth, as the lanes do not tell" for the fallback.
 - K/D/A ratio for the bar: (kills + assists) / deaths, with 1 for 0 deaths.
 - Source: `lane_role`, `is_roaming`, `net_worth`, `kills`, `deaths`, `assists`, the last value of `xp_t`.
 - Units: gold, xp, counts.
-- Limits: does not apply, with the reason, when a side does not have five players (such as the 4-player event game 9125267501), when the match is not parsed, or when any player has no lane role. Lane roles are OpenDota's guess from positions in the first minutes, so a carry who jungled is not position 1; the richest safe lane player is, even when that is a support. On the stored matches the rule gives the pairs listed by `npm run metrics`; in 8855104859 Dire's Invoker is position 5 by net worth.
+- Limits: does not apply, with the reason, when a side does not have five players (such as the 4-player event game 9125267501), when the match is not parsed, or when any player has no lane role. Lane roles are OpenDota's guess from positions in the first minutes, so a carry who jungled is not position 1; the richest safe lane player is, even when that is a support. Positions 4 and 5 on the stored matches, version 4 (net worth) against version 5 (lanes):
+
+| Match | Side | Version 4 | Version 5 |
+|-------|------|-----------|-----------|
+| 8855104859 | Radiant | 4 Ring Master, 5 Lion | 4 Lion (off lane), 5 Ring Master (safe lane) |
+| 8855104859 | Dire | 4 Phoenix, 5 Invoker | 4 Invoker (off lane), 5 Phoenix (safe lane) |
+| 5174682823 | Radiant | 4 Treant Protector, 5 Disruptor | the same, now by lane |
+| 5174682823 | Dire | 4 Winter Wyvern, 5 Snapfire | 4 Snapfire (off lane), 5 Winter Wyvern (safe lane) |
+| 9124792639 | Radiant | 4 Windranger, 5 Witch Doctor | the same, now by lane |
+| 9124792639 | Dire | 4 Winter Wyvern, 5 Ring Master | the same, by net worth: off lane beside roaming |
+| 9124853730 | Radiant | 4 Mirana, 5 Muerta | the same, by net worth: a second middle player beside a roamer |
+| 9124853730 | Dire | 4 Dazzle, 5 Bounty Hunter | the same, by net worth: both roaming |
+| 9126974930 | both | 4 Grimstroke and Tusk, 5 Dazzle and Ancient Apparition | the same, now by lane |
+
+### Draft
+
+- Definition: every pick and ban OpenDota lists (`draftMetrics`, `src/metrics/draft.ts`), with the side (team 0 is Radiant), the hero, and for a pick whether a player of that side played the hero.
+- Order: in Captains Mode (game mode 2) the `order` field is the order of the draft, bans and picks together; both stored Captains Mode matches list 24 entries in the mode's structure (7 bans, 2 picks, 3 bans, 6 picks, 4 bans, 2 picks). In other modes OpenDota lists the picks first and the bans after them: the picks' order stands, but the bans of ranked all pick came from a vote before any pick, so they get no step.
+- Not played: 9126974930 lists 11 picks; Witch Doctor was picked by Radiant and not played. Such a pick is kept and marked.
+- Source: `picks_bans` (`order`, `team`, `is_pick`, `hero_id`), the players' `hero_id`.
+- Limits: does not apply when OpenDota lists nothing (1129793132, 9125267501), when the picks do not cover the ten heroes (5174682823 lists two bans and no picks), or with a team other than 0 or 1.
+
+### Pauses
+
+- Definition: when each pause began and how long it lasted, and the total (`pauseMetrics`, `src/metrics/events.ts`).
+- Source: `pauses` (`time`, `duration`). The parser records a pause only for replays from patch 7.32e on; game time stops while paused, so the times before and after a pause are the game clock.
+- Limits: does not apply when the parse has no `pauses` field (5174682823). On the stored matches: 8855104859 three pauses, 1:04 in all, the longest 54 s at 27:56; 9124853730 one of 1:22 at 15:00; 9124792639 two, 58 s in all; 9126974930 none.
+- The page notes a game whose pauses add up to a minute or more.
+
+### Per player: buybacks, runes, disconnects
+
+- Buybacks: the game time of each, from `buyback_log`. On every stored parsed match the log has exactly `buyback_count` entries for every player.
+- Runes: each rune picked up, from `runes_log` (`key` is a string in current parses and a number in older ones), named as OpenDota names the codes: 0 Double Damage, 1 Haste, 2 Illusion, 3 Invisibility, 4 Regeneration, 5 Bounty, 6 Arcane, 7 Water, 8 Wisdom, 9 Shield. A bottled rune is a different chat event the parser does not record, so it is missing. How the names were checked: data-sources.md.
+- Disconnects: from `connection_log`, which holds only "disconnect" (the game's "disconnected, waiting for reconnect") and "reconnect". Each disconnect runs to the next reconnect, or to the end of the game; a reconnect with nothing before it is left out (9124853730 logs a reconnect for all five Radiant players at the 15:00 pause). `secondsDisconnected` counts game time after the horn only, so time in a pause does not count. The page notes a player away for a minute or more; no stored match has one.
+
+### Per player: damage taken
+
+- Definition: every damage the hero took (`damageTakenMetrics`, `src/metrics/damage-taken.ts`) and its split by source: enemy heroes (and each enemy hero), allied heroes, the hero's own name (abilities and items that cost health, such as Armlet of Mordiggian, Double Edge or Sun Ray; for Meepo the clones share the name), towers and fountain, lane and siege creeps, neutrals, Roshan and Tormentors, and other units (summons, event units, `dota_unknown`). The parts add up to the total.
+- Source: `damage_taken`, keyed by the source's unit name; hero unit names from the constants.
+- Checked on the stored matches: each hero's `damage_taken` from an enemy equals that enemy's `damage` to it, in every pair; and a hero's damage to enemy heroes summed from the combat log equals Valve's own `hero_damage` counter to within 8 points for every player. So the values are after armour and resistances, and an illusion's damage is credited to its hero.
+- Limits: does not apply without `damage_taken` or when a hero's unit name is not in the constants.
+
+### Wards and the map
+
+- Map image: OpenDota's own map images (odota/web `DotaMap.tsx`), served by jsDelivr from a pinned commit of that repository, never copied here. `map` applies only for patches whose image was checked: 7.40 to 7.42a use `detailed_740.jpg`. Every other patch gets "no map image has been checked for patch N", 7.23e included (below).
+- Coordinates: map cells of 128 world units, x from the left and y from the bottom, about 64 to 192. Drawn with OpenDota's transform: across x - 64, down 127 - (y - 64), over 127 cells that the square image fills.
+- How the 7.40 image was checked: every player's lane positions of 8855104859, 9124853730 and 9124792639 drawn over it with that transform run along the image's three lanes, mid on the diagonal, and gather at both bases; the most sampled cell of Lion (8855104859, Radiant) is (76, 76), the Radiant fountain, where heroes stand before the horn. The wards fall on high ground, cliff edges and river crossings. The 2019 match's positions (parse version 21) come only on even cells and fill whole areas, so the 7.23 image was not counted as checked.
+- Wards (`wardMetrics`, `src/metrics/map.ts`): every observer and sentry placed, from `obs_log` and `sen_log`, paired with its end in `obs_left_log` and `sen_left_log` by `ehandle`. The parser names an attacker on every end, a ward that timed out included, so a ward that lasted its full lifetime ran out and one that ended sooner was destroyed. Lifetimes from the stored matches of the range: observers 360 s, sentries 420 s (the timed-out ends sit at 360 or 361 and 420 or 421). A ward with no end in the log is drawn for its lifetime ("not logged"), or to the end of the game when that comes first ("game end").
+- Lane positions (`lanePositions`): `lane_pos`, one sample a second per player up to 10:00, counted from before the horn (690 samples each on the stored matches). Applies where the map applies.
 
 ### Radar scores
 

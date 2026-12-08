@@ -4,6 +4,54 @@ Draft. Ji will rewrite these in his own words.
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-08: section notes behind a question mark
+
+Ji asked for the grey explanations under the headings to go behind a "?" as in his akl-delays project. `components/Help.tsx` follows that project's Help: a small round button beside the heading, named "About ..." for a screen reader and described by the note, which opens under the heading row on hover, on keyboard focus and on a tap, and closes on Escape, on a tap elsewhere, on blur and when the pointer leaves. FloatingTip was not reused: it is hidden from screen readers and made for chart marks. Text that is a state or a warning stays visible: the sample and model labels, every "Left out" and "Not available", the deaths caveat, the incomplete note, the patch notes that are missing or unchanged.
+
+## 2026-12-08: position rows as duels, with the values in columns and the difference in a pill
+
+Ji asked for both players' own values instead of the net difference, the better side marked, and "+N" beside it; after seeing the first version, for the value and the difference not to sit side by side in one style. Each stat is now a row: a pill with the difference on the better side, Radiant's bar growing outward to the left, Radiant's value, the label, Dire's value, Dire's bar growing to the right. The values sit in fixed columns beside the label, so they line up down all fifteen rows like a table; the bars are scaled to the largest value of that stat among the ten players and shrink first when the page is narrow. The better side has full-strength text, a solid bar with a light edge and the pill in its colour; the other side is muted with a washed bar, so the mark does not rest on colour alone. K/D/A shows the K/D/A text and compares (kills + assists) per death; its pill reads "+0.3 KDA", and a difference that rounds to 0.0 is even.
+
+## 2026-12-08: positions 4 and 5 by lane, net worth only when the lanes do not tell
+
+Net worth for 4 and 5 was a guess Ji questioned. After 1 to 3, the player left in the off lane is 4 and the one in the safe lane 5; a roaming or jungle player is 4 beside a safe lane 5. Both in one lane, both roaming, one in the middle, off lane beside roaming, or a core lane with no one: net worth, richer first, and the row says "by net worth, as the lanes do not tell". On the stored matches this swaps 4 and 5 on both sides of 8855104859 and on Dire in 5174682823; three teams still fall back (metrics.md has the table).
+
+## 2026-12-08: the Key moments panel goes, the comeback stays
+
+The turning points now mark the moments that decided the game on the chart, and the panel repeated the chart's largest leads, swing and fight. The one fact it alone held, that the winner came back from a deficit and by how much of both teams' gold, is now a line under the chart, shown when the winner was behind by more than the threshold; it holds when there is no review. The chart takes the full width.
+
+## 2026-12-08: a full screenshot run never reaches the model
+
+With a key in `.env`, any page that asks for a review started a paid run. The screenshot script now answers every review and question request in every page from the sample fixtures (`review-<match>[-<slot>].json`, `answer-<match>-<slot>-<question>.json`), and a request without a fixture fails its shot instead of reaching the API. Only a shot marked `live` goes to the API, and a run without names leaves the live shots out and says which. Missing fixtures are made with the sample generator, offline.
+
+## 2026-12-08: the draft, in order only where the order means something
+
+`picks_bans` comes from Valve's match details, so the draft applies to unparsed matches too. In Captains Mode the order is the draft's: both stored matches follow the mode's 24 steps. In all pick OpenDota lists the picks and then the bans, and the ranked bans came from a vote before any pick, so only the picks are numbered. A pick that nobody played (9126974930 lists 11 picks) is kept and marked, without a claim about why. The draft needs the picks to cover the ten heroes; the 2019 match lists two bans and no picks, so it has no draft. The model gets the draft in the context, each entry a reference, rather than a tool: it is small and most reviews need it.
+
+## 2026-12-08: pauses and disconnects as plain notes, from what the parser records
+
+The parser keeps only two connection events, "disconnected, waiting for reconnect" and "reconnected", and pauses only from 7.32e. A disconnect runs to the next reconnect or the end; a reconnect with nothing before it is left out. Times are game time, which stops in a pause, so a disconnect during a pause counts nothing. The page notes pauses that add up to a minute or more and a player away for a minute or more, and marks pauses on the centre of the event strip; buybacks go on the buyer's side.
+
+## 2026-12-08: runes named by OpenDota's own strings, bottled runes missing
+
+No dotaconstants file names runes; OpenDota's site names codes 0 to 9. The codes with their own spawn times fit the stored matches (Bounty at 0:00, Water from 2:00 to 5:00, Wisdom after each seventh minute), and Shield, Water and Wisdom are absent from the 2019 match. Bottled runes are a chat event the parser drops, so the help says a bottle carrier's count is short.
+
+## 2026-12-08: damage taken, verified against Valve's own counter, kept off the radar
+
+`damage_taken` matches each attacker's `damage` to the hero exactly, and the combat log sums match Valve's `hero_damage` to within 8 points, so the values are after reductions and illusion damage is the owner's. Damage under the hero's own name is shown apart: it is Armlet, Double Edge or Sun Ray for most heroes, but Meepo's clones share his name, and the help says so. It goes in the player panel, not as a seventh radar axis: a seventh axis would crowd the chart's labels, and damage taken is not better or worse by itself, unlike the six axes.
+
+## 2026-12-08: a ward map and lane heatmap only where the map image was checked
+
+The image is OpenDota's own, from jsDelivr at a pinned commit, never copied here. It is used only for 7.40 to 7.42a, where the lane positions of three matches run on the image's lanes and gather at the fountains. The 7.23 image fits the 2019 match roughly, but that parse stores positions at half the resolution, and one match is not enough, so older patches get no map until a match of theirs is checked; 7.32 to 7.39 have images but no stored match. Wards end at their lifetime (observer 360 s, sentry 420 s, taken from the stored matches) or sooner when destroyed; the parser names an attacker on every end, so "no attacker" cannot mean timed out. The map has a phase toggle; observers are filled circles and sentries hollow diamonds. The heatmap of where a hero stood until 10:00 is in the player panel.
+
+## 2026-12-08: actions and ability targets for the model only
+
+`actions` is a count per unit order type, named from dotaconstants' `order_types.json` and Valve's enum; `actions_per_min` divides by the game and the time before the horn. `ability_targets` counts ability uses the game logged with a hero as the target, so area spells show only some uses. Both go to one tool, `actions_and_targets`, with those limits in its description; there is no page section.
+
+## 2026-12-08: prompt version p4 for the new context and tools
+
+The prompt text is p3's. The version moved because the context now holds the draft and pauses and three tools were added, and the version names what the model is shown.
+
 ## 2026-12-08: the model cites run-scoped ids, never reference objects
 
 The first live review failed with a 400: "The compiled grammar is too large". The output schema carried the whole evidence union, about 15 kinds, in every evidence list, and structured output compiles the schema into a grammar with limits on unions, optional fields and nesting. Now the harness shows every reference in the context and in each tool result as a short id beside its label ("e7: Death 4:28"), and the model's output cites ids only, through model-facing schemas beside the contract with every field required and no unions. The harness maps the ids back, drops and records any id the run never showed (after one repair turn naming it), and then the existing citation check runs. The contract the page reads is unchanged. A side effect: the model can no longer cite a reference it was not shown, so the check's "not returned in this run" reason now catches nothing in practice.

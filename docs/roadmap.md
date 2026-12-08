@@ -69,6 +69,8 @@ One line is one commit. Tick the line in the commit that finishes it. Work top t
 - [x] `npm run constants:backfill`, with every GitHub answer kept as a blob
 - [x] `ability_ids` as a fifth constants resource; ability notes named
 - [ ] Backfill the other patches that have a build of their own (63 left; raw files only, no API requests)
+- [x] Metrics version 5: the draft, pauses, buybacks, runes, disconnects, damage taken, wards and lane positions on OpenDota's map, and positions 4 and 5 by lane (docs/metrics.md)
+- [ ] Check a map image against a stored match of 7.32 to 7.39 and of 7.23, then open those patch ranges for the ward map and heatmap
 - [ ] Ji revises the list of metrics
 
 ## 5. Review
@@ -78,7 +80,7 @@ One line is one commit. Tick the line in the commit that finishes it. Work top t
 - [x] The citation check (`apps/api/src/review/check.ts`): every evidence reference resolves against the match's metrics and the notes in force, or the claim holding it is left out and listed
 - [x] The sample generator (`sample-v1`): the review from templates, with real numbers and real evidence; `GET /api/matches/:id/review` and `POST /api/matches/:id/review/questions`
 - [x] The review on the match page: hero picker, turning points linked to chart markers, findings with evidence chips that jump to their targets, unknowns, a question box with the lookups shown
-- [x] Twelve tools over the stored match, the model harness, the Anthropic client, run records, caching and model run limits; free questions with a model (docs/review.md)
+- [x] Tools over the stored match (fifteen since part 12), the model harness, the Anthropic client, run records, caching and model run limits; free questions with a model (docs/review.md)
 - [x] An eval file format and runner, with four example entries
 - [x] Add a key and run the model live; measure cost and turns against the estimate (docs/review.md: Sonnet reviews about US$0.045, questions US$0.02 to 0.06)
 - [ ] Run a real eval set against the model once Ji has written it
@@ -111,6 +113,11 @@ One line is one commit. Tick the line in the commit that finishes it. Work top t
 - [x] Ctrl-C on `npm run dev` stops the API cleanly: `node --watch` instead of `tsx watch`, and signal listeners that stay
 - [ ] Ji confirms the Ctrl-C fix on the next `npm run dev`; it was checked on a copy of the same process chain, not on the running API
 - [x] A link to a match only reads it; only the Look up button fetches a match nobody has looked up
+- [x] Section notes behind a question mark, opened on hover, focus or tap and closed with Escape
+- [x] Position rows as duels: both values in columns beside the label, bars growing outward, the difference in a pill on the better side
+- [x] The Key moments panel removed; the comeback stays as a line under the chart
+- [x] The draft strip, the pause and disconnect notes, buyback and pause markers, the ward map, and the player panel's buybacks, runes, damage taken and lane heatmap
+- [x] A full screenshot run answers reviews and questions from fixtures; live model shots run only when named
 - [x] Item purchase times in the chart tooltip, reachable with Tab
 - [x] The five rough spots of the first redesign: scoreboard gap, player panel space, Middle lane line, event strip at 390, item hover text
 - [x] One live parse through the API and page, after the call order changed (2026-12-08)

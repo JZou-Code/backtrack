@@ -13,7 +13,7 @@ Node version is in `.nvmrc`. Run everything from the repo root.
 | Install | `npm install` |
 | Start the API (3010) and the web page (5180) | `npm run dev` |
 | Start the API alone, no watch | `npm run start -w apps/api` |
-| Screenshots of the page in headless Chromium (dev servers running) | `npm run screenshots -w apps/web` |
+| Screenshots of the page in headless Chromium (dev servers running); reviews come from fixtures, live model shots only by name | `npm run screenshots -w apps/web` |
 | All tests | `npm test` |
 | Tests for one workspace | `npm test -w apps/api` or `npm test -w apps/web` |
 | Type check | `npm run typecheck` |
@@ -55,7 +55,7 @@ apps/api
   src/patch-changes  the patches in force for a match and their notes; the patch list and pages
   src/constants-history  past constants from the odota/dotaconstants git history; the snapshot a match uses
   src/review       the review: citation check (pure), the sample generator, the service behind the routes
-  src/review/tools    the twelve model tools over the stored match, and the facts the check reads
+  src/review/tools    the fifteen model tools over the stored match, and the facts the check reads
   src/review/harness  the model client (scripted and Anthropic), the loop, context, draft prompts
   src/review/runs     model_runs and model_answers repositories
   src/review/eval     eval set format, scoring and the echo stand-in
@@ -74,10 +74,11 @@ apps/web
   dev-server.ts    the /api proxy target
   scripts          screenshots.ts: the browser check, into docs/screenshots
   src/api          fetch client for the API, fetch context for tests
+  src/components   Help: the question mark beside a heading and its note
   src/features/match            the page: form, polling, states, the report
-  src/features/match/sections   header, lead chart, scoreboard, lanes, player panel, states
+  src/features/match/sections   header, draft, lead chart, scoreboard, lanes, positions, wards, player panel, states
   src/features/match/charts     pure layout maths (scales, ticks, marker lanes) and SVG parts
-  src/features/match/model      pure: events, key moments, lane pairs, default player
+  src/features/match/model      pure: events, the comeback line, lane pairs, default player
   src/features/match/review     the review section, evidence targets and the chip jump
   src/features/match/fixtures   real API answers for component tests
   src/features/patches  the patch list and patch pages, note grouping, NoteList
