@@ -4,6 +4,120 @@ Draft. Ji will rewrite these in his own words.
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-08: the model cites run-scoped ids, never reference objects
+
+The first live review failed with a 400: "The compiled grammar is too large". The output schema carried the whole evidence union, about 15 kinds, in every evidence list, and structured output compiles the schema into a grammar with limits on unions, optional fields and nesting. Now the harness shows every reference in the context and in each tool result as a short id beside its label ("e7: Death 4:28"), and the model's output cites ids only, through model-facing schemas beside the contract with every field required and no unions. The harness maps the ids back, drops and records any id the run never showed (after one repair turn naming it), and then the existing citation check runs. The contract the page reads is unchanged. A side effect: the model can no longer cite a reference it was not shown, so the check's "not returned in this run" reason now catches nothing in practice.
+
+## 2026-12-08: what the schema cannot say goes in the field descriptions
+
+Structured output does not take length, count or range limits. Leaving them out meant the model did not know them: on a live run it wrote a 1,600 character answer and spent its last turns on repairs. The limits now go into each field's description, as the SDK helpers do, and zod still checks them. The model-facing answer is limited to 740 characters so the incomplete note fits within the contract's 800.
+
+## 2026-12-08: a repeated call ends the research; a repair is not a lookup
+
+On the live runs three of five questions ran to the 8-turn cap, most of them calling `compare_players` again with the same input, ignoring a note that the result was above. A trace showed no text and almost no thinking between calls, and effort `high` did not stop it. The harness now treats an exact repeated call as the end of the research: the result says the call was made, and the next turn asks for the answer with tools turned off; that answer counts as complete. A result with nothing to cite says its figures may be stated without a citation. A repair turn now follows a bad answer at once, without tools and outside the step cap; before, a repair that fell on the last turn took the cap path and a finished answer was marked incomplete. The prompts were changed only where a run broke: the question prompt says ids go in the evidence list only (a live answer wrote "(e36)" in its text, which the harness also strips) and that figures from a result with nothing to cite may be stated. Questions that keep exploring one call per turn until the cap remain; that is for the prompt Ji writes.
+
+## 2026-12-08: the prompt version covers what the harness shows the model
+
+The context gained the deaths caveat in words (a live review listed "17 deaths against 12" as an unknown because the context held only the code `more_in_logs`) and a lead reference for each 5 minutes (a live review cited the 35:00 to 38:00 swing for a claim about the lead at 20:00, the only lead reference it had). These change the answers as much as the prompt text does, so the version names both: review-p3 and question-p3. Answers cached under p2 came from intermediate states of this part and are no longer served; nothing was deleted to get there.
+
+## 2026-12-08: a review is a started run the page polls
+
+A live review takes about 13 seconds and a request that waits that long is fragile. Two requests for the same review at the same moment (a page in development mode mounts twice) started two paid runs. Now the first request starts the run and answers `running`; the page asks again every 3 seconds; one run is made per cache key however many requests ask; the settled result is handed to the next request once, so a failure can be tried again. The board is in memory, which fits one local process; a deployed version needs the runs in the database. Questions stay one waiting request: they are asked one at a time by a person, and take 2 to 18 seconds.
+
+## 2026-12-08: a paid run is always recorded
+
+The first live question answered 500 after its model run: more than six distinct lookups broke the contract's limit on the lookup list, the parse threw, and the run was never recorded, so its cost is missing from the log. The service now checks a paid answer with `safeParse`, records the run as failed with the reason, and the lookup list counts what is past five ("and 2 more lookups"). The run log also keeps the turns, the usage of each turn and the dropped ids, which is how the cache reads on later turns were seen.
+
+## 2026-12-08: a refused request is logged as one cleaned line
+
+The API's error text says which part of a request it refused, and it was what found the grammar limit. It is kept, as one line through the API's log: status, error type, request id and the message with anything in quotes and any long unbroken token removed and the key cut out, at most 300 characters. The API quotes request content when it cites it, so the quoted parts go; the line can hold neither the key nor what the player typed.
+
+## 2026-12-08: twelve tools over the stored match, results shaped and capped
+
+Ji approved the tool list. Each tool reads only `ToolData`: the stored blob through a loose schema that never takes player names, account ids or the chat, the metrics, the notes in force and the match's constants snapshot. Results are shaped JSON, never raw logs, and capped (rows, then 8,000 characters as a guard), and they say what was cut. Each tool returns the references an answer may cite. Players are found by slot or by a forgiving hero name (case, punctuation, a unique start, the unit name, initials such as WK); a miss lists the ten players, so the model can retry. The vision tool offers only what the blobs hold (ward logs with placing and end times and the attacker), and treats a ward whose end names its own placer as run out. The income tool names reason codes the way OpenDota's own site does (odota/web, en-US.json); dotaconstants and OpenDota's server have no list, and codes OpenDota does not name are shown as numbers.
+
+## 2026-12-08: new evidence kinds, five of them cite-only
+
+`player_series` (a player's curve over a range) jumps to the player panel's curve. `ward`, `income`, `damage` and `game_value`, and the objective kinds `barracks`, `aegis` and `tormentor`, have nothing on the page to point at: their chips name the fact in a dashed outline and do not move. The citation check resolves them against facts read from the same match data (`tools/facts.ts`), so cite-only does not mean unchecked. In a model run the check also refuses any reference neither the context nor a tool returned in that run, even a true one: the model may cite only what it was shown.
+
+## 2026-12-08: the harness is a plain loop behind a one-method model client
+
+`ModelClient.turn` takes the system prompt, the conversation, the tools, the answer's JSON schema and whether tools are allowed, and answers with tool calls, a final JSON answer or a stop. A scripted fake drives every test; the Anthropic client is the only code that knows the SDK. The loop stops on a valid answer, at 8 turns or at 150,000 tokens; at a cap it asks once more with tools turned off and marks the answer incomplete. A bad tool name or input goes back as text for the model to correct. A final answer that breaks the contract gets one repair turn with the issues; a second failure ends the run as failed. The chosen player is set by the harness in the first message, never chosen by the model. No agent framework: the loop is about 150 lines and every turn is visible to the tests.
+
+## 2026-12-08: the Anthropic client
+
+Written from the claude-api skill and the SDK documentation (context7), with the official TypeScript SDK (1.18.0). The final answer comes as structured output (`output_config.format`, a JSON schema made from the zod contract with the constraints structured output does not take left out and checked by zod afterwards). Forced tool choice is refused by the current models, so the loop uses `auto` and `none`. Automatic prompt caching (top-level `cache_control`) caches the system prompt, tools and context across the turns of a run. Assistant turns go back exactly as returned, thinking blocks included. Effort is set in `output_config` (`medium` by default). The server-side refusal fallback the skill recommends is not turned on: it needs a beta endpoint and bills another model, which this budget should decide on with a measured run; a refusal ends the run as failed. The SDK sends the key as a bearer token; the client passes the key, the base URL and `authToken: null` explicitly, so nothing comes from the environment.
+
+## 2026-12-08: the key comes from this repository's .env file only
+
+The key is `BACKTRACK_ANTHROPIC_API_KEY`, read from the repository's `.env` file by `config/env-file.ts`, not from `process.env`. Node's `--env-file` does not override a variable already in the shell, and a shell may hold `ANTHROPIC_API_KEY` for other work; a distinct name read from the file means neither can be picked up. Tests check that a key in the environment is ignored.
+
+## 2026-12-08: default model claude-opus-5-5, with claude-sonnet-5-5 as the cheaper choice
+
+The skill's guidance is to use the current Opus unless told otherwise and not to downgrade for cost without the owner, so the default is claude-opus-5-5 at medium effort, and the model is one variable. Estimated (not measured, no key yet): about US$0.16 a review and US$0.07 a question with Opus, half that with claude-sonnet-5-5, and under a cent with claude-haiku-5-5. docs/review.md has the arithmetic. If the eval set shows Sonnet's reviews hold up, it is the better use of the budget.
+
+## 2026-12-08: default model changed to claude-sonnet-5-5
+
+The live runs on Sonnet measured about US$0.045 a review and US$0.03 a question, with findings that were specific and cited correctly. Opus was never run. With a budget of NZ$50 a month the default is now claude-sonnet-5-5 at medium effort. The eval set, once written, decides whether another model is worth its price.
+
+## 2026-12-08: model run limits against NZ$50 a month
+
+NZ$50 is about US$29 a month at an assumed 0.58, about 97 US cents a day. Limits: 4 model runs per address per hour, 12 a day across all addresses, and 90 US cents of estimated spend a day, which is the one that binds. A run reserves its estimate (30 cents a review, 12 a question) and settles to its real cost. Cached answers cost nothing and do not count. The counter store gained an amount, so it can count cents as well as runs. Counts are in memory, like the lookup counts: a restart clears them, which matters only once more than one process serves the page.
+
+## 2026-12-08: every run recorded, answers cached
+
+`model_runs` records each run without the model's text beyond the final structured answer: tool calls with inputs and result sizes, tokens, cost, outcome, dropped references, duration. `model_answers` caches reviews by match, player, metrics version and generator id, and questions by the same plus the normalised question. The generator id holds the prompt version, so a rewritten prompt is a new cache key. Incomplete and failed answers are not cached. A question whose answer cites a reference that does not resolve is not shown, as with the sample.
+
+## 2026-12-08: prompt injection
+
+Everything the model reads besides the system prompt is data: names, patch note text, OpenDota values and the reader's question. What was done:
+
+- The system prompts say so in a section of their own, and the first message labels the context and the question as data.
+- The question is passed as a JSON string, not as free text in the instructions.
+- Text from outside (hero, item and ability names, patch notes, unit names) goes through `plain()`: control characters out, one line, capped length. Player names, account ids and the chat are never read by the tools, so they cannot reach the model.
+- Tool results are JSON inside a `result` field; the model cannot add tools or change the loop.
+- Whatever the model writes is bounded by the schema and by the citation check: a finding whose evidence the run did not return is dropped, and an answer is shown only when all its references resolve. A steered model can still write wrong prose with real citations; that is what the eval set and the page's links are for.
+
+## 2026-12-08: the page with a model
+
+With a key the label says the text is written by the model and names it, the "where the data stops" block stays, free questions go to the model, and "Looked up" lists the tool calls the run made, for the review and for each answer. New states: running (a quiet spinner; a model run can take up to a minute, and the request waits for it), failed (the reason and Try again), and limited (the reason and when it can run again). The request waiting for the run is simple and fine for one reader; a queued run the page polls would be the next step if runs grow long.
+
+## 2026-12-08: the eval set is a file and a runner
+
+`apps/api/evals/questions.json` holds entries of a stored match, the player, the question and what a good answer holds (facts, evidence kinds, tools). `npm run eval -w apps/api` scores them with a stand-in that calls the expected tools, and `-- --real` with the configured model. Four examples only; the real set is Ji's.
+
+## 2026-12-08: the review is a contract first, and sample text until a model writes it
+
+Ji approved the review as findings tied to the page, build comments that know the patch, turning points told on the timeline, and a question box as an extra; not a chat box. This round builds the look and the contract with text from fixed templates, so the look can be judged before any model is wired in.
+
+The contract is in `packages/shared/src/review.ts` as zod schemas, which is why the shared package now depends on zod. A review names its subject: match, player slot or none, metrics version, and the generator (`sample-v1` now, later a prompt version and a model). It holds 2 to 4 turning points; for a chosen player 3 to 5 findings, at least one of topic `build`, 1 to 3 unknowns and up to 4 suggested questions; without a player none of those. An answer to a question has the lookups it used. Evidence is a union of references to things the page or the stored data already has, each with the short label of its chip, never free text: lead range, teamfight, objective, death, item purchase, lane result, position row, benchmark, radar axis, patch note.
+
+The generator sits behind one interface, `ReviewGenerator` in `apps/api/src/review/sample.ts`, with `review(input)` and `answer(input, questionId, text)`. Its input is the stored metrics, the notes in force and the player. Swapping templates for a model changes that one module; the routes, the schema check, the citation check and the page stay.
+
+## 2026-12-08: the citation check drops what does not resolve
+
+`apps/api/src/review/check.ts` is pure. It resolves each reference against the match: a lead range inside the series, a fight at that index with that start, a tower, Roshan kill or first blood at that time for that side, a death the player has at that time, a major item the player bought at that time, a lane pair the player has, a position that exists, a benchmark stat the player has, a radar axis in this match, and a note id among the notes in force. Times must also lie inside the match. It also checks the whole review: the same match and metrics version, turning point times, and that a build finding cites a patch note whenever the player's hero or major items have notes in force.
+
+The API runs the schema first; a generator answer that breaks the contract is an error, not a page. Then it drops every turning point and finding holding a reference that does not resolve, rather than showing the claim with a chip that goes nowhere, and lists what it dropped in `check`. The page says how many parts were left out. An answer to a question with an unresolved reference is not shown either. This is the guard the model will run behind.
+
+## 2026-12-08: what the sample generator says
+
+Each sentence states numbers from the metrics and nothing the templates cannot know. Turning points: the largest five-minute swing of the net worth lead, the two fights with the largest gold difference outside it, and the loser's largest lead when the winner came back; at least two, in time order. Findings for a player: the lane at 10:00 against the paired opponent (ahead or behind by 300 gold earned); the first major item against the first major item of the opponent of the same position (60 seconds earlier counts as went well, 120 seconds later as cost you); a build comment quoting one note in force on a bought item or the hero, always marked mixed because a note says what changed, not whether it mattered; three or more deaths within five minutes when there are; the GPM benchmark; the highest and lowest radar axes. The lines (300 gold, 60 and 120 seconds) are stand-ins and say so in the text where it matters. Unknowns: whether a death was a misplay, which kills a hero came back from when the counts differ, why the items came in that order. The four suggested questions get canned answers built from the same data; any other question says free questions come with the real model.
+
+## 2026-12-08: the review on the page
+
+The section sits right after the lead chart, before the scoreboard, because its turning points annotate that chart. It carries a dashed label that the text is sample text written by fixed templates, not by AI; the label goes when a generator that is not a sample answers.
+
+"Which hero were you?" shows the ten portraits in two team rows. The choice is the existing `player` address parameter, so a link reopens it and the player panel follows; choosing a hero in the scoreboard chooses it for the review too. Without the parameter the review shows turning points and asks the reader to pick, while the player panel keeps showing its default player.
+
+Turning points are numbered markers in a band above the lead chart, coloured by the side they favoured. Pointer or focus on a marker lights its card and the card lights the marker; a pointer leaving does not clear a keyboard focus. Pressing a marker scrolls to its card, and each card has Show on the chart, so the link works by touch at 390, where the two are a screen apart.
+
+An evidence chip scrolls to its target, focuses it and marks it with an outline and a short pulse for 2.6 seconds; with reduced motion the outline stays still and the scroll is instant. Each target carries a `data-evidence` token; a chip tries its tokens in order, so an item of a player the panel does not show lands on that player's scoreboard row. A lead range draws a band on the chart, switching to the experience lead when needed; a radar axis shows the cited player on the radar; a patch note opens its collapsed hero or item row in Patch changes. After a jump a Back to the review button stays at the bottom of the screen, and Escape does the same; it returns to the chip that was pressed. It does not hide itself when the reader scrolls back by hand.
+
+Findings show their verdict as a word and a mark (plus, minus, half circle) as well as a colour, so the verdict does not rest on colour. The question box sits last and lighter: suggested questions as buttons, an input, and under each answer the lookups it used, the way the model's tool calls will show. A match the review does not cover says why in the section instead of showing an empty frame.
+
+Design: the existing palette, type and lines; the one bold element is the turning point numerals, condensed and heavy, on a thread, because the turning points are a sequence in time. Verdict colours are a green and a coral that do not clash with the side colours.
+
 ## 2026-12-08: the lanes section stays as it is
 
 Ji looked at "Lanes at 10:00" and wants it kept as it is: three lane cards, players paired by net worth rank, bars toward the side ahead by gold, experience and last hits. Nothing in it changed in this round. The new position section borrows its look.
@@ -167,7 +281,7 @@ Locally the API process owns the in-memory queue and runs the worker loop in the
 
 ## 2026-12-07: shared types in packages/shared
 
-The API's request and answer types and the metric types live in `@dota-postgame/shared`, which the API and the web page both import. It holds types and three small values (the job statuses, the final check and the largest match id), and it is imported as TypeScript source with no build step: tsx and Vite read it directly.
+The API's request and answer types and the metric types live in `@backtrack/shared`, which the API and the web page both import. It holds types and three small values (the job statuses, the final check and the largest match id), and it is imported as TypeScript source with no build step: tsx and Vite read it directly.
 
 ## 2026-12-07: lane players are paired by net worth rank
 

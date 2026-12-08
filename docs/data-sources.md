@@ -129,6 +129,23 @@ Observed 2026-12-08 on the stored rows against the 7.42a constants snapshot.
 
 - STRATZ: an anonymous GraphQL request returned 403. Observed 2026-12-07.
 
+## Gold and xp reason codes
+
+A parsed player has `gold_reasons` and `xp_reasons`: amounts by a numeric code. The names are not in dotaconstants (no file at the 7.42 build, none in its history; one GitHub API call each, 2026-12-08) nor in OpenDota's server code (odota/core). OpenDota's own site names them, in odota/web `src/lang/en-US.json` (master, read 2026-12-08): gold 0 Other, 1 Death, 2 Buyback, 11 Building, 12 Hero, 13 Creep, 14 Neutrals, 15 Roshan, 17 Bounty Rune, 20 Ward; xp 0 Other, 1 Hero, 2 Creep, 3 Roshan. Valve's published protobufs (SteamDatabase GameTracking-Dota2) carry the field but not the enum. The stored matches also hold gold codes 6, 16 and 21 and xp code 4, which OpenDota does not name; the income tool shows them as numbers.
+
+Requests for this on 2026-12-08: 2 to the GitHub API and 12 raw files (4 that answered 404 while looking in dotaconstants, 4 protobuf files, 2 odota/core files, the en-US file, and one directory listing that answered 404).
+
+## Anthropic API
+
+The review model is called through the official TypeScript SDK (`@anthropic-ai/sdk` 1.18.0) with the Messages API. Prices and model ids are from the claude-api skill's model table, cached 2026-11-03; docs/review.md has the table and the measured costs.
+
+Observed on claude-sonnet-5-5 on 2026-12-08:
+
+- Structured output refuses a schema whose compiled grammar is too large, with a 400 `invalid_request_error`: "The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools." An output schema carrying a 15-kind union in each evidence list was refused; one with string ids, no unions and no optional fields was accepted. The structured outputs page names this class of failure "Schema is too complex for compilation" and lists 24 optional parameters and 16 union parameters as the explicit limits.
+- Automatic caching works across the turns of a run: the first turn writes the prompt prefix (about 7,000 to 8,300 tokens here) and each later turn reads it back, with a few tokens of uncached input per turn.
+- Thinking is on by default; with the default display its blocks come back empty. Between tool calls the model wrote no text. With an output format set, any text it writes would have to be the answer, which may be why; that is a reading, not something the API said.
+- A review took 9 to 21 seconds, a question 2 to 18.
+
 ## Other facts
 
 - Valve removed Immortal Draft matches (8500 MMR and up) from the public API in March 2025. From news reports, not tested.

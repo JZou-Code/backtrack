@@ -1,4 +1,4 @@
-# dota-postgame
+# backtrack
 
 A review of a Dota 2 match after it ends.
 
@@ -23,7 +23,7 @@ In progress, local only. What exists:
 - a patch browser: every patch since 7.08 by version, and each patch's notes for heroes, items, neutral items and creeps
 - limits for an open page: a limit on new lookups per address, a daily cap on parse requests, and a floor on OpenDota's daily allowance; a failed lookup can be tried again under a fixed rule
 
-Not built yet: a schedule that runs the patch sync each day; the review text; a counter store shared between processes; anything on AWS. The page has been checked in headless Chromium only. See [the roadmap](docs/roadmap.md).
+Not built yet: a schedule that runs the patch sync each day; a counter store shared between processes; anything on AWS. The model path has run live on claude-sonnet-5-5 for three reviews and a handful of questions on two matches; the eval set is still four examples. The page has been checked in headless Chromium only. See [the roadmap](docs/roadmap.md).
 
 ## Run what exists
 
@@ -63,7 +63,8 @@ This starts the API on http://localhost:3010 and the web page on http://localhos
 The first page explains what the review shows and offers three example matches. Once a match is entered, the input moves to the top bar and the page reads top to bottom:
 
 - the result, duration, mode, patch and date, with both teams' heroes facing each other around the kill score
-- how the game went: the net worth lead (or experience) minute by minute as an area above and below zero, with teamfights, towers, Roshan kills and first blood marked on the same time line, and up to five key moments stated as facts
+- how the game went: the net worth lead (or experience) minute by minute as an area above and below zero, with teamfights, towers, Roshan kills and first blood marked on the same time line, up to five key moments stated as facts, and the review's turning points as numbered markers above the chart
+- the review, marked as sample text from templates or as written by the model, which it names: "Which hero were you?" with the ten heroes; two to four turning points, each linked to its marker on the chart; for the chosen hero, three to five findings marked went well, cost you or mixed, one of them on the build against the patch notes; what the data cannot show; and a box of suggested questions with the lookups each answer used. Every claim carries evidence chips that jump to the chart, the scoreboard, the lane, the position row, the radar, the player panel or the patch note they cite, and a Back to the review button (or Escape) returns. The chosen hero is `&player=<slot>` in the address, the same as the player panel's
 - the scoreboard: K/D/A, net worth as a bar against the richest player, last hits and denies, GPM and XPM, and the final items; the purchase time of a major item shows on hover
 - the lanes at 10:00: in each lane the players paired by net worth rank, with who was ahead in gold, experience and last hits, the lane totals, and the players who roamed or were in the jungle
 - by position at the end: Radiant position 1 to 5 beside Dire's, with who was ahead in net worth, experience and K/D/A
@@ -71,6 +72,7 @@ The first page explains what the review shows and offers three example matches. 
 - one player in depth, chosen from the scoreboard or with `&player=<slot>` in the address: major items and deaths on the time line, gold or experience against the lane opponent, gold and experience at 10, 20 and 30 minutes, and how the game compares with other games on the hero
 
 - the patch changes: the patches in force, from the base patch of the match's version to its own patch, and for each hero and item of the match how many notes each patch has, with the notes one click away
+- a review of the match: written by a model through twelve tools over the stored match when a key is in `.env`, otherwise sample text from fixed templates; both follow one contract and one citation check. [docs/review.md](docs/review.md) describes the tools, the harness, the limits and how to add a key
 
 A link such as `/?match=<id>` only reads a match. A match nobody has looked up shows the form with its id filled in, and is fetched only when Look up is pressed. A failed lookup shows when it can be tried again, and a Try again button once it can.
 
@@ -81,6 +83,10 @@ While OpenDota parses a replay, the page shows the header and scoreboard and che
 ![The report for match 8855104859 at 1440 pixels wide](docs/screenshots/report-8855104859-1440.png)
 
 ![The patch changes of 8855104859, with Wraith King and Bloodthorn open](docs/screenshots/report-8855104859-patches-open-1440.png)
+
+![The sample review of 8855104859 for Wraith King, with a question answered](docs/screenshots/review-8855104859-question-1440.png)
+
+![The review of 8855104859 for Wraith King written by claude-sonnet-5-5](docs/screenshots/review-8855104859-model-1440.png)
 
 Hero and item images are Valve's, hot-linked from the Steam CDN at the paths OpenDota's constants give. This site is not affiliated with Valve.
 
@@ -93,6 +99,10 @@ API routes:
 - `POST /api/matches` with `{"matchId": 9124853730}`: submits a match. 201 when it is new, 200 when it was already submitted, 429 with `Retry-After` when this address has started too many new lookups. Answers the state, as below.
 - `POST /api/matches/<matchId>/retry`: runs a failed match again when the rule allows it; 409 with the time when it is too early.
 - `GET /api/matches/<matchId>/patch-notes`: the patch notes in force for a stored match, about its heroes and items.
+- `GET /api/matches/<matchId>/review?player=<slot>`: the review of the match, or of one player in it; without `player`, turning points only. With a model, a review that is not cached answers `{"status": "running", "startedAt": ...}` while the run writes it; ask again (the page does every 3 seconds). It is checked against the contract in `packages/shared/src/review.ts` and every piece of evidence against the match's metrics and notes; what does not resolve is left out and listed in `check`. A match that is not a parsed standard 5v5 answers `{"status": "unavailable", "reason": ...}`.
+- `POST /api/matches/<matchId>/review/questions` with `{"playerSlot": 2, "questionId": "lane", "text": "How did my lane go?"}`: an answer with the lookups it used. Without a key only the suggested questions have answers; with one, any question does. Model runs answer `{"status": "limited", ...}` past the limits and `{"status": "failed", ...}` when a run fails.
+
+`npm run eval -w apps/api` runs the example question set in `apps/api/evals/questions.json` with a stand-in model; `-- --real` uses the configured model and costs money.
 - `GET /api/patches` and `GET /api/patches/<patch_number>`: the patch list, and one patch with its notes.
 - `GET /api/matches/<matchId>`: the job, the match and its metrics. 404 when the match was never submitted.
 - `GET /api/health`: whether the worker runs and how many messages wait.

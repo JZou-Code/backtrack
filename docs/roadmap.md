@@ -74,7 +74,19 @@ One line is one commit. Tick the line in the commit that finishes it. Work top t
 ## 5. Review
 
 - [x] Look up the patch notes for the heroes and items in a match: `patch-changes`, the patches in force back to the base patch of the version
-- [ ] Write the review with citations to the patch notes
+- [x] The review contract in `packages/shared/src/review.ts`: turning points, findings, unknowns, suggested questions, answers with lookups, and evidence as references, checked by zod
+- [x] The citation check (`apps/api/src/review/check.ts`): every evidence reference resolves against the match's metrics and the notes in force, or the claim holding it is left out and listed
+- [x] The sample generator (`sample-v1`): the review from templates, with real numbers and real evidence; `GET /api/matches/:id/review` and `POST /api/matches/:id/review/questions`
+- [x] The review on the match page: hero picker, turning points linked to chart markers, findings with evidence chips that jump to their targets, unknowns, a question box with the lookups shown
+- [x] Twelve tools over the stored match, the model harness, the Anthropic client, run records, caching and model run limits; free questions with a model (docs/review.md)
+- [x] An eval file format and runner, with four example entries
+- [x] Add a key and run the model live; measure cost and turns against the estimate (docs/review.md: Sonnet reviews about US$0.045, questions US$0.02 to 0.06)
+- [ ] Run a real eval set against the model once Ji has written it
+- [ ] Choose the model from the eval results (claude-sonnet-5-5 is the default; claude-opus-5-5 and claude-haiku-5-5 are the candidates to compare)
+- [x] A review is a started run the page polls, one run per cache key (in memory; questions still wait)
+- [ ] Review runs in the database instead of memory, for more than one process
+- [ ] Model run counts in a store shared by every process
+- [ ] Ji writes the review prompt and the evaluation set
 
 ## 6. Interfaces
 

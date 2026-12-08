@@ -1,4 +1,4 @@
-# dota-postgame
+# backtrack
 
 A Dota 2 post-match review site. A visitor enters a match id. The system fetches the parsed match from the OpenDota API, works out metrics, and writes a review that cites the patch notes of the patch the game was played on. A daily job finds new patches and stores their notes and a snapshot of the hero, item and ability constants. It runs locally first and moves to AWS Lambda, SQS, S3 and a hosted Postgres later. There is no login and no account tracking.
 
@@ -28,13 +28,16 @@ Node version is in `.nvmrc`. Run everything from the repo root.
 | Record the notes again from the stored blobs | `npm run patches:sync -- --reload-notes` |
 | Compute and print a stored match's metrics (no network) | `npm run metrics -- <matchId>` |
 | Tests that need Postgres | `npm run test:db` |
+| Eval question set (stand-in model; `-- --real` uses the configured model and costs money) | `npm run eval -w apps/api` |
+
+The review model key is `BACKTRACK_ANTHROPIC_API_KEY` in this repo's `.env`, read from the file only (`apps/api/src/config/env-file.ts`); never read or use a key from the shell. Without it the sample generator serves the review.
 
 Postgres from `docker-compose.yml` listens on host port 5440. The API listens on 3010 and the web dev server on 5180 with `strictPort`. Never bind 3000 or 5173 and never stop the processes on them: they belong to another project. The migrate, match, patches:sync, metrics, dev and start scripts read `.env` in the repo root. See `.env.example`. `npm run test:db` uses its own database, `dota_test`, created and migrated at the start; it refuses a database whose name does not end in `_test`.
 
 ## Layout
 
 ```
-packages/shared   types the API and the web page share: requests, answers, metrics
+packages/shared   types the API and the web page share: requests, answers, metrics; the review contract as zod schemas
 apps/api
   src/main.ts      the local API process: server, worker loop, shutdown
   src/config       environment variables, read and checked once
@@ -51,13 +54,19 @@ apps/api
   src/match-metrics stores metrics, computes them from the match blob, the compute_metrics handler
   src/patch-changes  the patches in force for a match and their notes; the patch list and pages
   src/constants-history  past constants from the odota/dotaconstants git history; the snapshot a match uses
+  src/review       the review: citation check (pure), the sample generator, the service behind the routes
+  src/review/tools    the twelve model tools over the stored match, and the facts the check reads
+  src/review/harness  the model client (scripted and Anthropic), the loop, context, draft prompts
+  src/review/runs     model_runs and model_answers repositories
+  src/review/eval     eval set format, scoring and the echo stand-in
+  evals            eval question sets (examples only)
   src/cost-controls  CounterStore, the per-client new-job limit and the parse gate
   src/app          the message types and one handler for each, shared by the commands and the server
   src/match-api    submit a match, read its state; the views the API answers
   src/http         the Express app: routes, validation, error answers; clientIdOf
   src/server       the local runtime: worker loop in the API process, resume of open jobs
   src/worker       runWorker: local loop that hands queue messages to handlers
-  src/commands     npm run match, patches:sync, metrics and constants:backfill
+  src/commands     npm run match, patches:sync, metrics, constants:backfill and eval
   src/test-db      creates and empties the dota_test database for npm run test:db
   src/test-support fixture helpers shared by tests
   fixtures         small samples cut from real API answers
@@ -69,6 +78,7 @@ apps/web
   src/features/match/sections   header, lead chart, scoreboard, lanes, player panel, states
   src/features/match/charts     pure layout maths (scales, ticks, marker lanes) and SVG parts
   src/features/match/model      pure: events, key moments, lane pairs, default player
+  src/features/match/review     the review section, evidence targets and the chip jump
   src/features/match/fixtures   real API answers for component tests
   src/features/patches  the patch list and patch pages, note grouping, NoteList
   src/Layout.tsx   the top bar, navigation and footer of every page
