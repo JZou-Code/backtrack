@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { listPatches, useApi } from '../../api/index.ts';
+import { Help } from '../../components/index.ts';
 import { Layout } from '../../Layout.tsx';
 import { number, shortDate } from '../match/format.ts';
 import { LoadProblem } from './LoadProblem.tsx';
@@ -11,11 +12,13 @@ export function PatchListPage(): ReactElement {
   return (
     <Layout>
       <section className="patch-index" aria-labelledby="patches-heading">
-        <h1 id="patches-heading">Patches</h1>
-        <p className="lead-note">
-          Every patch with notes since 7.08, newest first. A version starts with its base patch,
-          such as 7.41, and goes on with the letter patches after it, 7.41a to 7.41f.
-        </p>
+        <div className="help-row page-head">
+          <h1 id="patches-heading">Patches</h1>
+          <Help label="About this list">
+            Every patch with notes since 7.08, newest first. A version starts with its base patch,
+            such as 7.41, and goes on with the letter patches after it, 7.41a to 7.41f.
+          </Help>
+        </div>
         {loaded.status === 'ok' ? (
           <div className="versions">
             {versionGroups(loaded.data.patches).map((group) => (

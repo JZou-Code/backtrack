@@ -45,9 +45,6 @@ export function Landing({ form }: { form: LookupFormProps }): ReactElement {
             ))}
           </ul>
         </div>
-        <p className="landing-foot">
-          A match OpenDota has not parsed yet takes a few minutes before the full review is ready.
-        </p>
       </div>
       <div className="landing-parts">
         <h2>What the review shows, top to bottom</h2>

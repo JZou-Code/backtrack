@@ -1,3 +1,4 @@
+import { HelpHeading } from '../../../components/index.ts';
 import type { MatchMetrics, RadarAxis, RadarMetrics, RadarPlayer, Side } from '@backtrack/shared';
 import { useId, useState, type ReactElement } from 'react';
 import { polygon, RADAR_BOX, radarLayout, scorePoints } from '../charts/index.ts';
@@ -124,11 +125,13 @@ export function Radar({
   const shown = [radiant, dire].filter((player): player is RadarPlayer => player !== null);
   return (
     <section className="section" aria-labelledby="radar-heading">
-      <h2 id="radar-heading">Hero against hero</h2>
-      <p className="section-note">
-        Scores are 0 to 100 against the best of the ten players in this match, not against other
-        games.
-      </p>
+      <HelpHeading
+        level={2}
+        id="radar-heading"
+        title="Hero against hero"
+        label="About these scores"
+        help="Scores are 0 to 100 against the best of the ten players in this match, not against other games."
+      />
       <div className="radar">
         <div className="radar-figure">
           <div className="radar-pickers">

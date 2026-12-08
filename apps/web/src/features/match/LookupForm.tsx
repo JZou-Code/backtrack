@@ -1,4 +1,5 @@
 import type { FormEvent, ReactElement } from 'react';
+import { Help } from '../../components/index.ts';
 
 export interface LookupFormProps {
   value: string;
@@ -30,9 +31,20 @@ export function LookupForm({
       noValidate
       role="search"
     >
-      <label htmlFor={id} className={compact ? 'visually-hidden' : 'lookup-label'}>
-        Match id
-      </label>
+      {compact ? (
+        <label htmlFor={id} className="visually-hidden">
+          Match id
+        </label>
+      ) : (
+        <div className="help-row lookup-head">
+          <label htmlFor={id} className="lookup-label">
+            Match id
+          </label>
+          <Help label="About looking up a match">
+            A match OpenDota has not parsed yet takes a few minutes before the full review is ready.
+          </Help>
+        </div>
+      )}
       <div className="lookup-row">
         <input
           id={id}

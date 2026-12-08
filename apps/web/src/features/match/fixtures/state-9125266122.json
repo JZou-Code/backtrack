@@ -16,13 +16,20 @@
     "startTime": "2026-12-07T01:33:58.000Z",
     "durationSeconds": 401,
     "radiantWin": true,
-    "gameMode": { "id": 23, "name": "turbo" },
+    "gameMode": {
+      "id": 23,
+      "name": "turbo"
+    },
     "lobbyType": 0,
     "patchNumber": "7.42a",
     "isParsed": false,
     "fetchedAt": "2026-12-07T01:46:24.457Z",
     "constantsPatch": "7.42a",
-    "score": { "radiant": 14, "dire": 12, "source": "match" },
+    "score": {
+      "radiant": 14,
+      "dire": 12,
+      "source": "match"
+    },
     "images": {
       "heroes": {
         "8": {
@@ -116,13 +123,33 @@
         "netWorth": 7110,
         "level": 8,
         "items": [
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 240, "key": "blight_stone", "name": "Orb of Blight" },
-          { "id": 598, "key": "mage_slayer", "name": "Mage Slayer" },
-          { "id": 63, "key": "power_treads", "name": "Power Treads" }
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 240,
+            "key": "blight_stone",
+            "name": "Orb of Blight"
+          },
+          {
+            "id": 598,
+            "key": "mage_slayer",
+            "name": "Mage Slayer"
+          },
+          {
+            "id": 63,
+            "key": "power_treads",
+            "name": "Power Treads"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" }
+        "neutralItem": {
+          "id": 565,
+          "key": "chipped_vest",
+          "name": "Chipped Vest"
+        }
       },
       {
         "playerSlot": 1,
@@ -139,14 +166,38 @@
         "netWorth": 8560,
         "level": 6,
         "items": [
-          { "id": 1946, "key": "starforge", "name": "Starforge" },
-          { "id": 77, "key": "null_talisman", "name": "Null Talisman" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" }
+          {
+            "id": 1946,
+            "key": "starforge",
+            "name": "Starforge"
+          },
+          {
+            "id": 77,
+            "key": "null_talisman",
+            "name": "Null Talisman"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 1868, "key": "foragers_kit", "name": "Forager's Kit" }
+        "neutralItem": {
+          "id": 1868,
+          "key": "foragers_kit",
+          "name": "Forager's Kit"
+        }
       },
       {
         "playerSlot": 2,
@@ -163,15 +214,43 @@
         "netWorth": 6380,
         "level": 7,
         "items": [
-          { "id": 63, "key": "power_treads", "name": "Power Treads" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 81, "key": "vladmir", "name": "Vladmir's Offering" },
-          { "id": 22, "key": "blade_of_alacrity", "name": "Blade of Alacrity" },
-          { "id": 18, "key": "boots_of_elves", "name": "Band of Elvenskin" }
+          {
+            "id": 63,
+            "key": "power_treads",
+            "name": "Power Treads"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 81,
+            "key": "vladmir",
+            "name": "Vladmir's Offering"
+          },
+          {
+            "id": 22,
+            "key": "blade_of_alacrity",
+            "name": "Blade of Alacrity"
+          },
+          {
+            "id": 18,
+            "key": "boots_of_elves",
+            "name": "Band of Elvenskin"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" }
+        "neutralItem": {
+          "id": 565,
+          "key": "chipped_vest",
+          "name": "Chipped Vest"
+        }
       },
       {
         "playerSlot": 3,
@@ -188,15 +267,43 @@
         "netWorth": 6580,
         "level": 7,
         "items": [
-          { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-          { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-          { "id": 240, "key": "blight_stone", "name": "Orb of Blight" },
-          { "id": 11, "key": "quelling_blade", "name": "Quelling Blade" },
-          { "id": 172, "key": "mask_of_madness", "name": "Mask of Madness" },
-          { "id": 25, "key": "gloves", "name": "Gloves of Haste" }
+          {
+            "id": 223,
+            "key": "meteor_hammer",
+            "name": "Meteor Hammer"
+          },
+          {
+            "id": 75,
+            "key": "wraith_band",
+            "name": "Wraith Band"
+          },
+          {
+            "id": 240,
+            "key": "blight_stone",
+            "name": "Orb of Blight"
+          },
+          {
+            "id": 11,
+            "key": "quelling_blade",
+            "name": "Quelling Blade"
+          },
+          {
+            "id": 172,
+            "key": "mask_of_madness",
+            "name": "Mask of Madness"
+          },
+          {
+            "id": 25,
+            "key": "gloves",
+            "name": "Gloves of Haste"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" }
+        "neutralItem": {
+          "id": 565,
+          "key": "chipped_vest",
+          "name": "Chipped Vest"
+        }
       },
       {
         "playerSlot": 4,
@@ -213,14 +320,38 @@
         "netWorth": 6434,
         "level": 6,
         "items": [
-          { "id": 25, "key": "gloves", "name": "Gloves of Haste" },
-          { "id": 2, "key": "blades_of_attack", "name": "Blades of Attack" },
-          { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-          { "id": 50, "key": "phase_boots", "name": "Phase Boots" },
-          { "id": 6, "key": "helm_of_iron_will", "name": "Helm of Iron Will" }
+          {
+            "id": 25,
+            "key": "gloves",
+            "name": "Gloves of Haste"
+          },
+          {
+            "id": 2,
+            "key": "blades_of_attack",
+            "name": "Blades of Attack"
+          },
+          {
+            "id": 223,
+            "key": "meteor_hammer",
+            "name": "Meteor Hammer"
+          },
+          {
+            "id": 50,
+            "key": "phase_boots",
+            "name": "Phase Boots"
+          },
+          {
+            "id": 6,
+            "key": "helm_of_iron_will",
+            "name": "Helm of Iron Will"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 577, "key": "possessed_mask", "name": "Possessed Mask" }
+        "neutralItem": {
+          "id": 577,
+          "key": "possessed_mask",
+          "name": "Possessed Mask"
+        }
       },
       {
         "playerSlot": 128,
@@ -237,12 +368,28 @@
         "netWorth": 3588,
         "level": 6,
         "items": [
-          { "id": 29, "key": "boots", "name": "Boots of Speed" },
-          { "id": 59, "key": "energy_booster", "name": "Energy Booster" },
-          { "id": 4, "key": "chainmail", "name": "Chainmail" }
+          {
+            "id": 29,
+            "key": "boots",
+            "name": "Boots of Speed"
+          },
+          {
+            "id": 59,
+            "key": "energy_booster",
+            "name": "Energy Booster"
+          },
+          {
+            "id": 4,
+            "key": "chainmail",
+            "name": "Chainmail"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 1717, "key": "ash_legion_shield", "name": "Ash Legion Shield" }
+        "neutralItem": {
+          "id": 1717,
+          "key": "ash_legion_shield",
+          "name": "Ash Legion Shield"
+        }
       },
       {
         "playerSlot": 129,
@@ -258,9 +405,19 @@
         "xpPerMin": 738,
         "netWorth": 5602,
         "level": 8,
-        "items": [{ "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" }],
+        "items": [
+          {
+            "id": 223,
+            "key": "meteor_hammer",
+            "name": "Meteor Hammer"
+          }
+        ],
         "backpack": [],
-        "neutralItem": { "id": 1638, "key": "dormant_curio", "name": "Dormant Curio" }
+        "neutralItem": {
+          "id": 1638,
+          "key": "dormant_curio",
+          "name": "Dormant Curio"
+        }
       },
       {
         "playerSlot": 130,
@@ -277,11 +434,23 @@
         "netWorth": 4212,
         "level": 7,
         "items": [
-          { "id": 214, "key": "tranquil_boots", "name": "Tranquil Boots" },
-          { "id": 172, "key": "mask_of_madness", "name": "Mask of Madness" }
+          {
+            "id": 214,
+            "key": "tranquil_boots",
+            "name": "Tranquil Boots"
+          },
+          {
+            "id": 172,
+            "key": "mask_of_madness",
+            "name": "Mask of Madness"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 945, "key": "seeds_of_serenity", "name": "Seeds of Serenity" }
+        "neutralItem": {
+          "id": 945,
+          "key": "seeds_of_serenity",
+          "name": "Seeds of Serenity"
+        }
       },
       {
         "playerSlot": 131,
@@ -298,13 +467,33 @@
         "netWorth": 4266,
         "level": 6,
         "items": [
-          { "id": 73, "key": "bracer", "name": "Bracer" },
-          { "id": 73, "key": "bracer", "name": "Bracer" },
-          { "id": 73, "key": "bracer", "name": "Bracer" },
-          { "id": 50, "key": "phase_boots", "name": "Phase Boots" }
+          {
+            "id": 73,
+            "key": "bracer",
+            "name": "Bracer"
+          },
+          {
+            "id": 73,
+            "key": "bracer",
+            "name": "Bracer"
+          },
+          {
+            "id": 73,
+            "key": "bracer",
+            "name": "Bracer"
+          },
+          {
+            "id": 50,
+            "key": "phase_boots",
+            "name": "Phase Boots"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 1880, "key": "red_ledger", "name": "Red Ledger" }
+        "neutralItem": {
+          "id": 1880,
+          "key": "red_ledger",
+          "name": "Red Ledger"
+        }
       },
       {
         "playerSlot": 132,
@@ -321,32 +510,177 @@
         "netWorth": 8802,
         "level": 10,
         "items": [
-          { "id": 214, "key": "tranquil_boots", "name": "Tranquil Boots" },
-          { "id": 65, "key": "hand_of_midas", "name": "Hand of Midas" },
-          { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-          { "id": 185, "key": "ancient_janggo", "name": "Drum of Endurance" }
+          {
+            "id": 214,
+            "key": "tranquil_boots",
+            "name": "Tranquil Boots"
+          },
+          {
+            "id": 65,
+            "key": "hand_of_midas",
+            "name": "Hand of Midas"
+          },
+          {
+            "id": 223,
+            "key": "meteor_hammer",
+            "name": "Meteor Hammer"
+          },
+          {
+            "id": 185,
+            "key": "ancient_janggo",
+            "name": "Drum of Endurance"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 1716, "key": "weighted_dice", "name": "Weighted Dice" }
+        "neutralItem": {
+          "id": 1716,
+          "key": "weighted_dice",
+          "name": "Weighted Dice"
+        }
       }
     ]
   },
   "metrics": {
-    "metricsVersion": 4,
+    "metricsVersion": 5,
     "matchId": 9125266122,
-    "radar": { "reason": "match not parsed", "applies": false },
-    "scope": { "reason": "match not parsed", "applies": false },
+    "map": {
+      "reason": "match not parsed",
+      "applies": false
+    },
+    "draft": {
+      "value": {
+        "order": "listed",
+        "entries": [
+          {
+            "kind": "pick",
+            "side": "radiant",
+            "order": 0,
+            "heroId": 18,
+            "played": true,
+            "heroName": "Sven"
+          },
+          {
+            "kind": "pick",
+            "side": "radiant",
+            "order": 1,
+            "heroId": 114,
+            "played": true,
+            "heroName": "Monkey King"
+          },
+          {
+            "kind": "pick",
+            "side": "dire",
+            "order": 2,
+            "heroId": 31,
+            "played": true,
+            "heroName": "Lich"
+          },
+          {
+            "kind": "pick",
+            "side": "radiant",
+            "order": 3,
+            "heroId": 10,
+            "played": true,
+            "heroName": "Morphling"
+          },
+          {
+            "kind": "pick",
+            "side": "dire",
+            "order": 4,
+            "heroId": 64,
+            "played": true,
+            "heroName": "Jakiro"
+          },
+          {
+            "kind": "pick",
+            "side": "radiant",
+            "order": 5,
+            "heroId": 8,
+            "played": true,
+            "heroName": "Juggernaut"
+          },
+          {
+            "kind": "pick",
+            "side": "dire",
+            "order": 6,
+            "heroId": 110,
+            "played": true,
+            "heroName": "Phoenix"
+          },
+          {
+            "kind": "pick",
+            "side": "radiant",
+            "order": 7,
+            "heroId": 54,
+            "played": true,
+            "heroName": "Lifestealer"
+          },
+          {
+            "kind": "pick",
+            "side": "dire",
+            "order": 8,
+            "heroId": 135,
+            "played": true,
+            "heroName": "Dawnbreaker"
+          },
+          {
+            "kind": "pick",
+            "side": "dire",
+            "order": 9,
+            "heroId": 20,
+            "played": true,
+            "heroName": "Vengeful Spirit"
+          }
+        ]
+      },
+      "applies": true
+    },
+    "radar": {
+      "reason": "match not parsed",
+      "applies": false
+    },
+    "scope": {
+      "reason": "match not parsed",
+      "applies": false
+    },
+    "wards": {
+      "reason": "match not parsed",
+      "applies": false
+    },
     "parsed": false,
-    "xpLead": { "reason": "match not parsed", "applies": false },
+    "pauses": {
+      "reason": "match not parsed",
+      "applies": false
+    },
+    "xpLead": {
+      "reason": "match not parsed",
+      "applies": false
+    },
     "players": [
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 240, "key": "blight_stone", "name": "Orb of Blight" },
-            { "id": 598, "key": "mage_slayer", "name": "Mage Slayer" },
-            { "id": 63, "key": "power_treads", "name": "Power Treads" }
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 240,
+              "key": "blight_stone",
+              "name": "Orb of Blight"
+            },
+            {
+              "id": 598,
+              "key": "mage_slayer",
+              "name": "Mage Slayer"
+            },
+            {
+              "id": 63,
+              "key": "power_treads",
+              "name": "Power Treads"
+            }
           ],
           "kills": 3,
           "level": 8,
@@ -359,28 +693,90 @@
           "rankTier": 24,
           "xpPerMin": 794,
           "goldPerMin": 986,
-          "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" },
+          "neutralItem": {
+            "id": 565,
+            "key": "chipped_vest",
+            "name": "Chipped Vest"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 114,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Monkey King",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 0,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 1946, "key": "starforge", "name": "Starforge" },
-            { "id": 77, "key": "null_talisman", "name": "Null Talisman" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" }
+            {
+              "id": 1946,
+              "key": "starforge",
+              "name": "Starforge"
+            },
+            {
+              "id": 77,
+              "key": "null_talisman",
+              "name": "Null Talisman"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            }
           ],
           "kills": 4,
           "level": 6,
@@ -393,29 +789,95 @@
           "rankTier": 53,
           "xpPerMin": 549,
           "goldPerMin": 1189,
-          "neutralItem": { "id": 1868, "key": "foragers_kit", "name": "Forager's Kit" },
+          "neutralItem": {
+            "id": 1868,
+            "key": "foragers_kit",
+            "name": "Forager's Kit"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 8,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Juggernaut",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 1,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 63, "key": "power_treads", "name": "Power Treads" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 81, "key": "vladmir", "name": "Vladmir's Offering" },
-            { "id": 22, "key": "blade_of_alacrity", "name": "Blade of Alacrity" },
-            { "id": 18, "key": "boots_of_elves", "name": "Band of Elvenskin" }
+            {
+              "id": 63,
+              "key": "power_treads",
+              "name": "Power Treads"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 81,
+              "key": "vladmir",
+              "name": "Vladmir's Offering"
+            },
+            {
+              "id": 22,
+              "key": "blade_of_alacrity",
+              "name": "Blade of Alacrity"
+            },
+            {
+              "id": 18,
+              "key": "boots_of_elves",
+              "name": "Band of Elvenskin"
+            }
           ],
           "kills": 1,
           "level": 7,
@@ -428,29 +890,95 @@
           "rankTier": 64,
           "xpPerMin": 575,
           "goldPerMin": 863,
-          "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" },
+          "neutralItem": {
+            "id": 565,
+            "key": "chipped_vest",
+            "name": "Chipped Vest"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 10,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Morphling",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 2,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-            { "id": 75, "key": "wraith_band", "name": "Wraith Band" },
-            { "id": 240, "key": "blight_stone", "name": "Orb of Blight" },
-            { "id": 11, "key": "quelling_blade", "name": "Quelling Blade" },
-            { "id": 172, "key": "mask_of_madness", "name": "Mask of Madness" },
-            { "id": 25, "key": "gloves", "name": "Gloves of Haste" }
+            {
+              "id": 223,
+              "key": "meteor_hammer",
+              "name": "Meteor Hammer"
+            },
+            {
+              "id": 75,
+              "key": "wraith_band",
+              "name": "Wraith Band"
+            },
+            {
+              "id": 240,
+              "key": "blight_stone",
+              "name": "Orb of Blight"
+            },
+            {
+              "id": 11,
+              "key": "quelling_blade",
+              "name": "Quelling Blade"
+            },
+            {
+              "id": 172,
+              "key": "mask_of_madness",
+              "name": "Mask of Madness"
+            },
+            {
+              "id": 25,
+              "key": "gloves",
+              "name": "Gloves of Haste"
+            }
           ],
           "kills": 2,
           "level": 7,
@@ -463,28 +991,90 @@
           "rankTier": 25,
           "xpPerMin": 670,
           "goldPerMin": 893,
-          "neutralItem": { "id": 565, "key": "chipped_vest", "name": "Chipped Vest" },
+          "neutralItem": {
+            "id": 565,
+            "key": "chipped_vest",
+            "name": "Chipped Vest"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 18,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Sven",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 3,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 25, "key": "gloves", "name": "Gloves of Haste" },
-            { "id": 2, "key": "blades_of_attack", "name": "Blades of Attack" },
-            { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-            { "id": 50, "key": "phase_boots", "name": "Phase Boots" },
-            { "id": 6, "key": "helm_of_iron_will", "name": "Helm of Iron Will" }
+            {
+              "id": 25,
+              "key": "gloves",
+              "name": "Gloves of Haste"
+            },
+            {
+              "id": 2,
+              "key": "blades_of_attack",
+              "name": "Blades of Attack"
+            },
+            {
+              "id": 223,
+              "key": "meteor_hammer",
+              "name": "Meteor Hammer"
+            },
+            {
+              "id": 50,
+              "key": "phase_boots",
+              "name": "Phase Boots"
+            },
+            {
+              "id": 6,
+              "key": "helm_of_iron_will",
+              "name": "Helm of Iron Will"
+            }
           ],
           "kills": 2,
           "level": 6,
@@ -497,26 +1087,80 @@
           "rankTier": 55,
           "xpPerMin": 506,
           "goldPerMin": 871,
-          "neutralItem": { "id": 577, "key": "possessed_mask", "name": "Possessed Mask" },
+          "neutralItem": {
+            "id": 577,
+            "key": "possessed_mask",
+            "name": "Possessed Mask"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 54,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Lifestealer",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 4,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "dire",
         "basic": {
           "items": [
-            { "id": 29, "key": "boots", "name": "Boots of Speed" },
-            { "id": 59, "key": "energy_booster", "name": "Energy Booster" },
-            { "id": 4, "key": "chainmail", "name": "Chainmail" }
+            {
+              "id": 29,
+              "key": "boots",
+              "name": "Boots of Speed"
+            },
+            {
+              "id": 59,
+              "key": "energy_booster",
+              "name": "Energy Booster"
+            },
+            {
+              "id": 4,
+              "key": "chainmail",
+              "name": "Chainmail"
+            }
           ],
           "kills": 0,
           "level": 6,
@@ -529,23 +1173,71 @@
           "rankTier": null,
           "xpPerMin": 427,
           "goldPerMin": 446,
-          "neutralItem": { "id": 1717, "key": "ash_legion_shield", "name": "Ash Legion Shield" },
+          "neutralItem": {
+            "id": 1717,
+            "key": "ash_legion_shield",
+            "name": "Ash Legion Shield"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 31,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Lich",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 128,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "dire",
         "basic": {
-          "items": [{ "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" }],
+          "items": [
+            {
+              "id": 223,
+              "key": "meteor_hammer",
+              "name": "Meteor Hammer"
+            }
+          ],
           "kills": 3,
           "level": 8,
           "deaths": 3,
@@ -557,25 +1249,75 @@
           "rankTier": 63,
           "xpPerMin": 738,
           "goldPerMin": 747,
-          "neutralItem": { "id": 1638, "key": "dormant_curio", "name": "Dormant Curio" },
+          "neutralItem": {
+            "id": 1638,
+            "key": "dormant_curio",
+            "name": "Dormant Curio"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 64,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Jakiro",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 129,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "dire",
         "basic": {
           "items": [
-            { "id": 214, "key": "tranquil_boots", "name": "Tranquil Boots" },
-            { "id": 172, "key": "mask_of_madness", "name": "Mask of Madness" }
+            {
+              "id": 214,
+              "key": "tranquil_boots",
+              "name": "Tranquil Boots"
+            },
+            {
+              "id": 172,
+              "key": "mask_of_madness",
+              "name": "Mask of Madness"
+            }
           ],
           "kills": 1,
           "level": 7,
@@ -588,27 +1330,85 @@
           "rankTier": 33,
           "xpPerMin": 668,
           "goldPerMin": 539,
-          "neutralItem": { "id": 945, "key": "seeds_of_serenity", "name": "Seeds of Serenity" },
+          "neutralItem": {
+            "id": 945,
+            "key": "seeds_of_serenity",
+            "name": "Seeds of Serenity"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 20,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Vengeful Spirit",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 130,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "dire",
         "basic": {
           "items": [
-            { "id": 73, "key": "bracer", "name": "Bracer" },
-            { "id": 73, "key": "bracer", "name": "Bracer" },
-            { "id": 73, "key": "bracer", "name": "Bracer" },
-            { "id": 50, "key": "phase_boots", "name": "Phase Boots" }
+            {
+              "id": 73,
+              "key": "bracer",
+              "name": "Bracer"
+            },
+            {
+              "id": 73,
+              "key": "bracer",
+              "name": "Bracer"
+            },
+            {
+              "id": 73,
+              "key": "bracer",
+              "name": "Bracer"
+            },
+            {
+              "id": 50,
+              "key": "phase_boots",
+              "name": "Phase Boots"
+            }
           ],
           "kills": 2,
           "level": 6,
@@ -621,27 +1421,85 @@
           "rankTier": 33,
           "xpPerMin": 561,
           "goldPerMin": 547,
-          "neutralItem": { "id": 1880, "key": "red_ledger", "name": "Red Ledger" },
+          "neutralItem": {
+            "id": 1880,
+            "key": "red_ledger",
+            "name": "Red Ledger"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 135,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Dawnbreaker",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 131,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       },
       {
         "side": "dire",
         "basic": {
           "items": [
-            { "id": 214, "key": "tranquil_boots", "name": "Tranquil Boots" },
-            { "id": 65, "key": "hand_of_midas", "name": "Hand of Midas" },
-            { "id": 223, "key": "meteor_hammer", "name": "Meteor Hammer" },
-            { "id": 185, "key": "ancient_janggo", "name": "Drum of Endurance" }
+            {
+              "id": 214,
+              "key": "tranquil_boots",
+              "name": "Tranquil Boots"
+            },
+            {
+              "id": 65,
+              "key": "hand_of_midas",
+              "name": "Hand of Midas"
+            },
+            {
+              "id": 223,
+              "key": "meteor_hammer",
+              "name": "Meteor Hammer"
+            },
+            {
+              "id": 185,
+              "key": "ancient_janggo",
+              "name": "Drum of Endurance"
+            }
           ],
           "kills": 4,
           "level": 10,
@@ -654,28 +1512,85 @@
           "rankTier": null,
           "xpPerMin": 1186,
           "goldPerMin": 1240,
-          "neutralItem": { "id": 1716, "key": "weighted_dice", "name": "Weighted Dice" },
+          "neutralItem": {
+            "id": 1716,
+            "key": "weighted_dice",
+            "name": "Weighted Dice"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "match not parsed", "applies": false },
-        "goldXp": { "reason": "match not parsed", "applies": false },
+        "runes": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroId": 110,
-        "laning": { "reason": "match not parsed", "applies": false },
-        "series": { "reason": "match not parsed", "applies": false },
+        "laning": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "series": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "heroName": "Phoenix",
-        "benchmarks": { "reason": "match not parsed", "applies": false },
+        "benchmarks": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "connection": {
+          "reason": "match not parsed",
+          "applies": false
+        },
         "playerSlot": 132,
-        "itemTimings": { "reason": "match not parsed", "applies": false }
+        "damageTaken": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "match not parsed",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "match not parsed",
+          "applies": false
+        }
       }
     ],
-    "gameMode": { "id": 23, "name": "turbo" },
+    "gameMode": {
+      "id": 23,
+      "name": "turbo"
+    },
     "lobbyType": 0,
-    "positions": { "reason": "match not parsed", "applies": false },
-    "objectives": { "reason": "match not parsed", "applies": false },
+    "positions": {
+      "reason": "match not parsed",
+      "applies": false
+    },
+    "objectives": {
+      "reason": "match not parsed",
+      "applies": false
+    },
     "radiantWin": true,
-    "teamfights": { "reason": "match not parsed", "applies": false },
+    "teamfights": {
+      "reason": "match not parsed",
+      "applies": false
+    },
     "playerCount": 10,
-    "netWorthLead": { "reason": "match not parsed", "applies": false },
+    "netWorthLead": {
+      "reason": "match not parsed",
+      "applies": false
+    },
     "constantsPatch": "7.42a",
     "durationSeconds": 401
   }

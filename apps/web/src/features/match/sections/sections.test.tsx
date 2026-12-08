@@ -12,7 +12,7 @@ import { GameSection } from './GameChart.tsx';
 import { Lanes } from './Lanes.tsx';
 import { MatchHeader } from './MatchHeader.tsx';
 import { mismatchText, PlayerPanel } from './PlayerPanel.tsx';
-import { Positions } from './Positions.tsx';
+import { Positions, positionScales } from './Positions.tsx';
 import { Radar } from './Radar.tsx';
 import { Report } from './Report.tsx';
 import { Scoreboard } from './Scoreboard.tsx';
@@ -66,7 +66,8 @@ describe('GameSection', () => {
     expect(screen.getByRole('heading', { name: 'How the game went' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /^Net worth lead by minute/ })).toBeInTheDocument();
     const markers = within(screen.getByRole('list', { name: 'Events' })).getAllByRole('listitem');
-    expect(markers).toHaveLength(29);
+    // 29 fights and objectives, 7 buybacks and 3 pauses.
+    expect(markers).toHaveLength(39);
     expect(markers[0]).toHaveAttribute('tabindex', '0');
     expect(markers[0]).toHaveAccessibleName(
       'First blood at -0:22. Outworld Devourer killed Centaur Warrunner',
@@ -105,15 +106,17 @@ describe('GameSection', () => {
     expect(screen.getByRole('group', { name: /^Experience lead by minute/ })).toBeInTheDocument();
   });
 
-  it('has the lead in a table for screen readers, and the key moments as text', () => {
+  it('has the lead in a table for screen readers, and the comeback as text', () => {
     renderGame();
 
     const table = screen.getByRole('table', { name: /Lead by minute/ });
     expect(within(table).getAllByRole('row')).toHaveLength(46);
-    const moments = screen.getByRole('heading', { name: 'Key moments' }).parentElement;
-    if (moments === null) throw new Error('no moments');
-    expect(within(moments).getAllByRole('listitem')).toHaveLength(4);
-    expect(within(moments).getByText('19:00')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Radiant won after being 9,437 net worth behind at 19:00, 14% of both teams' gold.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Key moments' })).toBeNull();
   });
 });
 
@@ -337,9 +340,9 @@ describe('PlayerPanel', () => {
     ).toBeInTheDocument();
     expect(screen.getByAltText(/^Black King Bar, bought at 32:59$/)).toBeInTheDocument();
     expect(screen.getByText('Shadow Fiend, lane opponent')).toBeInTheDocument();
-    const benchmarks = screen.getByRole('heading', {
-      name: 'Against other games on Wraith King',
-    }).parentElement;
+    const benchmarks = screen
+      .getByRole('heading', { name: 'Against other games on Wraith King' })
+      .closest<HTMLElement>('.benchmarks');
     if (benchmarks === null) throw new Error('no benchmarks');
     expect(within(benchmarks).getAllByRole('row')).toHaveLength(9);
     const marks = screen.getByRole('heading', { name: 'Gold and experience' }).parentElement;
@@ -359,12 +362,11 @@ describe('PlayerPanel', () => {
     ).toHaveTextContent("such as Wraith King's Reincarnation");
   });
 
-  it('says where the benchmark percentiles come from', () => {
+  it('says where the benchmark percentiles come from, behind a help button', () => {
     render(<PlayerPanel match={FULL.match} metrics={FULL.metrics} slot={2} onSelect={vi.fn()} />);
 
-    expect(screen.getByText(/The percentiles come from OpenDota/)).toHaveTextContent(
-      'during the hour before this match was read here',
-    );
+    const help = screen.getByRole('button', { name: 'About these comparisons' });
+    expect(help).toHaveAccessibleDescription(/during the hour before this match was read here/);
   });
 
   it('picks another player from the list', () => {
@@ -480,7 +482,7 @@ describe('mismatchText', () => {
 });
 
 describe('Positions', () => {
-  it('sets each Radiant position beside the Dire one with bars toward the side ahead', () => {
+  it('sets each Radiant position beside the Dire one, with the help behind a button', () => {
     render(<Positions metrics={FULL.metrics} match={FULL.match} />);
 
     const first = screen.getByRole('listitem', { name: 'Position 1' });
@@ -489,6 +491,43 @@ describe('Positions', () => {
     expect(within(first).getByText('Both richest in the safe lane')).toBeInTheDocument();
     expect(within(first).getByText('K/D/A')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem', { name: /^Position \d$/ })).toHaveLength(5);
+  });
+
+  it("shows both players' own values in columns, and the difference in a pill on the better side", () => {
+    render(<Positions metrics={FULL.metrics} match={FULL.match} />);
+
+    const third = screen.getByRole('listitem', { name: 'Position 3' });
+    const stats = within(third)
+      .getAllByRole('term')
+      .map((term) => {
+        const row = term.parentElement;
+        if (row === null) throw new Error('no row');
+        return within(row).getAllByRole('definition');
+      });
+    // Each stat: Radiant bar, Radiant value, Dire value, Dire bar.
+    const [worth, xp, kda] = stats;
+    // Net worth: Wraith King 18,821 against Centaur 20,928.
+    expect(worth?.[1]).toHaveTextContent(/^Radiant 18,821$/);
+    expect(worth?.[2]).toHaveTextContent(/^Dire 20,928$/);
+    expect(worth?.[2]).toHaveClass('duel-leader');
+    expect(worth?.[1]).not.toHaveClass('duel-leader');
+    expect(worth?.[3]).toHaveTextContent(/^\+2,107 ahead$/);
+    expect(worth?.[0]).toHaveTextContent(/^$/);
+    // Experience: Wraith King 29,964 against 29,107.
+    expect(xp?.[0]).toHaveTextContent(/^\+857 ahead$/);
+    // K/D/A by kills plus assists per death: 22/12 = 1.8 against 17/8 = 2.1.
+    expect(kda?.[1]).toHaveTextContent(/^Radiant 8\/12\/14$/);
+    expect(kda?.[2]).toHaveTextContent(/^Dire 3\/8\/14$/);
+    expect(kda?.[3]).toHaveTextContent(/^\+0\.3 KDA ahead, kills plus assists per death$/);
+  });
+
+  it('scales each stat to the largest value of the ten players', () => {
+    const scales = positionScales(
+      FULL.metrics.positions.applies ? FULL.metrics.positions.value.pairs : [],
+    );
+    const worths = FULL.match.players.map((p) => p.netWorth);
+
+    expect(scales.netWorth).toBe(Math.max(...worths));
   });
 
   it('says why when positions do not apply', () => {

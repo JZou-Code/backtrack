@@ -1,3 +1,5 @@
+import { Draft, GameNotes } from './Draft.tsx';
+import { Wards } from './Wards.tsx';
 import {
   isFinalJobStatus,
   type Evidence,
@@ -216,6 +218,8 @@ export function Report({
   return (
     <article className="report">
       <MatchHeader match={match} />
+      {metrics === null ? null : <Draft metrics={metrics} match={match} />}
+      {metrics === null ? null : <GameNotes metrics={metrics} />}
       {full ? (
         <GameSection
           metrics={metrics}
@@ -246,6 +250,7 @@ export function Report({
       />
       {full ? <Lanes metrics={metrics} match={match} /> : null}
       {full ? <Positions metrics={metrics} match={match} /> : null}
+      {full ? <Wards metrics={metrics} /> : null}
       {metrics !== null && (full || metrics.radar.applies) ? (
         <Radar
           key={radarSlot === null ? 'radar' : `radar-${jump?.key ?? 0}`}

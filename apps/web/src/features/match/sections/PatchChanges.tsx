@@ -1,3 +1,4 @@
+import { HelpHeading } from '../../../components/index.ts';
 import type {
   MatchView,
   PatchChanges,
@@ -130,10 +131,25 @@ export function PatchChangesSection({
 }): ReactElement {
   return (
     <section className="section patch-changes" aria-labelledby="patch-changes-heading">
-      <h2 id="patch-changes-heading">Patch changes</h2>
+      <HelpHeading
+        level={2}
+        id="patch-changes-heading"
+        title="Patch changes"
+        label="About the patch changes"
+        help={patchChangesHelp(loaded)}
+      />
       <PatchChangesBody match={match} loaded={loaded} />
     </section>
   );
+}
+
+// What the section holds, behind its help: the range is known once the changes are loaded.
+function patchChangesHelp(loaded: Loaded<PatchChanges>): string {
+  const base =
+    "Valve's notes on the heroes and items of this match. They say what changed in the game, not how it played out in this match.";
+  if (loaded.status !== 'ok' || loaded.data.patches.length === 0) return base;
+  const changes = loaded.data;
+  return `Valve's notes on the heroes and items of this match from ${patchRange(changes)}: every patch of version ${changes.version} up to ${changes.patchNumber}, the patch this match was played on. They say what changed in the game, not how it played out in this match.`;
 }
 
 function PatchChangesBody({
@@ -166,11 +182,6 @@ function PatchChangesBody({
   const unchangedItems = changes.itemIds.length - itemIds.length;
   return (
     <>
-      <p className="section-note">
-        Valve&apos;s notes on the heroes and items of this match from {range}: every patch of
-        version {changes.version} up to {changes.patchNumber}, the patch this match was played on.
-        They say what changed in the game, not how it played out in this match.
-      </p>
       <PatchList changes={changes} />
       {missing.map((patch) => (
         <p key={patch.patchNumber} className="section-note">

@@ -4,7 +4,7 @@
 //   npm run screenshots -w apps/web -- [name ...]
 import { mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Page } from 'playwright';
+import { chromium, type BrowserContext, type Page } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5180';
 // When set, each section of a page is also saved here on its own, for a closer look.
@@ -22,6 +22,9 @@ interface Shot {
   probe?: 'tabs' | 'tooltips' | 'items' | 'radar' | 'review';
   // CSS selectors clicked, in order, after the page is ready and before the screenshot.
   click?: string[];
+  // A CSS selector given keyboard focus after the clicks, such as a help button whose note then
+  // stays open while the page scrolls for the screenshot.
+  focus?: string;
   // Saves only what is on the screen right after the clicks, for a highlight that settles.
   viewportOnly?: boolean;
   // Saves only this element, after the clicks.
@@ -36,6 +39,9 @@ interface Shot {
   after?: string;
   // Waits for this selector after the clicks.
   afterSelector?: string;
+  // Sends review and question requests to the real API. With a key in .env that starts paid model
+  // runs, so a live shot runs only when it is named on the command line.
+  live?: boolean;
   // How long the ready and after waits may take. Live model shots wait for a model run.
   waitMs?: number;
   // Answers every /api/matches request in the page with this, or never when 'hang'. The
@@ -90,7 +96,7 @@ const SHOTS: Shot[] = [
     // Wraith King chosen in the review.
     path: `/?match=${MATCH}&player=2`,
     width,
-    ready: 'Key moments',
+    ready: 'How the game went',
     probe:
       width === 1440 || width === 390
         ? ('tooltips' as const)
@@ -102,21 +108,21 @@ const SHOTS: Shot[] = [
     name: `report-${MATCH}-player-128-1440`,
     path: `/?match=${MATCH}&player=128`,
     width: 1440,
-    ready: 'Key moments',
+    ready: 'How the game went',
     probe: 'tabs',
   },
   {
     name: `report-${MATCH}-image-blocked-1440`,
     path: `/?match=${MATCH}`,
     width: 1440,
-    ready: 'Key moments',
+    ready: 'How the game went',
     block: '**/heroes/lion.png*',
   },
   ...[1440, 1280, 768, 390].map((width) => ({
     name: `report-9124853730-${width}`,
     path: '/?match=9124853730',
     width,
-    ready: 'Key moments',
+    ready: 'How the game went',
     probe: width === 1280 ? ('radar' as const) : ('review' as const),
   })),
   ...[1440, 390].map((width) => ({
@@ -151,11 +157,43 @@ const SHOTS: Shot[] = [
     click: ['[data-turn="3"]'],
     viewportOnly: true,
   },
+  {
+    name: `help-positions-${MATCH}-1440`,
+    path: `/?match=${MATCH}`,
+    width: 1440,
+    ready: 'By position at the end',
+    focus: 'button[aria-label="About the positions"]',
+    element: 'section[aria-labelledby="positions-heading"]',
+  },
+  {
+    name: `help-lanes-${MATCH}-390`,
+    path: `/?match=${MATCH}`,
+    width: 390,
+    ready: 'Lanes at 10:00',
+    focus: 'button[aria-label="About the lanes"]',
+    element: 'section[aria-labelledby="lanes-heading"]',
+  },
+  ...[1440, 390].map((width) => ({
+    name: `wards-${MATCH}-${width}`,
+    path: `/?match=${MATCH}`,
+    width,
+    ready: 'Wards standing in',
+    click: ['label:has(input[value="all"])'],
+    element: 'section[aria-labelledby="wards-heading"]',
+  })),
+  {
+    name: `draft-9124853730-1440`,
+    path: '/?match=9124853730',
+    width: 1440,
+    ready: 'Draft',
+    element: 'section[aria-labelledby="draft-heading"]',
+  },
   // Live model shots: they need the model key in .env and spend model runs, and the running
   // shot shows a real run only when the review is not cached. Run them by name, in this order:
   // the running shot starts the run, the next ones wait for it.
   {
     name: `review-${MATCH}-running-1440`,
+    live: true,
     path: `/?match=${MATCH}&player=2`,
     width: 1440,
     ready: 'Writing the review',
@@ -163,6 +201,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: `review-${MATCH}-model-1440`,
+    live: true,
     path: `/?match=${MATCH}&player=2`,
     width: 1440,
     ready: 'Written by the model',
@@ -171,6 +210,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: `review-${MATCH}-model-chip-1440`,
+    live: true,
     path: `/?match=${MATCH}&player=2`,
     width: 1440,
     ready: 'Written by the model',
@@ -180,6 +220,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: `review-${MATCH}-model-question-390`,
+    live: true,
     path: `/?match=${MATCH}&player=2`,
     width: 390,
     ready: 'Written by the model',
@@ -577,6 +618,51 @@ async function parseNotRequestedShot(): Promise<Shot> {
   };
 }
 
+// Model spend guard: every review and question request in every page is answered from the
+// sample fixtures in src/features/match/fixtures, never by the API, because with a key in .env the
+// API answers a review with a paid model run. review-<match>.json is the review without a player,
+// review-<match>-<slot>.json with one, answer-<match>-<slot>-<questionId>.json an answer. A request
+// with no fixture is refused and fails its shot. Only a shot marked live reaches the API.
+const REVIEW_ROUTE = /\/api\/matches\/\d+\/review(\?player=\d+)?$/;
+const QUESTION_ROUTE = /\/api\/matches\/\d+\/review\/questions$/;
+
+async function fixtureText(name: string): Promise<string | null> {
+  try {
+    return await readFile(new URL(`${name}.json`, FIXTURES), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+async function guardModelRoutes(context: BrowserContext, missing: string[]): Promise<void> {
+  const refuse = (what: string) => {
+    missing.push(what);
+    return { status: 599, contentType: 'application/json', body: '{"error":"no fixture"}' };
+  };
+  await context.route(REVIEW_ROUTE, async (route) => {
+    const url = new URL(route.request().url());
+    const matchId = /\/matches\/(\d+)\//.exec(url.pathname)?.[1] ?? '';
+    const slot = url.searchParams.get('player');
+    const name = slot === null ? `review-${matchId}` : `review-${matchId}-${slot}`;
+    const body = await fixtureText(name);
+    await route.fulfill(
+      body === null ? refuse(name) : { status: 200, contentType: 'application/json', body },
+    );
+  });
+  await context.route(QUESTION_ROUTE, async (route) => {
+    const matchId = /\/matches\/(\d+)\//.exec(route.request().url())?.[1] ?? '';
+    const request = (route.request().postDataJSON() ?? {}) as {
+      playerSlot?: number | null;
+      questionId?: string | null;
+    };
+    const name = `answer-${matchId}-${request.playerSlot ?? 'match'}-${request.questionId ?? 'free'}`;
+    const body = await fixtureText(name);
+    await route.fulfill(
+      body === null ? refuse(name) : { status: 200, contentType: 'application/json', body },
+    );
+  });
+}
+
 async function main(): Promise<void> {
   const only = new Set(process.argv.slice(2));
   // LIVE_MATCH names a real match being parsed now; its waiting state is shot as it is.
@@ -592,14 +678,22 @@ async function main(): Promise<void> {
             ready: 'Waiting for OpenDota',
           },
         ];
-  const shots = [...SHOTS, await waitingShot(), await parseNotRequestedShot(), ...liveShots].filter(
-    (shot) => only.size === 0 || only.has(shot.name),
-  );
+  const all = [...SHOTS, await waitingShot(), await parseNotRequestedShot(), ...liveShots];
+  // A live shot spends a model run, so a run with no names leaves it out.
+  const shots = all.filter((shot) => (only.size === 0 ? shot.live !== true : only.has(shot.name)));
+  const skipped = all.filter((shot) => only.size === 0 && shot.live === true);
+  if (skipped.length > 0) {
+    console.log(
+      `live model shots left out (name them to take them): ${skipped.map((s) => s.name).join(', ')}`,
+    );
+  }
   await mkdir(OUT, { recursive: true });
   const results: Measured[] = [];
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({ deviceScaleFactor: 1 });
+    const missing: string[] = [];
+    await guardModelRoutes(context, missing);
     for (const shot of shots) {
       const page = await context.newPage();
       try {
@@ -617,9 +711,9 @@ async function main(): Promise<void> {
           await page.route('**/api/matches**', (route) => {
             // Patch notes and reviews come from the real API, for the matches the stubs borrow.
             const url = route.request().url();
-            if (url.endsWith('/patch-notes') || /\/review(\?|\/|$)/.test(url)) {
-              return route.continue();
-            }
+            // Reviews go on to the guard; patch notes come from the real API.
+            if (/\/review(\?|\/|$)/.test(url)) return route.fallback();
+            if (url.endsWith('/patch-notes')) return route.continue();
             const method = route.request().method();
             const reply = isAnswer(stub) ? stub : method === 'POST' ? stub.POST : stub.GET;
             return route.fulfill({
@@ -629,6 +723,12 @@ async function main(): Promise<void> {
             });
           });
         }
+        // Page routes answer before the context's guard: a live shot lets reviews through.
+        if (shot.live === true) {
+          await page.route(REVIEW_ROUTE, (route) => route.continue());
+          await page.route(QUESTION_ROUTE, (route) => route.continue());
+        }
+        missing.length = 0;
         // Registered after the match stub, so they answer first.
         const { reviewStub, questionStub } = shot;
         if (reviewStub !== undefined) {
@@ -666,6 +766,7 @@ async function main(): Promise<void> {
         for (const target of shot.click ?? []) {
           await page.locator(target).first().click();
         }
+        if (shot.focus !== undefined) await page.locator(shot.focus).first().focus();
         if (shot.after !== undefined) {
           await page
             .getByText(shot.after)
@@ -717,6 +818,11 @@ async function main(): Promise<void> {
           if (shot.probe === 'review') probe = await reviewProbe(page);
         } catch (error) {
           probe = { failed: error instanceof Error ? error.message.split('\n')[0] : String(error) };
+        }
+        if (missing.length > 0) {
+          throw new Error(
+            `no review fixture, so nothing was sent to the API: ${missing.join(', ')}`,
+          );
         }
         results.push({ name: shot.name, ...measured, console: messages, probe });
       } catch (error) {

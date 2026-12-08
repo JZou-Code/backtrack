@@ -1,3 +1,4 @@
+import { HelpHeading } from '../../../components/index.ts';
 import type { ItemRef, MatchMetrics, MatchView, PlayerView, Side } from '@backtrack/shared';
 import { useCallback, useState, type ReactElement } from 'react';
 import { FloatingTip, type TipAnchor } from '../charts/index.ts';
@@ -286,12 +287,16 @@ export function Scoreboard({
   const show: ShowTip = (element, lines) => setTip({ element, lines });
   return (
     <section className="section" aria-labelledby="scoreboard-heading">
-      <h2 id="scoreboard-heading">Scoreboard</h2>
-      {onSelect === null ? null : (
-        <p className="section-note">
-          Select a hero to see that player in detail below. Point at an item, or tab to it, for its
-          name and when it was bought.
-        </p>
+      {onSelect === null ? (
+        <h2 id="scoreboard-heading">Scoreboard</h2>
+      ) : (
+        <HelpHeading
+          level={2}
+          id="scoreboard-heading"
+          title="Scoreboard"
+          label="About the scoreboard"
+          help="Select a hero to see that player in detail below. Point at an item, or tab to it, for its name and when it was bought."
+        />
       )}
       {/* One scroll area for both teams, so they move together under a single scrollbar. */}
       <div className="table-scroll">

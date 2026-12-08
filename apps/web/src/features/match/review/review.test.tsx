@@ -330,13 +330,11 @@ describe('the lead chart under the review', () => {
       rangeKey: 1,
     };
     const { rerender } = render(
-      <GameChart metrics={FULL.metrics} durationSeconds={2666} highlight={null} review={null} />,
+      <GameChart metrics={FULL.metrics} durationSeconds={2666} review={null} />,
     );
     expect(screen.getByRole('radio', { name: 'Net worth' })).toBeChecked();
 
-    rerender(
-      <GameChart metrics={FULL.metrics} durationSeconds={2666} highlight={null} review={review} />,
-    );
+    rerender(<GameChart metrics={FULL.metrics} durationSeconds={2666} review={review} />);
 
     expect(screen.getByRole('radio', { name: 'Experience' })).toBeChecked();
     expect(document.querySelector('[data-evidence="lead-range"]')).not.toBeNull();

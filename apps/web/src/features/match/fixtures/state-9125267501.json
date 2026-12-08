@@ -16,13 +16,20 @@
     "startTime": "2026-12-07T01:35:43.000Z",
     "durationSeconds": 358,
     "radiantWin": false,
-    "gameMode": { "id": 19, "name": "event" },
+    "gameMode": {
+      "id": 19,
+      "name": "event"
+    },
     "lobbyType": 12,
     "patchNumber": "7.42a",
     "isParsed": true,
     "fetchedAt": "2026-12-07T01:50:52.971Z",
     "constantsPatch": "7.42a",
-    "score": { "radiant": 0, "dire": 10, "source": "match" },
+    "score": {
+      "radiant": 0,
+      "dire": 10,
+      "source": "match"
+    },
     "images": {
       "heroes": {
         "5": {
@@ -69,11 +76,23 @@
         "netWorth": 2019,
         "level": 4,
         "items": [
-          { "id": 180, "key": "arcane_boots", "name": "Arcane Boots" },
-          { "id": 244, "key": "wind_lace", "name": "Wind Lace" }
+          {
+            "id": 180,
+            "key": "arcane_boots",
+            "name": "Arcane Boots"
+          },
+          {
+            "id": 244,
+            "key": "wind_lace",
+            "name": "Wind Lace"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+        "neutralItem": {
+          "id": 12422,
+          "key": null,
+          "name": "item 12422"
+        }
       },
       {
         "playerSlot": 1,
@@ -90,12 +109,28 @@
         "netWorth": 2059,
         "level": 4,
         "items": [
-          { "id": 29, "key": "boots", "name": "Boots of Speed" },
-          { "id": 94, "key": "headdress", "name": "Headdress" },
-          { "id": 61, "key": "vitality_booster", "name": "Vitality Booster" }
+          {
+            "id": 29,
+            "key": "boots",
+            "name": "Boots of Speed"
+          },
+          {
+            "id": 94,
+            "key": "headdress",
+            "name": "Headdress"
+          },
+          {
+            "id": 61,
+            "key": "vitality_booster",
+            "name": "Vitality Booster"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+        "neutralItem": {
+          "id": 12422,
+          "key": null,
+          "name": "item 12422"
+        }
       },
       {
         "playerSlot": 2,
@@ -112,12 +147,28 @@
         "netWorth": 1949,
         "level": 4,
         "items": [
-          { "id": 29, "key": "boots", "name": "Boots of Speed" },
-          { "id": 473, "key": "voodoo_mask", "name": "Voodoo Mask" },
-          { "id": 19, "key": "robe", "name": "Robe of the Magi" }
+          {
+            "id": 29,
+            "key": "boots",
+            "name": "Boots of Speed"
+          },
+          {
+            "id": 473,
+            "key": "voodoo_mask",
+            "name": "Voodoo Mask"
+          },
+          {
+            "id": 19,
+            "key": "robe",
+            "name": "Robe of the Magi"
+          }
         ],
         "backpack": [],
-        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+        "neutralItem": {
+          "id": 12422,
+          "key": null,
+          "name": "item 12422"
+        }
       },
       {
         "playerSlot": 3,
@@ -133,26 +184,69 @@
         "xpPerMin": 313,
         "netWorth": 1824,
         "level": 4,
-        "items": [{ "id": 29, "key": "boots", "name": "Boots of Speed" }],
+        "items": [
+          {
+            "id": 29,
+            "key": "boots",
+            "name": "Boots of Speed"
+          }
+        ],
         "backpack": [],
-        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+        "neutralItem": {
+          "id": 12422,
+          "key": null,
+          "name": "item 12422"
+        }
       }
     ]
   },
   "metrics": {
-    "metricsVersion": 4,
+    "metricsVersion": 5,
     "matchId": 9125267501,
-    "radar": { "reason": "not a standard 5v5: 4 players", "applies": false },
-    "scope": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "map": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
+    "draft": {
+      "reason": "OpenDota lists no picks or bans for this match",
+      "applies": false
+    },
+    "radar": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
+    "scope": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
+    "wards": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
     "parsed": true,
-    "xpLead": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "pauses": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
+    "xpLead": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
     "players": [
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 180, "key": "arcane_boots", "name": "Arcane Boots" },
-            { "id": 244, "key": "wind_lace", "name": "Wind Lace" }
+            {
+              "id": 180,
+              "key": "arcane_boots",
+              "name": "Arcane Boots"
+            },
+            {
+              "id": 244,
+              "key": "wind_lace",
+              "name": "Wind Lace"
+            }
           ],
           "kills": 0,
           "level": 4,
@@ -165,26 +259,80 @@
           "rankTier": 53,
           "xpPerMin": 313,
           "goldPerMin": 322,
-          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "neutralItem": {
+            "id": 12422,
+            "key": null,
+            "name": "item 12422"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "runes": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroId": 5,
-        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "laning": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "series": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroName": "Crystal Maiden",
-        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "benchmarks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "connection": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "playerSlot": 0,
-        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+        "damageTaken": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 29, "key": "boots", "name": "Boots of Speed" },
-            { "id": 94, "key": "headdress", "name": "Headdress" },
-            { "id": 61, "key": "vitality_booster", "name": "Vitality Booster" }
+            {
+              "id": 29,
+              "key": "boots",
+              "name": "Boots of Speed"
+            },
+            {
+              "id": 94,
+              "key": "headdress",
+              "name": "Headdress"
+            },
+            {
+              "id": 61,
+              "key": "vitality_booster",
+              "name": "Vitality Booster"
+            }
           ],
           "kills": 0,
           "level": 4,
@@ -197,26 +345,80 @@
           "rankTier": 61,
           "xpPerMin": 313,
           "goldPerMin": 322,
-          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "neutralItem": {
+            "id": 12422,
+            "key": null,
+            "name": "item 12422"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "runes": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroId": 55,
-        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "laning": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "series": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroName": "Dark Seer",
-        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "benchmarks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "connection": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "playerSlot": 1,
-        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+        "damageTaken": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
           "items": [
-            { "id": 29, "key": "boots", "name": "Boots of Speed" },
-            { "id": 473, "key": "voodoo_mask", "name": "Voodoo Mask" },
-            { "id": 19, "key": "robe", "name": "Robe of the Magi" }
+            {
+              "id": 29,
+              "key": "boots",
+              "name": "Boots of Speed"
+            },
+            {
+              "id": 473,
+              "key": "voodoo_mask",
+              "name": "Voodoo Mask"
+            },
+            {
+              "id": 19,
+              "key": "robe",
+              "name": "Robe of the Magi"
+            }
           ],
           "kills": 0,
           "level": 4,
@@ -229,23 +431,71 @@
           "rankTier": null,
           "xpPerMin": 313,
           "goldPerMin": 326,
-          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "neutralItem": {
+            "id": 12422,
+            "key": null,
+            "name": "item 12422"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "runes": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroId": 98,
-        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "laning": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "series": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroName": "Timbersaw",
-        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "benchmarks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "connection": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "playerSlot": 2,
-        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+        "damageTaken": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        }
       },
       {
         "side": "radiant",
         "basic": {
-          "items": [{ "id": 29, "key": "boots", "name": "Boots of Speed" }],
+          "items": [
+            {
+              "id": 29,
+              "key": "boots",
+              "name": "Boots of Speed"
+            }
+          ],
           "kills": 0,
           "level": 4,
           "deaths": 4,
@@ -257,28 +507,85 @@
           "rankTier": 41,
           "xpPerMin": 313,
           "goldPerMin": 338,
-          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "neutralItem": {
+            "id": 12422,
+            "key": null,
+            "name": "item 12422"
+          },
           "accountPublic": true
         },
-        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "runes": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "deaths": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "goldXp": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroId": 145,
-        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
-        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "laning": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "series": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "buybacks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "heroName": "Kez",
-        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "benchmarks": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "connection": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
         "playerSlot": 3,
-        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+        "damageTaken": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "itemTimings": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        },
+        "lanePositions": {
+          "reason": "not a standard 5v5: 4 players",
+          "applies": false
+        }
       }
     ],
-    "gameMode": { "id": 19, "name": "event" },
+    "gameMode": {
+      "id": 19,
+      "name": "event"
+    },
     "lobbyType": 12,
-    "positions": { "reason": "not a standard 5v5: 4 players", "applies": false },
-    "objectives": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "positions": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
+    "objectives": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
     "radiantWin": false,
-    "teamfights": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "teamfights": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
     "playerCount": 4,
-    "netWorthLead": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "netWorthLead": {
+      "reason": "not a standard 5v5: 4 players",
+      "applies": false
+    },
     "constantsPatch": "7.42a",
     "durationSeconds": 358
   }

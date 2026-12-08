@@ -1,3 +1,4 @@
+import { HelpHeading } from '../../../components/index.ts';
 import type { MatchMetrics, MatchView } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { number, signed } from '../format.ts';
@@ -196,11 +197,13 @@ export function Lanes({
   const scales = diffScales(cards);
   return (
     <section className="section" aria-labelledby="lanes-heading">
-      <h2 id="lanes-heading">Lanes at 10:00</h2>
-      <p className="section-note">
-        Players are paired by net worth rank in their lane. Each bar points to the side that was
-        ahead, by gold earned, experience and last hits.
-      </p>
+      <HelpHeading
+        level={2}
+        id="lanes-heading"
+        title="Lanes at 10:00"
+        label="About the lanes"
+        help="Players are paired by net worth rank in their lane. Each bar points to the side that was ahead, by gold earned, experience and last hits."
+      />
       <div className="lanes">
         {cards.map((card) => (
           <Lane key={card.laneId} card={card} images={match.images} scales={scales} />

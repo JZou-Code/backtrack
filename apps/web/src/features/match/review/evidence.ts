@@ -29,11 +29,20 @@ export function evidenceTokens(evidence: Evidence): string[] {
       return [`note-${evidence.noteId}`];
     case 'player_series':
       return [`series-${evidence.playerSlot}`, `row-${evidence.playerSlot}`];
+    case 'draft':
+      return [`draft-${evidence.order}`];
+    case 'buyback':
+      return [`buyback-${evidence.playerSlot}-${evidence.time}`, `row-${evidence.playerSlot}`];
+    case 'pause':
+      return [`pause-${evidence.time}`];
     // Cite-only: the page has nothing that shows these.
     case 'ward':
     case 'income':
     case 'damage':
     case 'game_value':
+    case 'rune':
+    case 'damage_taken':
+    case 'actions':
       return [];
   }
 }
@@ -55,6 +64,12 @@ export const EVIDENCE_PLACES: Record<EvidenceKind, string> = {
   income: 'an income line from the replay',
   damage: 'a damage figure from the replay',
   game_value: 'a value from the patch constants',
+  draft: 'the pick or ban in the draft',
+  buyback: 'the buyback on the lead chart',
+  pause: 'the pause on the lead chart',
+  rune: 'a rune pickup from the replay',
+  damage_taken: 'a damage taken figure from the replay',
+  actions: 'the orders from the replay',
 };
 
 // The range on the lead chart a turning point covers, in seconds: at least a minute wide, so a

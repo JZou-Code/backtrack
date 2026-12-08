@@ -1,3 +1,5 @@
+import { DamageTakenBlock, LaneHeatmap, PlayerEvents } from './PlayerExtras.tsx';
+import { HelpHeading } from '../../../components/index.ts';
 import type { MatchMetrics, MatchView, PatchChanges, PlayerMetrics, Side } from '@backtrack/shared';
 import type { Loaded } from '../../../api/index.ts';
 import { PlayerPatchNotes } from './PatchChanges.tsx';
@@ -395,16 +397,14 @@ function Benchmarks({
 }): ReactElement {
   return (
     <div className="benchmarks">
-      <h3>Against other games on {player.heroName}</h3>
       {player.benchmarks.applies ? (
         <>
-          <p className="section-note">
-            Each bar is the share of games on this hero that this game beat. The percentiles come
-            from OpenDota, which compares the game with games on this hero at every rank that it
-            took in during the hour before this match was read here ({dateTime(fetchedAt)}), not
-            with games of the same patch. Its API documentation does not say which games; its source
-            code does.
-          </p>
+          <HelpHeading
+            level={3}
+            title={`Against other games on ${player.heroName}`}
+            label="About these comparisons"
+            help={`Each bar is the share of games on this hero that this game beat. The percentiles come from OpenDota, which compares the game with games on this hero at every rank that it took in during the hour before this match was read here (${dateTime(fetchedAt)}), not with games of the same patch. Its API documentation does not say which games; its source code does.`}
+          />
           <table>
             <thead>
               <tr>
@@ -435,7 +435,10 @@ function Benchmarks({
           </table>
         </>
       ) : (
-        <p className="reason">Not available: {player.benchmarks.reason}.</p>
+        <>
+          <h3>Against other games on {player.heroName}</h3>
+          <p className="reason">Not available: {player.benchmarks.reason}.</p>
+        </>
       )}
     </div>
   );
@@ -528,6 +531,9 @@ export function PlayerPanel({
         <div className="player-side">
           <Marks player={player} />
           <Benchmarks player={player} fetchedAt={match.fetchedAt} />
+          <PlayerEvents player={player} />
+          <DamageTakenBlock player={player} />
+          <LaneHeatmap player={player} map={metrics.map} />
         </div>
       </div>
     </section>

@@ -7,38 +7,19 @@ import {
   chartEvents,
   chooseSlot,
   defaultPlayerSlot,
-  keyMoments,
+  comebackText,
   laneReport,
 } from './index.ts';
 
-describe('keyMoments', () => {
-  it('states the leads, the swing and the fight with the largest gold difference, in time order', () => {
-    expect(keyMoments(FULL.metrics)).toEqual([
-      {
-        id: 'lead-dire',
-        time: 1140,
-        text: "Dire's largest lead: 9,437 net worth at 19:00. That was 14% of both teams' gold, and Radiant still won.",
-      },
-      {
-        id: 'swing',
-        time: 2100,
-        text: 'Largest change within 5 minutes: 9,868 toward Radiant, from 35:00 to 38:00.',
-      },
-      {
-        id: 'fight',
-        time: 2206,
-        text: 'Teamfight at 36:46 with the largest gold difference: Radiant gained 7,987 more. Deaths: Radiant 1, Dire 5.',
-      },
-      {
-        id: 'lead-radiant',
-        time: 2640,
-        text: "Radiant's largest lead: 14,246 net worth at 44:00.",
-      },
-    ]);
+describe('comebackText', () => {
+  it("says how far behind the winner was, as a share of both teams' gold", () => {
+    expect(comebackText(FULL.metrics)).toBe(
+      "Radiant won after being 9,437 net worth behind at 19:00, 14% of both teams' gold.",
+    );
   });
 
-  it('has no moments without the lead', () => {
-    expect(keyMoments(BASIC.metrics)).toEqual([]);
+  it('says nothing without the lead', () => {
+    expect(comebackText(BASIC.metrics)).toBeNull();
   });
 });
 
@@ -103,12 +84,32 @@ describe('chartEvents', () => {
       },
     };
 
-    const events = chartEvents(metrics);
+    const events = chartEvents(metrics).filter((event) => event.kind === 'teamfight');
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       side: null,
       facts: ['Deaths: Radiant 1, Dire 1', 'Gold gained: not in the data'],
     });
+  });
+});
+
+describe('chartEvents: buybacks and pauses', () => {
+  it("puts each buyback on the buyer's side and each pause on the centre line", () => {
+    const events = chartEvents(FULL.metrics);
+    const buybacks = events.filter((event) => event.kind === 'buyback');
+    const pauses = events.filter((event) => event.kind === 'pause');
+
+    expect(buybacks).toHaveLength(7);
+    expect(buybacks.find((event) => event.time === 2088)).toMatchObject({
+      side: 'radiant',
+      title: 'Wraith King bought back at 34:48',
+      token: 'buyback-2-2088',
+    });
+    expect(pauses.map((event) => [event.time, event.side, event.facts[0]])).toEqual([
+      [1676, null, 'For 54 s; the game clock stops while paused'],
+      [1861, null, 'For 4 s; the game clock stops while paused'],
+      [1882, null, 'For 6 s; the game clock stops while paused'],
+    ]);
   });
 });
 

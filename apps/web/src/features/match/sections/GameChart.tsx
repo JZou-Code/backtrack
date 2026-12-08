@@ -13,7 +13,7 @@ import {
   useWidth,
 } from '../charts/index.ts';
 import { clock, minute, number } from '../format.ts';
-import { chartEvents, keyMoments, type ChartEvent } from '../model/index.ts';
+import { chartEvents, comebackText, type ChartEvent } from '../model/index.ts';
 
 type Measure = 'networth' | 'xp';
 
@@ -50,6 +50,15 @@ function EventShape({ event, r }: { event: ChartEvent; r: number }): ReactElemen
       );
     case 'first_blood':
       return <circle r={r - 1} className={`shape shape-ring ${fill}`} />;
+    case 'buyback':
+      return <path d={`M0 ${-r} L${r} ${r - 1} L${-r} ${r - 1} Z`} className={`shape ${fill}`} />;
+    case 'pause':
+      return (
+        <g className={`shape ${fill}`}>
+          <rect x={-r + 1} y={-r + 1} width={r * 0.7} height={2 * r - 2} />
+          <rect x={r * 0.3 - 1} y={-r + 1} width={r * 0.7} height={2 * r - 2} />
+        </g>
+      );
   }
 }
 
@@ -95,14 +104,12 @@ export interface ChartReview {
 export interface GameChartProps {
   metrics: MatchMetrics;
   durationSeconds: number;
-  highlight: number | null;
   review?: ChartReview | null;
 }
 
 export function GameChart({
   metrics,
   durationSeconds,
-  highlight,
   review = null,
 }: GameChartProps): ReactElement {
   const [measure, setMeasure] = useState<Measure>('networth');
@@ -292,15 +299,6 @@ export function GameChart({
               height={layout.plotBottom - layout.plotTop}
             />
           )}
-          {highlight === null ? null : (
-            <line
-              className="moment-line"
-              x1={x.map(highlight)}
-              x2={x.map(highlight)}
-              y1={layout.plotTop}
-              y2={layout.stripBottom}
-            />
-          )}
           {series.length === 0 ? null : (
             <g aria-hidden="true">
               <path
@@ -480,6 +478,18 @@ export function GameChart({
           <LegendShape kind="first_blood" />
           First blood
         </li>
+        {events.some((event) => event.kind === 'buyback') ? (
+          <li>
+            <LegendShape kind="buyback" />
+            Buyback, on the buyer&apos;s side
+          </li>
+        ) : null}
+        {events.some((event) => event.kind === 'pause') ? (
+          <li>
+            <LegendShape kind="pause" />
+            Pause, on the centre line
+          </li>
+        ) : null}
       </ul>
       <div className="visually-hidden">
         <table>
@@ -518,37 +528,6 @@ export function GameChart({
   );
 }
 
-export function KeyMoments({
-  metrics,
-  onHighlight,
-}: {
-  metrics: MatchMetrics;
-  onHighlight: (time: number | null) => void;
-}): ReactElement {
-  const moments = keyMoments(metrics);
-  return (
-    <div className="moments">
-      <h3>Key moments</h3>
-      {moments.length === 0 ? (
-        <p className="reason">No lead data to pick moments from.</p>
-      ) : (
-        <ol>
-          {moments.map((moment) => (
-            <li
-              key={moment.id}
-              onPointerEnter={() => onHighlight(moment.time)}
-              onPointerLeave={() => onHighlight(null)}
-            >
-              <span className="moment-time">{clock(moment.time)}</span>
-              <span className="moment-text">{moment.text}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
-}
-
 export function GameSection({
   metrics,
   durationSeconds,
@@ -558,19 +537,12 @@ export function GameSection({
   durationSeconds: number;
   review?: ChartReview | null;
 }): ReactElement {
-  const [highlight, setHighlight] = useState<number | null>(null);
+  const comeback = comebackText(metrics);
   return (
     <section className="section game" aria-labelledby="game-heading">
       <h2 id="game-heading">How the game went</h2>
-      <div className="game-grid">
-        <GameChart
-          metrics={metrics}
-          durationSeconds={durationSeconds}
-          highlight={highlight}
-          review={review}
-        />
-        <KeyMoments metrics={metrics} onHighlight={setHighlight} />
-      </div>
+      <GameChart metrics={metrics} durationSeconds={durationSeconds} review={review} />
+      {comeback === null ? null : <p className="chart-fact">{comeback}</p>}
     </section>
   );
 }

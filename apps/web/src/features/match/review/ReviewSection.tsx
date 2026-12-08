@@ -1,3 +1,4 @@
+import { HelpHeading } from '../../../components/index.ts';
 import { isCiteOnly } from '@backtrack/shared';
 import type {
   Evidence,
@@ -208,8 +209,12 @@ function TurningPoints({
 }): ReactElement {
   return (
     <div className="review-turns">
-      <h3>Turning points</h3>
-      <p className="review-note">Numbered as on the lead chart above.</p>
+      <HelpHeading
+        level={3}
+        title="Turning points"
+        label="About the turning points"
+        help="The moments that decided the game, numbered as on the lead chart above."
+      />
       <ol className="turns">
         {points.map((point, index) => (
           <li

@@ -2,13 +2,13 @@ import type { MatchMetrics, Side, Teamfight } from '@backtrack/shared';
 import { clock, number, signed } from '../format.ts';
 import { sideName } from './teams.ts';
 
-export type EventKind = 'teamfight' | 'tower' | 'roshan' | 'first_blood';
+export type EventKind = 'teamfight' | 'tower' | 'roshan' | 'first_blood' | 'buyback' | 'pause';
 
 export interface ChartEvent {
   id: string;
   kind: EventKind;
   // The side that gained: more gold in a fight, the tower destroyed, Roshan killed, the first
-  // kill. null when a fight was even.
+  // kill; the side that bought back. null when a fight was even, and for a pause.
   side: Side | null;
   time: number;
   // Total deaths in a teamfight. 0 for other events.
@@ -116,5 +116,39 @@ export function chartEvents(metrics: MatchMetrics): ChartEvent[] {
       });
     }
   }
+  for (const player of metrics.players) {
+    if (!player.buybacks.applies) continue;
+    player.buybacks.value.forEach((time, index) => {
+      events.push({
+        id: `buyback-${player.playerSlot}-${index}`,
+        kind: 'buyback',
+        side: player.side,
+        time,
+        deaths: 0,
+        title: `${player.heroName} bought back at ${clock(time)}`,
+        token: `buyback-${player.playerSlot}-${time}`,
+        facts: [],
+      });
+    });
+  }
+  if (metrics.pauses.applies) {
+    for (const pause of metrics.pauses.value.pauses) {
+      events.push({
+        id: `pause-${pause.time}`,
+        kind: 'pause',
+        side: null,
+        time: pause.time,
+        deaths: 0,
+        title: `Paused at ${clock(pause.time)}`,
+        token: `pause-${pause.time}`,
+        facts: [`For ${duration(pause.seconds)}; the game clock stops while paused`],
+      });
+    }
+  }
   return events.sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
+}
+
+// Seconds as "54 s" or "1:22".
+export function duration(seconds: number): string {
+  return seconds < 60 ? `${seconds} s` : clock(seconds);
 }

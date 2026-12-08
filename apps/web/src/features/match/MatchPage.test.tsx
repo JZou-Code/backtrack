@@ -250,7 +250,7 @@ describe('MatchPage: the report', () => {
     });
     renderPage(fetch, `/?match=${ID}`);
 
-    expect(await screen.findByRole('heading', { name: 'Key moments' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'How the game went' })).toBeInTheDocument();
     const calls = fetch.mock.calls.length;
     await pause(POLL_MS * 4);
     expect(fetch).toHaveBeenCalledTimes(calls);
@@ -445,7 +445,7 @@ describe('MatchPage: what went wrong', () => {
 
     expect(await screen.findByText(/The API is not answering right now\./)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Scoreboard' })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Key moments' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'How the game went' })).toBeInTheDocument();
   });
 
   it('shows what the API says when it fails', async () => {

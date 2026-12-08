@@ -1,0 +1,48 @@
+{
+  "status": "answered",
+  "author": {
+    "kind": "sample"
+  },
+  "cached": false,
+  "answer": {
+    "questionId": "item_timings",
+    "question": "When did I buy my items?",
+    "answer": "Wraith King bought 4 major items: Armlet of Mordiggian at 19:07, Blink Dagger at 23:42, Black King Bar at 32:59, Aghanim's Scepter at 39:53.",
+    "lookups": [
+      {
+        "tool": "item_purchases",
+        "label": "item purchases of Wraith King"
+      }
+    ],
+    "evidence": [
+      {
+        "kind": "item_purchase",
+        "playerSlot": 2,
+        "itemKey": "armlet",
+        "time": 1147,
+        "label": "Armlet of Mordiggian 19:07"
+      },
+      {
+        "kind": "item_purchase",
+        "playerSlot": 2,
+        "itemKey": "blink",
+        "time": 1422,
+        "label": "Blink Dagger 23:42"
+      },
+      {
+        "kind": "item_purchase",
+        "playerSlot": 2,
+        "itemKey": "black_king_bar",
+        "time": 1979,
+        "label": "Black King Bar 32:59"
+      },
+      {
+        "kind": "item_purchase",
+        "playerSlot": 2,
+        "itemKey": "ultimate_scepter",
+        "time": 2393,
+        "label": "Aghanim's Scepter 39:53"
+      }
+    ]
+  }
+}

@@ -381,11 +381,6 @@ select {
   color: var(--muted);
 }
 
-.landing-foot {
-  color: var(--muted);
-  font-size: var(--step-table);
-}
-
 /* Whole-page states */
 
 .status-block {
@@ -642,19 +637,92 @@ select {
   gap: 1rem;
 }
 
-.section > h2 {
+.section > h2,
+.section > .section-head {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line);
 }
 
-/* The game chart */
+/* Help: a question mark beside a heading; its note opens under the whole heading row. */
 
-.game-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
-  gap: var(--gap);
-  align-items: start;
+.help-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
+
+.help-row > :is(h1, h2, h3) {
+  margin: 0;
+}
+
+.help {
+  display: inline-flex;
+}
+
+.help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--step-small);
+  font-weight: 650;
+  line-height: 1;
+  cursor: help;
+}
+
+.help-button:hover,
+.help-button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A bigger target for a finger, the drawn circle unchanged. */
+@media (pointer: coarse) {
+  .help-button {
+    position: relative;
+  }
+
+  .help-button::after {
+    content: '';
+    position: absolute;
+    inset: -0.6rem;
+  }
+}
+
+.help-note {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(32rem, 100%);
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  color: var(--text);
+  font-size: var(--step-table);
+  font-weight: 400;
+  font-stretch: normal;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.help-note[hidden] {
+  display: none;
+}
+
+/* The game chart */
 
 .game-chart {
   min-width: 0;
@@ -807,11 +875,6 @@ select {
   stroke-width: 2;
 }
 
-.moment-line {
-  stroke: var(--accent);
-  stroke-width: 1;
-}
-
 .strip-centre {
   stroke: var(--line);
 }
@@ -956,36 +1019,10 @@ select {
   background: var(--dire);
 }
 
-.moments h3 {
-  margin-bottom: 0.75rem;
-}
-
-.moments ol {
-  list-style: none;
+.chart-fact {
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-
-.moments li {
-  display: grid;
-  grid-template-columns: 3.25rem 1fr;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--step-table);
-}
-
-.moment-time {
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  text-align: right;
-}
-
-.moment-text {
   color: var(--muted);
+  font-size: var(--step-table);
 }
 
 /* Scoreboard */
@@ -1964,10 +2001,8 @@ button.hero-name[aria-pressed='true'] {
   letter-spacing: -0.005em;
 }
 
-.lead-note {
-  margin: 0.75rem 0 2rem;
-  color: var(--muted);
-  max-width: 62ch;
+.page-head {
+  margin-bottom: 2rem;
 }
 
 .versions {
@@ -2088,15 +2123,6 @@ button.hero-name[aria-pressed='true'] {
 @media (max-width: 1100px) {
   .landing {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .game-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .moments ol {
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    column-gap: 1.5rem;
   }
 
   .player-body {
@@ -2228,12 +2254,17 @@ button.hero-name[aria-pressed='true'] {
 
 .position {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 24rem) minmax(0, 1fr);
-  gap: 0.6rem 2rem;
+  grid-template-columns: 8.5rem minmax(7rem, 11rem) minmax(0, 1fr) minmax(7rem, 11rem);
+  grid-template-areas: 'head rhero duel dhero';
+  gap: 0.6rem 1.25rem;
   align-items: center;
   padding: 0.9rem 0;
   border-top: 1px solid var(--line);
   min-width: 0;
+}
+
+.position-head {
+  grid-area: head;
 }
 
 .position-head h3 {
@@ -2246,27 +2277,178 @@ button.hero-name[aria-pressed='true'] {
   font-size: var(--step-small);
 }
 
-.position .pair-heroes {
-  margin: 0;
+.duel-hero {
+  min-width: 0;
+  font-size: var(--step-table);
+  font-weight: 600;
 }
 
-.position .diff {
-  grid-template-columns: 4.5rem 4.5rem minmax(0, 1fr) 4.5rem;
+.duel-hero-radiant {
+  grid-area: rhero;
+}
+
+/* The heroes face each other: each picture sits next to the bars. */
+.duel-hero-radiant .lane-hero {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.duel-hero-dire {
+  grid-area: dhero;
+}
+
+/* Per stat: pill, Radiant bar, Radiant value, label, Dire value, Dire bar, pill. The values sit in
+   fixed columns beside the label, so they line up down every row like a table; the bars grow
+   outward from them and shrink first when space runs out. */
+.duel {
+  grid-area: duel;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  --pill-room: 4.75rem;
+}
+
+.duel-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem 4.75rem 4.25rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: center;
+  font-size: var(--step-small);
+}
+
+.duel-stat dt {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.duel-value {
+  grid-row: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step-table);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.duel-value-radiant {
+  grid-column: 2;
+  text-align: right;
+}
+
+.duel-value-dire {
+  grid-column: 4;
+  text-align: left;
+}
+
+.duel-value.duel-leader {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.duel-track {
+  grid-row: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+/* Radiant's bar starts at its value and grows to the left; its pill sits at the far tip. */
+.duel-track.duel-radiant {
+  grid-column: 1;
+  flex-direction: row-reverse;
+}
+
+.duel-track.duel-dire {
+  grid-column: 5;
+}
+
+.duel-bar {
+  flex: none;
+  height: 10px;
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+.duel-radiant .duel-bar {
+  background: var(--radiant-wash);
+  box-shadow: inset 0 0 0 1px rgb(201 146 47 / 0.55);
+}
+
+.duel-dire .duel-bar {
+  background: var(--dire-wash);
+  box-shadow: inset 0 0 0 1px rgb(139 124 246 / 0.55);
+}
+
+.duel-radiant.duel-leader .duel-bar {
+  background: var(--radiant);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.duel-dire.duel-leader .duel-bar {
+  background: var(--dire);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+/* The difference: a small badge in the side's colour, not a second total. */
+.duel-delta {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.duel-radiant .duel-delta {
+  border-color: var(--radiant);
+  background: var(--radiant-wash);
+}
+
+.duel-dire .duel-delta {
+  border-color: var(--dire);
+  background: var(--dire-wash);
 }
 
 @media (max-width: 64rem) {
   .position {
-    grid-template-columns: 10rem minmax(0, 1fr);
-  }
-
-  .position .diffs {
-    grid-column: 1 / -1;
+    grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head rhero dhero'
+      'duel duel duel';
   }
 }
 
 @media (max-width: 40rem) {
   .position {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'rhero dhero'
+      'duel duel';
+  }
+
+  /* The values and the label keep their columns; the bars take what is left. */
+  .duel-stat {
+    grid-template-columns: minmax(0, 1fr) 3.5rem 3.75rem 3.5rem minmax(0, 1fr);
+    column-gap: 0.3rem;
+  }
+
+  .duel {
+    --pill-room: 4rem;
+  }
+
+  .duel-value {
+    font-size: var(--step-small);
   }
 }
 
@@ -3216,4 +3398,382 @@ button.hero-name[aria-pressed='true'] {
   .review-running::after {
     animation: none;
   }
+}
+
+/* Draft */
+
+.draft-sides {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.draft-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.draft-side-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 5rem;
+  margin: 0;
+  font-weight: 650;
+  font-size: var(--step-table);
+}
+
+.draft-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.draft-group-name {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.draft-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.draft-entry {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  border-radius: 4px;
+}
+
+.draft-icon {
+  display: block;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.draft-side-radiant .draft-pick .draft-icon {
+  box-shadow: 0 0 0 2px var(--radiant);
+}
+
+.draft-side-dire .draft-pick .draft-icon {
+  box-shadow: 0 0 0 2px var(--dire);
+}
+
+/* A ban is grey and struck through, so it reads as one without colour. */
+.draft-ban .draft-icon {
+  position: relative;
+  filter: grayscale(1) brightness(0.7);
+}
+
+.draft-ban .draft-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--text) calc(50% - 1px),
+    var(--text) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.draft-unplayed .draft-icon {
+  box-shadow: none;
+  outline: 2px dashed var(--muted);
+  outline-offset: 0;
+  opacity: 0.7;
+}
+
+.draft-step {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.game-notes {
+  list-style: none;
+  margin: var(--gap) 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--raised);
+  display: grid;
+  gap: 0.3rem;
+  font-size: var(--step-table);
+}
+
+/* The map: OpenDota's image with marks drawn over it in map cells. */
+
+.map-frame {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--raised);
+}
+
+.map-image,
+.map-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-image {
+  object-fit: fill;
+  opacity: 0.85;
+}
+
+.map-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step-table);
+}
+
+.wards-body {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.wards-side {
+  display: grid;
+  gap: 1rem;
+}
+
+.wards-phases {
+  flex-wrap: wrap;
+  gap: 0.4rem 0;
+}
+
+.wards-phases legend {
+  float: none;
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+
+.wards-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.35rem 1.25rem;
+  font-size: var(--step-table);
+  color: var(--muted);
+}
+
+.wards-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wards-counts {
+  margin: 0;
+  font-size: var(--step-table);
+}
+
+.ward circle,
+.ward path {
+  stroke-width: 0.45;
+}
+
+.ward-observer.ward-radiant circle {
+  fill: var(--radiant);
+  stroke: #000;
+}
+
+.ward-observer.ward-dire circle {
+  fill: var(--dire);
+  stroke: #000;
+}
+
+.ward-sentry path {
+  fill: rgb(0 0 0 / 0.35);
+  stroke-width: 0.6;
+}
+
+.ward-sentry.ward-radiant path {
+  stroke: var(--radiant);
+}
+
+.ward-sentry.ward-dire path {
+  stroke: var(--dire);
+}
+
+@media (max-width: 64rem) {
+  .wards-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wards-map {
+    max-width: 36rem;
+  }
+}
+
+/* Player panel: buybacks and runes, damage taken, where the hero stood */
+
+.player-events dl {
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: var(--step-table);
+}
+
+.player-events dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.player-events dt {
+  color: var(--muted);
+}
+
+.player-events dd {
+  margin: 0;
+}
+
+.rune-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rune-name {
+  font-weight: 600;
+}
+
+.rune-times {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.damage-bar {
+  display: flex;
+  height: 10px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--grid);
+}
+
+.damage-table {
+  margin-top: 0.5rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-table);
+}
+
+.damage-table th {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--muted);
+}
+
+.damage-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-left: 0.75rem;
+}
+
+.damage-key {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+}
+
+/* Sources in fixed tones of the accent and greys; the table names each, so colour is not needed. */
+.damage-enemyHeroes {
+  background: #e06c5a;
+}
+
+.damage-laneCreeps {
+  background: #64c9d6;
+}
+
+.damage-buildings {
+  background: #9aa7b4;
+}
+
+.damage-neutrals {
+  background: #6fbf73;
+}
+
+.damage-bosses {
+  background: #d9b44a;
+}
+
+.damage-alliedHeroes {
+  background: #b38fe0;
+}
+
+.damage-self {
+  background: #f2f2f2;
+}
+
+.damage-other {
+  background: #5b6772;
+}
+
+.damage-heroes {
+  margin: 0.5rem 0 0;
+  font-size: var(--step-table);
+  color: var(--muted);
+}
+
+.heatmap-map {
+  max-width: 20rem;
+  margin-top: 0.5rem;
+}
+
+/* The map under the samples is greyed and dimmed, so the side's colour stands out. */
+.heatmap-map .map-image {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.heat-radiant {
+  fill: var(--radiant);
+}
+
+.heat-dire {
+  fill: var(--dire);
+}
+
+/* The phases wrap, so each is its own button rather than a joined bar. */
+.wards-phases label span,
+.wards-phases label:first-of-type span,
+.wards-phases label:last-of-type span {
+  margin-right: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.wards-phases input:checked + span {
+  border-color: var(--muted);
 }
