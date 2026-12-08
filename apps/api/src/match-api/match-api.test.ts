@@ -1,4 +1,4 @@
-import type { MatchMetrics } from '@dota-postgame/shared';
+import type { MatchMetrics } from '@backtrack/shared';
 import { describe, expect, it } from 'vitest';
 import { workHandlers } from '../app/index.ts';
 import { DEFAULT_RETRY_POLICY } from '../config/index.ts';

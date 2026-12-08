@@ -1,4 +1,4 @@
-import type { PatchChanges, PatchNoteView, PatchPage, PatchSummary } from '@dota-postgame/shared';
+import type { PatchChanges, PatchNoteView, PatchPage, PatchSummary } from '@backtrack/shared';
 import { cdnUrl, heroName, type GameConstants } from '../metrics/index.ts';
 import type { PatchRecord, StoredPatchNote } from '../patches/index.ts';
 import { patchVersion } from './versions.ts';

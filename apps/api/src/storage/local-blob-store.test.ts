@@ -9,7 +9,7 @@ let dir = '';
 let store: LocalBlobStore;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'dota-postgame-blobs-'));
+  dir = await mkdtemp(join(tmpdir(), 'backtrack-blobs-'));
   store = new LocalBlobStore({ dir });
 });
 

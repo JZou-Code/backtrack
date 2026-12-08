@@ -1,4 +1,4 @@
-import type { MatchState, PatchChanges, PatchList, PatchPage } from '@dota-postgame/shared';
+import type { MatchState, PatchChanges, PatchList, PatchPage } from '@backtrack/shared';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import type { Refused } from '../match-api/index.ts';
@@ -44,6 +44,9 @@ const page: PatchPage = {
   images: { heroes: {}, items: {} },
 };
 
+const unavailable = { status: 'unavailable' as const, reason: 'not parsed' };
+const unsupported = { status: 'unsupported' as const, message: 'Free questions come later.' };
+
 const limited: Refused = { allowed: false, limit: 10, windowSeconds: 3600, retryAfterSeconds: 720 };
 
 function appWith(service: Partial<MatchService> = {}, patchService: Partial<PatchService> = {}) {
@@ -55,14 +58,20 @@ function appWith(service: Partial<MatchService> = {}, patchService: Partial<Patc
     Promise.resolve({ kind: 'retried' as const, state }),
   );
   const patchNotes = vi.fn<MatchService['patchNotes']>(() => Promise.resolve(changes));
+  const review = vi.fn<MatchService['review']>(() =>
+    Promise.resolve({ kind: 'ok' as const, response: unavailable }),
+  );
+  const answer = vi.fn<MatchService['answer']>(() =>
+    Promise.resolve({ kind: 'ok' as const, reply: unsupported }),
+  );
   const listPatches = vi.fn<PatchService['list']>(() => Promise.resolve(list));
   const getPatch = vi.fn<PatchService['get']>(() => Promise.resolve(page));
   const app = createApp({
-    matches: { submit, get, retry, patchNotes, ...service },
+    matches: { submit, get, retry, patchNotes, review, answer, ...service },
     patches: { list: listPatches, get: getPatch, ...patchService },
     health: () => ({ ok: true, queuedMessages: 3, workerRunning: true }),
   });
-  return { app, submit, get, retry, patchNotes, getPatch };
+  return { app, submit, get, retry, patchNotes, review, answer, getPatch };
 }
 
 const INVALID = 'matchId must be a whole number from 1 to 100000000000';
@@ -218,6 +227,64 @@ describe('GET /api/matches/:matchId', () => {
   );
 });
 
+describe('GET /api/matches/:matchId/review', () => {
+  it('answers the review of the match, or of the player named', async () => {
+    const { app, review } = appWith();
+
+    const plain = await request(app).get('/api/matches/42/review');
+    const forPlayer = await request(app).get('/api/matches/42/review?player=128');
+
+    expect(plain.status).toBe(200);
+    expect(plain.body).toEqual(unavailable);
+    expect(forPlayer.status).toBe(200);
+    expect(review.mock.calls).toEqual([
+      [42, null, expect.stringMatching(/^ip:/)],
+      [42, 128, expect.stringMatching(/^ip:/)],
+    ]);
+  });
+
+  it('answers 400 for a player that is not a slot or not in the match, 404 when not stored', async () => {
+    const { app } = appWith({
+      review: (_id, slot) =>
+        Promise.resolve(
+          slot === 7
+            ? { kind: 'bad_player' as const, message: 'match 42 has no player in slot 7' }
+            : { kind: 'not_found' as const },
+        ),
+    });
+
+    expect((await request(app).get('/api/matches/42/review?player=x')).status).toBe(400);
+    expect((await request(app).get('/api/matches/42/review?player=7')).body).toEqual({
+      error: 'match 42 has no player in slot 7',
+    });
+    expect((await request(app).get('/api/matches/42/review')).status).toBe(404);
+  });
+});
+
+describe('POST /api/matches/:matchId/review/questions', () => {
+  it('passes a well formed question on and answers the reply', async () => {
+    const { app, answer } = appWith();
+    const body = { playerSlot: 2, questionId: 'lane', text: 'How did my lane go?' };
+
+    const response = await request(app).post('/api/matches/42/review/questions').send(body);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(unsupported);
+    expect(answer).toHaveBeenCalledWith(42, body, expect.stringMatching(/^ip:/));
+  });
+
+  it('answers 400 for a body without text', async () => {
+    const { app, answer } = appWith();
+
+    const response = await request(app)
+      .post('/api/matches/42/review/questions')
+      .send({ playerSlot: 2, questionId: null, text: '' });
+
+    expect(response.status).toBe(400);
+    expect(answer).not.toHaveBeenCalled();
+  });
+});
+
 describe('GET /api/matches/:matchId/patch-notes', () => {
   it('answers the patch changes of a stored match', async () => {
     const { app, patchNotes } = appWith();
@@ -272,7 +339,14 @@ describe('errors', () => {
     const log = vi.fn();
     const failing = () => Promise.reject(new Error('database down'));
     const app = createApp({
-      matches: { submit: failing, get: failing, retry: failing, patchNotes: failing },
+      matches: {
+        submit: failing,
+        get: failing,
+        retry: failing,
+        patchNotes: failing,
+        review: failing,
+        answer: failing,
+      },
       patches: { list: failing, get: failing },
       health: () => ({ ok: true, queuedMessages: 0, workerRunning: true }),
       log,

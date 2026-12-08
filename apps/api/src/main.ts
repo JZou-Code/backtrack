@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildLocalWork } from './app/index.ts';
-import { loadConfig } from './config/index.ts';
+import { loadConfig, readFileSecrets } from './config/index.ts';
 import { createDatabase } from './db/index.ts';
 import { createLocalRuntime } from './server/index.ts';
 
@@ -14,19 +14,31 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 function main(): void {
-  const config = loadConfig(process.env);
+  const config = loadConfig(process.env, readFileSecrets());
   const db = createDatabase({ databaseUrl: config.databaseUrl, maxConnections: 5 });
   const work = buildLocalWork({
     config,
     db,
     fetch: globalThis.fetch,
     now: () => new Date(),
+    log,
     onOpenDotaCall: (call) =>
       log(
         `OpenDota ${call.method}: ${call.outcome} (left: ${call.rateLimit?.remainingMinute ?? '?'} this minute, ${call.rateLimit?.remainingDay ?? '?'} today)`,
       ),
   });
-  const runtime = createLocalRuntime({ deps: work.deps, queue: work.queue, sleep, log });
+  const runtime = createLocalRuntime({
+    deps: work.deps,
+    queue: work.queue,
+    sleep,
+    log,
+    review: work.review,
+  });
+  log(
+    work.review === null
+      ? 'review: sample text from templates (no model key in .env)'
+      : `review: model ${work.review.setup.client.model}`,
+  );
 
   const server = runtime.app.listen(config.port, (error) => {
     if (error) {

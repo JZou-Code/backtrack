@@ -1,4 +1,4 @@
-import type { HeroImages, JobView, MatchView } from '@dota-postgame/shared';
+import type { HeroImages, JobView, MatchView } from '@backtrack/shared';
 import type { RetryPolicy } from '../config/index.ts';
 import {
   isParseNotRequested,

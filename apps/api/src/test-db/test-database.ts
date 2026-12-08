@@ -44,6 +44,6 @@ export async function prepareTestDatabase(url: string): Promise<void> {
 
 export async function emptyTables(db: Knex): Promise<void> {
   await db.raw(
-    'truncate table match_metrics, match_players, matches, match_jobs, patch_notes, constants_snapshots, patches restart identity',
+    'truncate table model_answers, model_runs, match_metrics, match_players, matches, match_jobs, patch_notes, constants_snapshots, patches restart identity',
   );
 }

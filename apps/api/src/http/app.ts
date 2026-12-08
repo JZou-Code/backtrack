@@ -5,8 +5,10 @@ import type {
   PatchChanges,
   PatchList,
   PatchPage,
+  QuestionRequest,
   SubmitMatchRequest,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';
+import { questionRequestSchema } from '@backtrack/shared';
 import express, { type ErrorRequestHandler, type Express, type Response } from 'express';
 import {
   parseMatchIdParam,
@@ -15,6 +17,7 @@ import {
   type RetryResult,
   type SubmitResult,
 } from '../match-api/index.ts';
+import type { AnswerResult, ReviewResult } from '../review/index.ts';
 import { clientIdOf } from './client-id.ts';
 
 export interface MatchService {
@@ -24,7 +27,14 @@ export interface MatchService {
   retry(matchId: number, clientId: string): Promise<RetryResult | null>;
   // null when the match is not stored yet.
   patchNotes(matchId: number): Promise<PatchChanges | null>;
+  // The review of the match, or of one player in it.
+  // clientId: who asks, for the model run limits.
+  review(matchId: number, playerSlot: number | null, clientId: string): Promise<ReviewResult>;
+  answer(matchId: number, request: QuestionRequest, clientId: string): Promise<AnswerResult>;
 }
+
+// A player slot as the address carries it: 0 to 4 and 128 to 132 in a normal match.
+const PLAYER_SLOT = /^\d{1,3}$/;
 
 export interface PatchService {
   list(): Promise<PatchList>;
@@ -147,6 +157,60 @@ export function createApp({ matches, patches, health, log }: AppOptions): Expres
       return;
     }
     response.json(changes);
+  });
+
+  app.get('/api/matches/:matchId/review', async (request, response) => {
+    const parsed = parseMatchIdParam(request.params.matchId);
+    if (!parsed.ok) {
+      sendError(response, 400, parsed.error);
+      return;
+    }
+    const player = request.query.player;
+    if (player !== undefined && (typeof player !== 'string' || !PLAYER_SLOT.test(player))) {
+      sendError(response, 400, 'player must be a player slot, such as 0 or 128');
+      return;
+    }
+    const result = await matches.review(
+      parsed.value,
+      player === undefined ? null : Number(player),
+      clientIdOf(request),
+    );
+    if (result.kind === 'not_found') {
+      sendError(response, 404, `match ${parsed.value} is not stored yet`);
+      return;
+    }
+    if (result.kind === 'bad_player') {
+      sendError(response, 400, result.message);
+      return;
+    }
+    response.json(result.response);
+  });
+
+  app.post('/api/matches/:matchId/review/questions', async (request, response) => {
+    const parsed = parseMatchIdParam(request.params.matchId);
+    if (!parsed.ok) {
+      sendError(response, 400, parsed.error);
+      return;
+    }
+    const body = questionRequestSchema.safeParse(request.body);
+    if (!body.success) {
+      sendError(
+        response,
+        400,
+        'the body is {"playerSlot": number or null, "questionId": string or null, "text": "up to 200 characters"}',
+      );
+      return;
+    }
+    const result = await matches.answer(parsed.value, body.data, clientIdOf(request));
+    if (result.kind === 'not_found') {
+      sendError(response, 404, `match ${parsed.value} is not stored yet`);
+      return;
+    }
+    if (result.kind === 'bad_player') {
+      sendError(response, 400, result.message);
+      return;
+    }
+    response.json(result.reply);
   });
 
   app.get('/api/patches', async (_request, response) => {

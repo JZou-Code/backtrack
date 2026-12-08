@@ -1,10 +1,11 @@
 {
-  "name": "@dota-postgame/api",
+  "name": "@backtrack/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "constants:backfill": "tsx --env-file-if-exists=../../.env src/commands/constants-backfill.ts",
+    "eval": "tsx --env-file-if-exists=../../.env src/commands/eval.ts",
     "dev": "node --watch --env-file-if-exists=../../.env --import tsx src/main.ts",
     "match": "tsx --env-file-if-exists=../../.env src/commands/match.ts",
     "metrics": "tsx --env-file-if-exists=../../.env src/commands/metrics.ts",
@@ -26,7 +27,8 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
-    "@dota-postgame/shared": "^0.0.0",
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@backtrack/shared": "^0.0.0",
     "express": "^5.3.0",
     "knex": "^3.3.0",
     "pg": "^8.23.1",

@@ -1,7 +1,7 @@
 import type { Knex } from 'knex';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
-import { loadConfig, type Config } from '../config/index.ts';
+import { loadConfig, readFileSecrets, type Config } from '../config/index.ts';
 import { createDatabase } from '../db/index.ts';
 import type { Clock } from '../queue/index.ts';
 import type { Sleep } from '../worker/index.ts';
@@ -25,7 +25,7 @@ function errorMessage(error: unknown): string {
 // Reads the config, opens the database, runs the command and closes the pool so the process exits.
 export function runCommand(command: Command): void {
   const run = async (): Promise<number> => {
-    const config = loadConfig(process.env);
+    const config = loadConfig(process.env, readFileSecrets());
     const now = () => new Date();
     const started = now();
     const log = (line: string) => {

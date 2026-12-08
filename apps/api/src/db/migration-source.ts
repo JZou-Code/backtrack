@@ -8,6 +8,8 @@ import * as patchesNotesStatus from './migrations/20261207_06_patches_notes_stat
 import * as patchNotesSections from './migrations/20261207_07_patch_notes_sections.ts';
 import * as matchMetrics from './migrations/20261207_08_match_metrics.ts';
 import * as constantsHistory from './migrations/20261208_09_constants_history.ts';
+import * as modelRuns from './migrations/20261208_10_model_runs.ts';
+import * as modelRunsDroppedIds from './migrations/20261208_11_model_runs_dropped_ids.ts';
 
 export interface MigrationModule {
   up: (knex: Knex) => Promise<void>;
@@ -31,6 +33,8 @@ export const MIGRATIONS: readonly NamedMigration[] = [
   { name: '20261207_07_patch_notes_sections', module: patchNotesSections },
   { name: '20261207_08_match_metrics', module: matchMetrics },
   { name: '20261208_09_constants_history', module: constantsHistory },
+  { name: '20261208_10_model_runs', module: modelRuns },
+  { name: '20261208_11_model_runs_dropped_ids', module: modelRunsDroppedIds },
 ];
 
 export class StaticMigrationSource implements Knex.MigrationSource<NamedMigration> {

@@ -1,4 +1,4 @@
-import type { Health } from '@dota-postgame/shared';
+import type { Health } from '@backtrack/shared';
 import type { Express } from 'express';
 import { workHandlers, type WorkDeps, type WorkMessage, type WorkResult } from '../app/index.ts';
 import { createApp } from '../http/index.ts';
@@ -9,6 +9,13 @@ import {
   submitMatch,
 } from '../match-api/index.ts';
 import { loadGameConstants } from '../match-metrics/index.ts';
+import {
+  answerQuestion,
+  getReview,
+  sampleGenerator,
+  type ModelServiceDeps,
+  type ReviewServiceDeps,
+} from '../review/index.ts';
 import { listPatches, readPatchPage } from '../patch-changes/index.ts';
 import type { InMemoryQueue } from '../queue/index.ts';
 import { runWorker, type Sleep } from '../worker/index.ts';
@@ -21,6 +28,8 @@ export interface LocalRuntimeOptions {
   sleep: (ms: number, signal: AbortSignal) => Promise<void>;
   log: (line: string) => void;
   idleMs?: number;
+  // The model behind the review; without it the sample generator serves.
+  review?: ModelServiceDeps | null;
 }
 
 export interface LocalRuntime {
@@ -62,12 +71,23 @@ export function createLocalRuntime(options: LocalRuntimeOptions): LocalRuntime {
     workerRunning: loop !== null && !controller.signal.aborted,
   });
 
+  const reviewDeps: ReviewServiceDeps = {
+    state: (matchId) => getMatchState(matchId, deps),
+    patchNotes: (matchId) => getMatchPatchChanges(matchId, deps),
+    generator: sampleGenerator,
+    model: options.review ?? null,
+  };
+
   const app = createApp({
     matches: {
       submit: (request, clientId) => submitMatch(request, clientId, deps),
       get: (matchId) => getMatchState(matchId, deps),
       retry: (matchId, clientId) => retryMatch(matchId, clientId, deps),
       patchNotes: (matchId) => getMatchPatchChanges(matchId, deps),
+      review: (matchId, playerSlot, clientId) =>
+        getReview(matchId, playerSlot, reviewDeps, clientId),
+      answer: (matchId, request, clientId) =>
+        answerQuestion(matchId, request, reviewDeps, clientId),
     },
     patches: {
       list: () => listPatches(deps.patches),

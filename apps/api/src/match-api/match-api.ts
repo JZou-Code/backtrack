@@ -4,7 +4,7 @@ import type {
   MatchView,
   PatchChanges,
   SubmitMatchRequest,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';
 import { ensureMatchMetrics, loadGameConstants, type MetricsDeps } from '../match-metrics/index.ts';
 import {
   processMatchMessage,

@@ -1,5 +1,5 @@
 {
-  "name": "@dota-postgame/shared",
+  "name": "@backtrack/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,5 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

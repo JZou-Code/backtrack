@@ -1,4 +1,4 @@
-import type { Block } from '@dota-postgame/shared';
+import type { Block } from '@backtrack/shared';
 
 // Raise when the shape or meaning of any metric changes. Stored metrics with a lower version are
 // computed again from the stored match.
@@ -53,4 +53,4 @@ export type {
   TeamfightMetrics,
   TowerLoss,
   WinnerDeficit,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';

@@ -1,4 +1,4 @@
-import { MAX_MATCH_ID, type SubmitMatchRequest } from '@dota-postgame/shared';
+import { MAX_MATCH_ID, type SubmitMatchRequest } from '@backtrack/shared';
 import { z } from 'zod';
 
 export const MATCH_ID_MESSAGE = `matchId must be a whole number from 1 to ${MAX_MATCH_ID}`;

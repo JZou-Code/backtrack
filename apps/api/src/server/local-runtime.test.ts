@@ -1,4 +1,4 @@
-import type { MatchState } from '@dota-postgame/shared';
+import type { MatchState } from '@backtrack/shared';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { workHandlers, type WorkMessage } from '../app/index.ts';

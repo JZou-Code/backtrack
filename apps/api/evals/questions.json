@@ -1,0 +1,41 @@
+{
+  "note": "Examples only. Ji writes the real set. Each entry: a stored match, the player asking (a slot, or null), the question, and what a good answer holds: facts as text that must appear in it, the kinds of evidence it should cite, and the tools a run should call.",
+  "entries": [
+    {
+      "id": "wk-armlet-time",
+      "matchId": 8855104859,
+      "playerSlot": 2,
+      "question": "When did I finish my Armlet?",
+      "expect": {
+        "facts": ["19:07"],
+        "evidenceKinds": ["item_purchase"],
+        "tools": ["item_purchases"]
+      }
+    },
+    {
+      "id": "wk-early-deaths",
+      "matchId": 8855104859,
+      "playerSlot": 2,
+      "question": "How many times did I die before 10 minutes, and who killed me?",
+      "expect": { "facts": ["4", "Shadow Fiend"], "evidenceKinds": ["death"], "tools": ["deaths"] }
+    },
+    {
+      "id": "fight-36-46",
+      "matchId": 8855104859,
+      "playerSlot": null,
+      "question": "Who gained more gold in the fight at 36:46?",
+      "expect": { "facts": ["Radiant"], "evidenceKinds": ["teamfight"], "tools": ["teamfights"] }
+    },
+    {
+      "id": "bkb-patch",
+      "matchId": 8855104859,
+      "playerSlot": 2,
+      "question": "What did the patches in force change about Black King Bar?",
+      "expect": {
+        "facts": ["fixed duration"],
+        "evidenceKinds": ["patch_note"],
+        "tools": ["patch_notes"]
+      }
+    }
+  ]
+}

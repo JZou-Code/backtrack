@@ -62,5 +62,80 @@ export function createNewJobLimiter(
   };
 }
 
+export interface ModelRunLimits {
+  // Model runs, reviews and questions together, one client may start in one window.
+  runsPerClient: number;
+  runsWindowSeconds: number;
+  // Model runs across all clients in one UTC day.
+  runsPerDay: number;
+  // Estimated spend across all clients in one UTC day, in US cents.
+  dailyBudgetCents: number;
+}
+
+export type ModelRunDecision =
+  { allowed: true } | { allowed: false; message: string; retryAt: Date };
+
+export interface ModelRunLimiter {
+  // Counts a run for the client and reserves its estimated cost, when every limit allows it.
+  take(clientId: string, now: Date, estimateCents: number): Promise<ModelRunDecision>;
+  // Replaces the reserved estimate with what the run cost.
+  settle(now: Date, estimateCents: number, actualCents: number): Promise<void>;
+}
+
+export function createModelRunLimiter(
+  store: CounterStore,
+  limits: ModelRunLimits,
+): ModelRunLimiter {
+  return {
+    async take(clientId, now, estimateCents) {
+      const own = await store.take(
+        `model-runs:${clientId}`,
+        limits.runsPerClient,
+        limits.runsWindowSeconds,
+        now,
+      );
+      if (!own.allowed) {
+        return {
+          allowed: false,
+          message: `this address has started ${limits.runsPerClient} model runs in the last ${Math.round(limits.runsWindowSeconds / 60)} minutes, the most allowed`,
+          retryAt: own.resetAt,
+        };
+      }
+      const day = await store.take('model-runs', limits.runsPerDay, DAY_SECONDS, now);
+      if (!day.allowed) {
+        return {
+          allowed: false,
+          message: `today's ${limits.runsPerDay} model runs are used up`,
+          retryAt: day.resetAt,
+        };
+      }
+      const spend = await store.take(
+        'model-spend-cents',
+        limits.dailyBudgetCents,
+        DAY_SECONDS,
+        now,
+        estimateCents,
+      );
+      if (!spend.allowed) {
+        return {
+          allowed: false,
+          message: "today's model budget is used up",
+          retryAt: spend.resetAt,
+        };
+      }
+      return { allowed: true };
+    },
+    async settle(now, estimateCents, actualCents) {
+      await store.take(
+        'model-spend-cents',
+        Number.POSITIVE_INFINITY,
+        DAY_SECONDS,
+        now,
+        actualCents - estimateCents,
+      );
+    },
+  };
+}
+
 // Never refuses. For commands and tests that are not about limits.
 export const ALLOW_ALL_JOBS: NewJobLimiter = { take: () => Promise.resolve({ allowed: true }) };

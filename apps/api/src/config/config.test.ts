@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig } from './config.ts';
+import { ConfigError, DEFAULT_MODEL_CONFIG, loadConfig } from './config.ts';
 
 const required = {
   DATABASE_URL: 'postgres://dota:dota@localhost:5440/dota',
@@ -28,6 +28,7 @@ describe('loadConfig', () => {
         openDotaDailyFloor: 1000,
       },
       retryPolicy: { afterFailureSeconds: 600, afterNotFoundSeconds: 86400 },
+      model: { apiKey: null, ...DEFAULT_MODEL_CONFIG },
     });
   });
 
@@ -72,6 +73,7 @@ describe('loadConfig', () => {
         openDotaDailyFloor: 500,
       },
       retryPolicy: { afterFailureSeconds: 60, afterNotFoundSeconds: 3600 },
+      model: { apiKey: null, ...DEFAULT_MODEL_CONFIG },
     });
   });
 

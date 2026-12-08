@@ -58,6 +58,46 @@ export const DEFAULT_RETRY_POLICY: RetryPolicy = {
 
 export const DEFAULT_PORT = 3010;
 
+// Model runs. The default model and the limits are reasoned in docs/review.md: about NZ$50 a month,
+// some US$29 at the time, is 90 US cents a day.
+export const MODEL_EFFORTS = ['low', 'medium', 'high'] as const;
+
+export interface ModelConfig {
+  // From this repository's .env file only, never from the shell environment. null: no model,
+  // the sample generator serves the review.
+  apiKey: string | null;
+  model: string;
+  effort: (typeof MODEL_EFFORTS)[number];
+  maxSteps: number;
+  maxRunTokens: number;
+  runsPerClient: number;
+  runsWindowSeconds: number;
+  runsPerDay: number;
+  dailyBudgetCents: number;
+}
+
+export const DEFAULT_MODEL_CONFIG: Omit<ModelConfig, 'apiKey'> = {
+  model: 'claude-sonnet-5-5',
+  effort: 'medium',
+  maxSteps: 8,
+  maxRunTokens: 150_000,
+  runsPerClient: 4,
+  runsWindowSeconds: 3600,
+  runsPerDay: 12,
+  dailyBudgetCents: 90,
+};
+
+// The name of the key in this repository's .env file. Not ANTHROPIC_API_KEY, so a key set in the
+// shell for other work is never picked up.
+export const MODEL_KEY_NAME = 'BACKTRACK_ANTHROPIC_API_KEY';
+
+// Values that are read from the repository's .env file directly, not from process.env.
+export interface FileSecrets {
+  modelApiKey: string | null;
+}
+
+export const NO_FILE_SECRETS: FileSecrets = { modelApiKey: null };
+
 export interface Config {
   // The port the API listens on.
   port: number;
@@ -69,6 +109,7 @@ export interface Config {
   patchSync: PatchSyncPolicy;
   costLimits: CostLimits;
   retryPolicy: RetryPolicy;
+  model: ModelConfig;
 }
 
 export type Env = Readonly<Record<string, string | undefined>>;
@@ -135,9 +176,32 @@ const envSchema = z.object({
   RETRY_AFTER_NOT_FOUND_SECONDS: wholeNumber('RETRY_AFTER_NOT_FOUND_SECONDS', 0, 604800).default(
     DEFAULT_RETRY_POLICY.afterNotFoundSeconds,
   ),
+  REVIEW_MODEL: z
+    .string()
+    .regex(/^[a-z0-9.-]{3,60}$/, 'REVIEW_MODEL must be a model id such as claude-opus-5-5')
+    .default(DEFAULT_MODEL_CONFIG.model),
+  REVIEW_MODEL_EFFORT: z
+    .enum(MODEL_EFFORTS, { error: 'REVIEW_MODEL_EFFORT must be low, medium or high' })
+    .default(DEFAULT_MODEL_CONFIG.effort),
+  MODEL_MAX_STEPS: wholeNumber('MODEL_MAX_STEPS', 2, 30).default(DEFAULT_MODEL_CONFIG.maxSteps),
+  MODEL_MAX_RUN_TOKENS: wholeNumber('MODEL_MAX_RUN_TOKENS', 10000, 2000000).default(
+    DEFAULT_MODEL_CONFIG.maxRunTokens,
+  ),
+  MODEL_RUNS_PER_CLIENT: wholeNumber('MODEL_RUNS_PER_CLIENT', 0, 10000).default(
+    DEFAULT_MODEL_CONFIG.runsPerClient,
+  ),
+  MODEL_RUNS_WINDOW_SECONDS: wholeNumber('MODEL_RUNS_WINDOW_SECONDS', 60, 86400).default(
+    DEFAULT_MODEL_CONFIG.runsWindowSeconds,
+  ),
+  MODEL_RUNS_PER_DAY: wholeNumber('MODEL_RUNS_PER_DAY', 0, 100000).default(
+    DEFAULT_MODEL_CONFIG.runsPerDay,
+  ),
+  MODEL_DAILY_BUDGET_CENTS: wholeNumber('MODEL_DAILY_BUDGET_CENTS', 0, 100000).default(
+    DEFAULT_MODEL_CONFIG.dailyBudgetCents,
+  ),
 });
 
-export function loadConfig(env: Env): Config {
+export function loadConfig(env: Env, files: FileSecrets = NO_FILE_SECRETS): Config {
   const set = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
   const result = envSchema.safeParse(set);
   if (!result.success) {
@@ -167,6 +231,17 @@ export function loadConfig(env: Env): Config {
     retryPolicy: {
       afterFailureSeconds: result.data.RETRY_AFTER_FAILURE_SECONDS,
       afterNotFoundSeconds: result.data.RETRY_AFTER_NOT_FOUND_SECONDS,
+    },
+    model: {
+      apiKey: files.modelApiKey,
+      model: result.data.REVIEW_MODEL,
+      effort: result.data.REVIEW_MODEL_EFFORT,
+      maxSteps: result.data.MODEL_MAX_STEPS,
+      maxRunTokens: result.data.MODEL_MAX_RUN_TOKENS,
+      runsPerClient: result.data.MODEL_RUNS_PER_CLIENT,
+      runsWindowSeconds: result.data.MODEL_RUNS_WINDOW_SECONDS,
+      runsPerDay: result.data.MODEL_RUNS_PER_DAY,
+      dailyBudgetCents: result.data.MODEL_DAILY_BUDGET_CENTS,
     },
   };
 }

@@ -23,7 +23,7 @@ export interface PatchNoteView {
   kind: PatchNoteKind;
   // Valve's ability id on an ability note.
   abilityId: number | null;
-  // Always null: no stored constants map Valve's ability ids to names.
+  // From the ability_ids and abilities of the constants snapshot; null when they do not name it.
   abilityName: string | null;
   // The hero subsection, such as a facet name or Innate Ability.
   section: string | null;

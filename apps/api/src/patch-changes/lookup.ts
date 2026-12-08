@@ -1,4 +1,4 @@
-import type { PatchChanges, PatchList, PatchPage } from '@dota-postgame/shared';
+import type { PatchChanges, PatchList, PatchPage } from '@backtrack/shared';
 import type { GameConstants } from '../metrics/index.ts';
 import type { PatchRepository } from '../patches/index.ts';
 import {
