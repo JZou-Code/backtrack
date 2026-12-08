@@ -49,6 +49,14 @@ const toolPlayerSchema = z.looseObject({
   gold_reasons: countRecord,
   xp_reasons: countRecord,
   buyback_log: z.array(timeEntry).nullish().catch(null),
+  // Orders by unit order type, and OpenDota's actions per minute, which counts the time before the
+  // horn as well.
+  actions: countRecord,
+  actions_per_min: count,
+  // Ability uses logged with a hero as the target, by ability and target unit name.
+  ability_targets: z.record(z.string(), z.record(z.string(), z.number())).nullish().catch(null),
+  // Damage taken from heroes by the ability or item that dealt it; "null" for attacks and other.
+  damage_inflictor_received: countRecord,
 });
 export type ToolPlayer = z.output<typeof toolPlayerSchema>;
 

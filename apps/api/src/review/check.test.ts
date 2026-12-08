@@ -188,7 +188,7 @@ describe('checkReview and applyCheck', () => {
 
     expect(checkReview(wrong, context).problems).toEqual([
       'the review is of match 1, not 8855104859',
-      'the review read metrics version 3, the match has 4',
+      'the review read metrics version 3, the match has 5',
       'turning point 1: the time 5000 s is outside the match (0 to 2666 s)',
       'turning point 1 ends before it starts',
       'there is no player in slot 7',

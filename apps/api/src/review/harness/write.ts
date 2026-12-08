@@ -21,8 +21,8 @@ import {
   type ToolCallRecord,
 } from './loop.ts';
 import type { ModelClient } from './model.ts';
-import { QUESTION_PROMPT_VERSION, QUESTION_SYSTEM_PROMPT } from './prompts/question-p3.ts';
-import { REVIEW_PROMPT_VERSION, REVIEW_SYSTEM_PROMPT } from './prompts/review-p3.ts';
+import { QUESTION_PROMPT_VERSION, QUESTION_SYSTEM_PROMPT } from './prompts/question-p4.ts';
+import { REVIEW_PROMPT_VERSION, REVIEW_SYSTEM_PROMPT } from './prompts/review-p4.ts';
 
 export interface ModelSetup {
   client: ModelClient;

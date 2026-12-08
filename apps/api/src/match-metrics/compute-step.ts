@@ -91,7 +91,11 @@ export async function computeAndStoreMetrics(
   let metrics: MatchMetrics;
   try {
     const match = matchSchema.parse(await readJson(deps.blobs, row.rawBlobKey));
-    metrics = computeMatchMetrics(match, await loadGameConstants(deps, row.patchNumber));
+    metrics = computeMatchMetrics(
+      match,
+      await loadGameConstants(deps, row.patchNumber),
+      row.patchNumber,
+    );
   } catch (error) {
     return {
       action: 'failed',

@@ -91,7 +91,40 @@ export const evidenceSchema = z.discriminatedUnion('kind', [
     toMinute: z.int().min(0),
     label: chipLabel,
   }),
+  // One pick or ban of the draft, by OpenDota's order field.
+  z.object({ kind: z.literal('draft'), order: z.int().min(0).max(40), label: chipLabel }),
+  // A buyback, as its marker on the event strip.
+  z.object({ kind: z.literal('buyback'), playerSlot: slot, time: gameTime, label: chipLabel }),
+  // A pause, by the game time it began.
+  z.object({ kind: z.literal('pause'), time: gameTime, label: chipLabel }),
   // The kinds below are cite-only: the page has nothing to point at, so their chips do not jump.
+  // A rune picked up, by the rune type code OpenDota logs.
+  z.object({
+    kind: z.literal('rune'),
+    playerSlot: slot,
+    time: gameTime,
+    code: z.int().min(0).max(30),
+    label: chipLabel,
+  }),
+  // The damage a player took: in all, or from one kind of source.
+  z.object({
+    kind: z.literal('damage_taken'),
+    playerSlot: slot,
+    source: z.enum([
+      'total',
+      'enemyHeroes',
+      'alliedHeroes',
+      'self',
+      'buildings',
+      'laneCreeps',
+      'neutrals',
+      'bosses',
+      'other',
+    ]),
+    label: chipLabel,
+  }),
+  // A player's orders: actions per minute and what the orders were.
+  z.object({ kind: z.literal('actions'), playerSlot: slot, label: chipLabel }),
   z.object({
     kind: z.literal('ward'),
     playerSlot: slot,
@@ -127,7 +160,15 @@ export type Evidence = z.infer<typeof evidenceSchema>;
 export type EvidenceKind = Evidence['kind'];
 
 // Evidence the page has no place to jump to. Its chip shows what it cites and does not move.
-export const CITE_ONLY_KINDS: readonly EvidenceKind[] = ['ward', 'income', 'damage', 'game_value'];
+export const CITE_ONLY_KINDS: readonly EvidenceKind[] = [
+  'ward',
+  'income',
+  'damage',
+  'game_value',
+  'rune',
+  'damage_taken',
+  'actions',
+];
 const CITE_ONLY_OBJECTIVES: readonly string[] = ['barracks', 'aegis', 'tormentor'];
 
 export function isCiteOnly(evidence: Evidence): boolean {

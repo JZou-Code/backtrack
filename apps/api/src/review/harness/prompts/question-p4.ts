@@ -1,8 +1,9 @@
-// DRAFT for Ji to rewrite. The question prompt, version question-p3: evidence is cited by id. The
+// DRAFT for Ji to rewrite. The question prompt, version question-p4: evidence is cited by id; p4 adds the
+// draft and pauses to the context and three tools. The
 // version names this text and what the harness shows the model with it (the match context and the
 // tool results); a change to either is a new version and so a new generator id.
 
-export const QUESTION_PROMPT_VERSION = 'question-p3';
+export const QUESTION_PROMPT_VERSION = 'question-p4';
 
 export const QUESTION_SYSTEM_PROMPT = `You answer one question about one Dota 2 match for the player who played it.
 

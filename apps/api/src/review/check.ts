@@ -172,6 +172,50 @@ function resolveAgainstData(evidence: Evidence, context: ReviewContext): string 
         ? `the series of slot ${evidence.playerSlot} ends at minute ${last}`
         : null;
     }
+    case 'draft': {
+      if (!metrics.draft.applies) return 'the draft is not in the metrics';
+      return metrics.draft.value.entries.some((entry) => entry.order === evidence.order)
+        ? null
+        : `the draft has no entry ${evidence.order}`;
+    }
+    case 'buyback': {
+      const player = playerOf(context, evidence.playerSlot);
+      if (player === undefined) return `no player in slot ${evidence.playerSlot}`;
+      if (!player.buybacks.applies) return `slot ${evidence.playerSlot} has no buyback log`;
+      return player.buybacks.value.includes(evidence.time)
+        ? null
+        : `slot ${evidence.playerSlot} did not buy back at ${evidence.time} s`;
+    }
+    case 'pause': {
+      if (!metrics.pauses.applies) return 'the pauses are not in the metrics';
+      return metrics.pauses.value.pauses.some((pause) => pause.time === evidence.time)
+        ? null
+        : `no pause began at ${evidence.time} s`;
+    }
+    case 'rune': {
+      const player = playerOf(context, evidence.playerSlot);
+      if (player === undefined) return `no player in slot ${evidence.playerSlot}`;
+      if (!player.runes.applies) return `slot ${evidence.playerSlot} has no rune log`;
+      return player.runes.value.pickups.some(
+        (pickup) => pickup.time === evidence.time && pickup.code === evidence.code,
+      )
+        ? null
+        : `slot ${evidence.playerSlot} picked up no rune ${evidence.code} at ${evidence.time} s`;
+    }
+    case 'damage_taken': {
+      const player = playerOf(context, evidence.playerSlot);
+      if (player === undefined) return `no player in slot ${evidence.playerSlot}`;
+      return player.damageTaken.applies
+        ? null
+        : `slot ${evidence.playerSlot} has no damage taken in the metrics`;
+    }
+    case 'actions': {
+      const facts = needFacts(context);
+      if (typeof facts === 'string') return facts;
+      return facts.actions.has(evidence.playerSlot)
+        ? null
+        : `slot ${evidence.playerSlot} has no actions in the replay`;
+    }
     case 'ward': {
       const facts = needFacts(context);
       if (typeof facts === 'string') return facts;

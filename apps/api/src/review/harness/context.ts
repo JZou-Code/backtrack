@@ -18,6 +18,45 @@ function sideName(slot: number): string {
   return sideOfSlot(slot) === 'radiant' ? 'Radiant' : 'Dire';
 }
 
+// The draft by side, each pick and ban a reference. In Captains Mode the step numbers are the order
+// of the draft; otherwise only the picks have an order, and the bans came from a vote before them.
+function draftSummary(
+  metrics: ToolData['metrics'],
+  cite: (item: Evidence) => string,
+): Record<string, unknown> | null {
+  if (!metrics.draft.applies) return null;
+  const { order, entries } = metrics.draft.value;
+  const sequence = order === 'sequence';
+  let pickNumber = 0;
+  const label = new Map<number, string>();
+  for (const entry of entries) {
+    if (entry.kind === 'pick') pickNumber += 1;
+    const step = sequence ? `Step ${entry.order + 1} ` : '';
+    const name =
+      entry.kind === 'ban'
+        ? `${step}ban: ${entry.heroName}`
+        : `${sequence ? `Step ${entry.order + 1} pick` : `Pick ${pickNumber}`}: ${entry.heroName}${entry.played ? '' : ' (not played)'}`;
+    label.set(entry.order, name.charAt(0).toUpperCase() + name.slice(1));
+  }
+  const side = (s: 'radiant' | 'dire', kind: 'pick' | 'ban') =>
+    entries
+      .filter((entry) => entry.side === s && entry.kind === kind)
+      .map((entry) =>
+        cite({
+          kind: 'draft',
+          order: entry.order,
+          label: (label.get(entry.order) ?? '').slice(0, 60),
+        }),
+      );
+  return {
+    orderMeans: sequence
+      ? 'the order of the Captains Mode draft, bans and picks together'
+      : 'picks in the order listed; bans came from a vote before the picks',
+    radiant: { picks: side('radiant', 'pick'), bans: side('radiant', 'ban') },
+    dire: { picks: side('dire', 'pick'), bans: side('dire', 'ban') },
+  };
+}
+
 export function matchContext(
   data: ToolData,
   playerSlot: number | null,
@@ -68,6 +107,17 @@ export function matchContext(
       gpm: p.basic.goldPerMin,
       xpm: p.basic.xpPerMin,
     })),
+    draft: draftSummary(metrics, cite),
+    pauses:
+      metrics.pauses.applies && metrics.pauses.value.pauses.length > 0
+        ? metrics.pauses.value.pauses.map((pause) => ({
+            at: clock(pause.time),
+            seconds: pause.seconds,
+            cite: [
+              cite({ kind: 'pause', time: pause.time, label: `Pause at ${clock(pause.time)}` }),
+            ],
+          }))
+        : null,
     netWorthLeadEvery5Minutes:
       lead === null
         ? null

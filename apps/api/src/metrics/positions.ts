@@ -12,8 +12,11 @@ import {
 
 // The cores come from the lane role OpenDota gives each player: the richest safe lane player is
 // position 1, the richest middle player 2, the richest off lane player 3. Roaming and jungle
-// players have no core role. The players left fill the open positions by net worth, highest first,
-// so the poorer of the two supports is 5.
+// players have no core role. Of the two players left, the one in the off lane is 4 and the one in
+// the safe lane is 5, as is the usual convention; a roaming or jungle player is 4 beside a safe lane
+// 5. When the lanes do not tell them apart (the same lane, both roaming, one in the middle, or off
+// lane beside roaming), or a core lane had no one, the open positions go by net worth, highest
+// first, and the basis says so.
 const CORES: readonly { position: Position; laneRole: number; basis: PositionBasis }[] = [
   { position: 1, laneRole: 1, basis: 'safe lane' },
   { position: 2, laneRole: 2, basis: 'middle' },
@@ -55,6 +58,52 @@ function toPositionPlayer(
   };
 }
 
+type LaneKind = 'safe' | 'middle' | 'off' | 'roaming';
+
+function laneKind(player: PlayerMetrics): LaneKind | null {
+  if (!player.laning.applies) return null;
+  if (player.laning.value.roaming) return 'roaming';
+  switch (player.laning.value.laneRole) {
+    case 1:
+      return 'safe';
+    case 2:
+      return 'middle';
+    case 3:
+      return 'off';
+    case 4:
+      return 'roaming';
+    default:
+      return null;
+  }
+}
+
+// Positions 4 and 5 from the lanes of the two players left, or null when the lanes do not decide.
+function supportsByLane(
+  a: PlayerMetrics,
+  b: PlayerMetrics,
+): [PositionPlayer, PositionPlayer] | null {
+  for (const [four, five] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    if (laneKind(five) !== 'safe') continue;
+    const kind = laneKind(four);
+    if (kind === 'off') {
+      return [
+        toPositionPlayer(four, 4, 'support off lane'),
+        toPositionPlayer(five, 5, 'support safe lane'),
+      ];
+    }
+    if (kind === 'roaming') {
+      return [
+        toPositionPlayer(four, 4, 'support roaming'),
+        toPositionPlayer(five, 5, 'support safe lane'),
+      ];
+    }
+  }
+  return null;
+}
+
 // Positions 1 to 5 of one team. Expects the five players of that team.
 export function teamPositions(players: readonly PlayerMetrics[]): PositionPlayer[] {
   const left = [...players].sort(byNetWorth);
@@ -66,10 +115,23 @@ export function teamPositions(players: readonly PlayerMetrics[]): PositionPlayer
     assigned.push(toPositionPlayer(richest, core.position, core.basis));
   }
   const open = POSITIONS.filter((position) => !assigned.some((p) => p.position === position));
-  open.forEach((position, index) => {
-    const player = left[index];
-    if (player !== undefined) assigned.push(toPositionPlayer(player, position, 'net worth'));
-  });
+  const [first, second] = left;
+  const byLane =
+    open.length === 2 &&
+    open[0] === 4 &&
+    open[1] === 5 &&
+    first !== undefined &&
+    second !== undefined
+      ? supportsByLane(first, second)
+      : null;
+  if (byLane !== null) {
+    assigned.push(...byLane);
+  } else {
+    open.forEach((position, index) => {
+      const player = left[index];
+      if (player !== undefined) assigned.push(toPositionPlayer(player, position, 'net worth'));
+    });
+  }
   return assigned.sort((a, b) => a.position - b.position);
 }
 

@@ -100,11 +100,16 @@ export function matchScore(match: OpenDotaMatch): MatchView['score'] {
 export function matchImages(match: OpenDotaMatch, constants: GameConstants): MatchView['images'] {
   const heroes: Record<string, HeroImages> = {};
   const itemKeys = new Set<string>();
-  for (const player of match.players) {
-    const hero = constants.heroesById.get(player.hero_id);
+  const addHero = (heroId: number) => {
+    const hero = constants.heroesById.get(heroId);
     const portrait = cdnUrl(hero?.img ?? null);
     const icon = cdnUrl(hero?.icon ?? null);
-    if (portrait !== null && icon !== null) heroes[String(player.hero_id)] = { portrait, icon };
+    if (portrait !== null && icon !== null) heroes[String(heroId)] = { portrait, icon };
+  };
+  // The draft's heroes too: bans and picks not played are not among the players.
+  for (const entry of match.picks_bans ?? []) addHero(entry.hero_id);
+  for (const player of match.players) {
+    addHero(player.hero_id);
     const slots = [
       player.item_0,
       player.item_1,

@@ -44,9 +44,9 @@ const CALLS: [string, unknown][] = [
   ['income_sources', { player: 2 }],
 ];
 
-describe('the twelve tools on 8855104859', () => {
-  it('are twelve, each with a description and an object input schema', () => {
-    expect(TOOL_NAMES).toHaveLength(12);
+describe('the tools on 8855104859', () => {
+  it('are fifteen, each with a description and an object input schema', () => {
+    expect(TOOL_NAMES).toHaveLength(15);
     for (const spec of toolSpecs()) {
       expect(spec.description.length).toBeGreaterThan(40);
       expect(spec.inputSchema.type).toBe('object');
@@ -179,6 +179,67 @@ describe('the twelve tools on 8855104859', () => {
       matchPatch: '7.41d',
       item: { key: 'armlet', cost: 2500 },
     });
+  });
+
+  it('player_events lists buybacks, named runes and disconnects, with references the check accepts', () => {
+    const king = runTool('player_events', { player: 'Wraith King' }, data);
+    const devourer = runTool('player_events', { player: 'Outworld Devourer' }, data);
+    if (!king.ok || !devourer.ok) throw new Error('the tool failed');
+    const kingResult = JSON.parse(king.content) as { buybacks: string[]; runes: unknown[] };
+    const runes = (JSON.parse(devourer.content) as { runes: { time: string; rune: string }[] })
+      .runes;
+
+    expect(kingResult.buybacks).toEqual(['34:48', '43:31']);
+    expect(kingResult.runes).toEqual([]);
+    expect(runes).toHaveLength(8);
+    expect(runes.every((r) => !r.rune.startsWith('rune type'))).toBe(true);
+    expect(king.evidence.map((e) => e.label)).toEqual([
+      'Wraith King buyback 34:48',
+      'Wraith King buyback 43:31',
+    ]);
+    const facts = matchFacts(data);
+    for (const evidence of [...king.evidence, ...devourer.evidence]) {
+      expect(resolveEvidence(evidence, { metrics: data.metrics, notes: [], facts })).toBeNull();
+    }
+  });
+
+  it('damage_taken splits the damage by source and keeps Armlet apart as its own', () => {
+    const ran = runTool('damage_taken', { player: 2 }, data);
+    const result = JSON.parse(ran.content) as {
+      total: number;
+      bySource: Record<string, number>;
+      byEnemyHero: { hero: string; amount: number }[];
+      fromHeroesByAbilityOrItem: { source: string }[];
+    };
+
+    expect(result.total).toBe(87148);
+    expect(result.bySource.self).toBe(37197);
+    expect(result.bySource.enemyHeroes).toBe(38256);
+    expect(Object.values(result.bySource).reduce((a, b) => a + b, 0)).toBe(87148);
+    expect(result.byEnemyHero[0]?.hero).toBe('Shadow Fiend');
+    expect(result.fromHeroesByAbilityOrItem.some((r) => r.source === 'attacks and other')).toBe(
+      true,
+    );
+    if (!ran.ok) throw new Error('the tool failed');
+    expect(ran.evidence.map((e) => e.label)).toContain('Wraith King damage taken from itself');
+  });
+
+  it('actions_and_targets names the order types and the heroes abilities were used on', () => {
+    const ran = runTool('actions_and_targets', { player: 'Lion' }, data);
+    const result = JSON.parse(ran.content) as {
+      actionsPerMinute: number;
+      commonOrders: { order: string; count: number }[];
+      abilityTargets: { ability: string; targets: { hero: string; count: number }[] }[];
+    };
+
+    expect(result.actionsPerMinute).toBe(130);
+    expect(result.commonOrders[0]).toEqual({ order: 'move to a position', count: 5007 });
+    expect(result.abilityTargets.map((a) => a.ability)).toContain('Mana Drain');
+    expect(result.abilityTargets.flatMap((a) => a.targets.map((t) => t.hero))).toContain(
+      'Shadow Fiend',
+    );
+    if (!ran.ok) throw new Error('the tool failed');
+    expect(ran.evidence).toEqual([{ kind: 'actions', playerSlot: 0, label: 'Lion actions' }]);
   });
 
   it('income_sources maps the codes OpenDota names and shows the others by number', () => {

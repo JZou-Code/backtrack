@@ -4,6 +4,13 @@ const int = () => z.number().int();
 
 const timedEvent = z.looseObject({ time: z.number(), key: z.string() });
 
+const wardEvent = z.looseObject({
+  time: z.number(),
+  x: z.number().nullish(),
+  y: z.number().nullish(),
+  ehandle: z.number().nullish(),
+});
+
 // Blocks that only metrics read. A block in an unexpected shape becomes null rather than failing
 // the whole match.
 function optionalBlock<T extends z.ZodType>(schema: T) {
@@ -93,6 +100,23 @@ const playerSchema = z.looseObject({
   purchase_log: z.array(timedEvent).nullish(),
   kills_log: z.array(timedEvent).nullish(),
   deaths_log: z.array(timedEvent).nullish(),
+  // Parsed only. Times are game seconds from the horn.
+  buyback_log: optionalBlock(z.array(z.looseObject({ time: z.number() }))),
+  // key: the rune type, a string in current parses and a number in older ones.
+  runes_log: optionalBlock(
+    z.array(z.looseObject({ time: z.number(), key: z.union([z.string(), z.number()]) })),
+  ),
+  // event: 'disconnect' or 'reconnect'.
+  connection_log: optionalBlock(z.array(z.looseObject({ time: z.number(), event: z.string() }))),
+  // Damage taken by source unit name.
+  damage_taken: optionalBlock(z.record(z.string(), z.number())),
+  // Wards placed and gone, in map cells; ehandle pairs a ward with its end.
+  obs_log: optionalBlock(z.array(wardEvent)),
+  sen_log: optionalBlock(z.array(wardEvent)),
+  obs_left_log: optionalBlock(z.array(wardEvent)),
+  sen_left_log: optionalBlock(z.array(wardEvent)),
+  // Samples a second up to 10:00 by map cell: { x: { y: count } }.
+  lane_pos: optionalBlock(z.record(z.string(), z.record(z.string(), z.number()))),
 });
 
 export const matchSchema = z.looseObject({
@@ -115,6 +139,12 @@ export const matchSchema = z.looseObject({
   // One value per minute. Positive means Radiant is ahead.
   radiant_gold_adv: optionalBlock(z.array(z.number())),
   radiant_xp_adv: optionalBlock(z.array(z.number())),
+  // The draft from Valve's match details, also in an unparsed match. team 0 is Radiant.
+  picks_bans: optionalBlock(
+    z.array(z.looseObject({ order: int(), team: int(), is_pick: z.boolean(), hero_id: int() })),
+  ),
+  // Parsed from patch 7.32e on: when each pause began, in game seconds, and how long it lasted.
+  pauses: optionalBlock(z.array(z.looseObject({ time: z.number(), duration: z.number() }))),
   teamfights: optionalBlock(z.array(teamfightSchema)),
   objectives: optionalBlock(z.array(objectiveSchema)),
   players: z.array(playerSchema),

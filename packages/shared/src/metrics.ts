@@ -162,6 +162,68 @@ export interface PlayerMetrics {
   deaths: Block<DeathMetrics>;
   goldXp: Block<MinuteMark<GoldXp>[]>;
   series: Block<PlayerSeries>;
+  // Game seconds of each buyback.
+  buybacks: Block<number[]>;
+  runes: Block<RuneMetrics>;
+  connection: Block<ConnectionMetrics>;
+  damageTaken: Block<DamageTaken>;
+  // Where the hero stood, one sample a second, up to 10:00, from before the horn.
+  lanePositions: Block<LanePositions>;
+}
+
+export interface RunePickup {
+  time: number;
+  // The rune type as OpenDota logs it, 0 to 9.
+  code: number;
+  // null for a code OpenDota does not name.
+  name: string | null;
+}
+
+export interface RuneMetrics {
+  // Bottled runes are not in the log.
+  pickups: RunePickup[];
+}
+
+export interface Disconnect {
+  // Game seconds, which stop while the game is paused.
+  from: number;
+  // null when no reconnect followed before the end.
+  to: number | null;
+}
+
+export interface ConnectionMetrics {
+  disconnects: Disconnect[];
+  // Game seconds disconnected after the horn, the end standing in for a missing reconnect.
+  secondsDisconnected: number;
+}
+
+export interface DamageTaken {
+  // Every source, self included.
+  total: number;
+  enemyHeroes: number;
+  alliedHeroes: number;
+  // The hero's own abilities and items, such as Armlet of Mordiggian.
+  self: number;
+  buildings: number;
+  laneCreeps: number;
+  neutrals: number;
+  // Roshan and Tormentors.
+  bosses: number;
+  // Summons, event units and sources the log does not name.
+  other: number;
+  byEnemyHero: { playerSlot: number; heroName: string; amount: number }[];
+}
+
+// Map cell coordinates: x from the left, y from the bottom, about 64 to 192.
+export interface MapCell {
+  x: number;
+  y: number;
+  count: number;
+}
+
+export interface LanePositions {
+  cells: MapCell[];
+  samples: number;
 }
 
 export interface Lead {
@@ -243,7 +305,17 @@ export type Position = 1 | 2 | 3 | 4 | 5;
 
 // How a position was decided: the richest player of that lane role, or by net worth among the
 // players left.
-export type PositionBasis = 'safe lane' | 'middle' | 'off lane' | 'net worth';
+// How a position was decided. safe lane, middle, off lane: the richest player of that lane (1 to
+// 3). support off lane, support roaming: position 4 by lane, beside support safe lane at 5.
+// net worth: the lanes did not tell the players apart, so the richer took the lower number.
+export type PositionBasis =
+  | 'safe lane'
+  | 'middle'
+  | 'off lane'
+  | 'support off lane'
+  | 'support roaming'
+  | 'support safe lane'
+  | 'net worth';
 
 export interface PositionPlayer {
   playerSlot: number;
@@ -312,6 +384,61 @@ export interface RadarMetrics {
   defaults: { radiant: number; dire: number };
 }
 
+// One pick or ban, as OpenDota lists it from Valve's match details.
+export interface DraftEntry {
+  // OpenDota's order field, from 0.
+  order: number;
+  side: Side;
+  kind: 'pick' | 'ban';
+  heroId: number;
+  heroName: string;
+  // For a pick: a player of that side played the hero. A pick can be listed and not played.
+  played: boolean;
+}
+
+export interface DraftMetrics {
+  // sequence: Captains Mode, where the order is the order of the draft, bans and picks together.
+  // listed: other modes, where OpenDota lists the picks first and the bans after them, so only
+  // the picks' order means anything; in ranked all pick the bans came from a vote before the picks.
+  order: 'sequence' | 'listed';
+  entries: DraftEntry[];
+}
+
+export interface Pause {
+  // Game seconds when the pause began.
+  time: number;
+  // Seconds it lasted.
+  seconds: number;
+}
+
+export interface PauseMetrics {
+  pauses: Pause[];
+  totalSeconds: number;
+}
+
+export interface Ward {
+  playerSlot: number;
+  side: Side;
+  kind: 'observer' | 'sentry';
+  // Map cell coordinates, as in MapCell.
+  x: number;
+  y: number;
+  placed: number;
+  // When it was gone. For 'not logged' the log has no end, so this is the ward's full lifetime.
+  removed: number;
+  ended: 'destroyed' | 'expired' | 'game end' | 'not logged';
+}
+
+export interface MapImage {
+  url: string;
+  // The patch the image shows the map of.
+  patch: string;
+}
+
+export interface WardMetrics {
+  wards: Ward[];
+}
+
 export interface MatchMetrics {
   metricsVersion: number;
   matchId: number;
@@ -332,4 +459,9 @@ export interface MatchMetrics {
   objectives: Block<ObjectiveMetrics>;
   positions: Block<PositionMetrics>;
   radar: Block<RadarMetrics>;
+  draft: Block<DraftMetrics>;
+  pauses: Block<PauseMetrics>;
+  wards: Block<WardMetrics>;
+  // The map image for this match's patch, for the ward map and the lane positions.
+  map: Block<MapImage>;
 }

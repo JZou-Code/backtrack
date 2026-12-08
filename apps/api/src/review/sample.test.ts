@@ -32,7 +32,7 @@ describe('sampleReview', () => {
     expect(review.subject).toEqual({
       matchId: 8855104859,
       playerSlot: null,
-      metricsVersion: 4,
+      metricsVersion: 5,
       generator: SAMPLE_GENERATOR_ID,
     });
     expect(review.findings).toEqual([]);

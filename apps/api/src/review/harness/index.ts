@@ -21,8 +21,8 @@ export type {
   Usage,
 } from './model.ts';
 export { CitationRegistry } from './citations.ts';
-export { QUESTION_PROMPT_VERSION } from './prompts/question-p3.ts';
-export { REVIEW_PROMPT_VERSION } from './prompts/review-p3.ts';
+export { QUESTION_PROMPT_VERSION } from './prompts/question-p4.ts';
+export { REVIEW_PROMPT_VERSION } from './prompts/review-p4.ts';
 export { finalAnswer, SCRIPT_USAGE, ScriptedModel, toolCalls } from './scripted-model.ts';
 export type { ScriptedTurn } from './scripted-model.ts';
 export {

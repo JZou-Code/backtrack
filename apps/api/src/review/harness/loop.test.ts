@@ -123,7 +123,7 @@ describe('runHarness', () => {
     const second = client.requests[1];
     expect(second?.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool_results']);
     expect(second?.toolChoice).toBe('auto');
-    expect(second?.tools.map((t) => t.name)).toHaveLength(12);
+    expect(second?.tools.map((t) => t.name)).toHaveLength(15);
   });
 
   it('shows references as ids beside their labels, in the context and in tool results', async () => {
@@ -409,12 +409,12 @@ describe('writeReview with a scripted model', () => {
       allowed: written.harness.allowed,
     });
 
-    expect(written.generator).toBe('review-p3+scripted');
+    expect(written.generator).toBe('review-p4+scripted');
     expect(written.review.subject).toEqual({
       matchId: 8855104859,
       playerSlot: 2,
-      metricsVersion: 4,
-      generator: 'review-p3+scripted',
+      metricsVersion: 5,
+      generator: 'review-p4+scripted',
     });
     expect(written.harness.repaired).toBe(true);
     expect(written.droppedIds).toEqual([{ where: 'finding', index: 2, id: 'e999' }]);

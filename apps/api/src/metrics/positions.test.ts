@@ -53,14 +53,67 @@ function positionsOf(radiant: Spec[], dire: Spec[] = USUAL) {
 }
 
 describe('positionMetrics', () => {
-  it('takes the richest of each core lane for 1 to 3 and the rest by net worth for 4 and 5', () => {
+  it('takes the richest of each core lane for 1 to 3, the off lane support as 4 and the safe lane one as 5', () => {
     expect(positionsOf(USUAL)).toEqual([
       [1, 20000, 'safe lane'],
       [2, 18000, 'middle'],
       [3, 15000, 'off lane'],
-      [4, 7000, 'net worth'],
-      [5, 6000, 'net worth'],
+      [4, 7000, 'support off lane'],
+      [5, 6000, 'support safe lane'],
     ]);
+  });
+
+  // The two players left after 1 to 3, as [lane role, net worth, roaming].
+  const supports = (four: Spec, five: Spec) =>
+    positionsOf([
+      { laneRole: 1, netWorth: 20000 },
+      { laneRole: 2, netWorth: 18000 },
+      { laneRole: 3, netWorth: 15000 },
+      four,
+      five,
+    ]).slice(3);
+
+  it('makes the off lane support 4 even when the safe lane support is richer', () => {
+    expect(supports({ laneRole: 3, netWorth: 6000 }, { laneRole: 1, netWorth: 8000 })).toEqual([
+      [4, 6000, 'support off lane'],
+      [5, 8000, 'support safe lane'],
+    ]);
+  });
+
+  it('makes a roaming or jungle player 4 beside a safe lane 5', () => {
+    expect(
+      supports({ laneRole: 3, netWorth: 6000, roaming: true }, { laneRole: 1, netWorth: 8000 }),
+    ).toEqual([
+      [4, 6000, 'support roaming'],
+      [5, 8000, 'support safe lane'],
+    ]);
+    expect(supports({ laneRole: 4, netWorth: 6000 }, { laneRole: 1, netWorth: 8000 })).toEqual([
+      [4, 6000, 'support roaming'],
+      [5, 8000, 'support safe lane'],
+    ]);
+  });
+
+  it('falls back to net worth when the lanes do not tell the two apart', () => {
+    const fallback = [
+      [4, 8000, 'net worth'],
+      [5, 6000, 'net worth'],
+    ];
+    // Both in the safe lane.
+    expect(supports({ laneRole: 1, netWorth: 6000 }, { laneRole: 1, netWorth: 8000 })).toEqual(
+      fallback,
+    );
+    // Both roaming or in the jungle.
+    expect(
+      supports({ laneRole: 4, netWorth: 6000 }, { laneRole: 1, netWorth: 8000, roaming: true }),
+    ).toEqual(fallback);
+    // One in the middle.
+    expect(supports({ laneRole: 2, netWorth: 6000 }, { laneRole: 1, netWorth: 8000 })).toEqual(
+      fallback,
+    );
+    // Off lane beside roaming: the convention does not say.
+    expect(supports({ laneRole: 3, netWorth: 6000 }, { laneRole: 4, netWorth: 8000 })).toEqual(
+      fallback,
+    );
   });
 
   it('gives position 1 to the richer safe lane player even when the support is listed first', () => {

@@ -1,5 +1,5 @@
 import type { Evidence, PatchNoteView, Position, RadarAxis } from '@backtrack/shared';
-import type { DeathMismatch } from '@backtrack/shared';
+import type { DeathMismatch, PlayerMetrics } from '@backtrack/shared';
 import { z } from 'zod';
 import {
   capRows,
@@ -15,6 +15,7 @@ import {
   type ToolData,
   type ToolPlayer,
 } from './data.ts';
+import { ORDER_NAMES } from './orders.ts';
 import { reasonName } from './reasons.ts';
 
 // What a tool hands back: shaped data for the model, and the references the answer may cite.
@@ -1189,6 +1190,213 @@ const incomeSources: ToolDefinition<{ player: string | number; measure?: 'gold' 
     label: (input, data) => `income sources of ${heroLabel(data, input.player)}`,
   };
 
+function metricsOf(data: ToolData, slot: number): PlayerMetrics | undefined {
+  return data.metrics.players.find((p) => p.playerSlot === slot);
+}
+
+const playerEvents: ToolDefinition<{ player: string | number }> = {
+  name: 'player_events',
+  description:
+    "One player's buybacks, the runes they picked up, and when they were disconnected, from the parsed replay. Bottled runes are not in the log. Times are game time, which stops while the game is paused.",
+  input: z.object({ player }),
+  run(input, data) {
+    const who = resolvePlayer(data, input.player);
+    const metrics = metricsOf(data, who.slot);
+    if (metrics === undefined) throw new ToolInputError(`no metrics for slot ${who.slot}`);
+    const evidence: Evidence[] = [];
+    const buybacks = metrics.buybacks.applies ? metrics.buybacks.value : null;
+    for (const time of buybacks ?? []) {
+      evidence.push({
+        kind: 'buyback',
+        playerSlot: who.slot,
+        time,
+        label: `${who.heroName} buyback ${clock(time)}`.slice(0, 60),
+      });
+    }
+    const runes = metrics.runes.applies ? metrics.runes.value.pickups : null;
+    const { rows: shownRunes, cut } = capRows(runes ?? [], 30, 'rune pickups');
+    for (const pickup of shownRunes.slice(0, 12)) {
+      evidence.push({
+        kind: 'rune',
+        playerSlot: who.slot,
+        time: pickup.time,
+        code: pickup.code,
+        label: `${who.heroName} ${pickup.name ?? 'rune'} ${clock(pickup.time)}`.slice(0, 60),
+      });
+    }
+    const connection = metrics.connection.applies ? metrics.connection.value : null;
+    return {
+      result: {
+        player: who.heroName,
+        buybacks: buybacks === null ? 'not in the data' : buybacks.map(clock),
+        runes:
+          runes === null
+            ? 'not in the data'
+            : shownRunes.map((pickup) => ({
+                time: clock(pickup.time),
+                rune: pickup.name ?? `rune type ${pickup.code}`,
+              })),
+        runesCut: cut,
+        disconnects:
+          connection === null
+            ? 'not in the data'
+            : connection.disconnects.map((d) => ({
+                from: clock(d.from),
+                to: d.to === null ? 'not back by the end' : clock(d.to),
+              })),
+        secondsDisconnectedAfterTheHorn: connection?.secondsDisconnected ?? null,
+      },
+      evidence,
+    };
+  },
+  label: (input, data) => `buybacks and runes of ${heroLabel(data, input.player)}`,
+};
+
+const DAMAGE_PARTS = [
+  'enemyHeroes',
+  'laneCreeps',
+  'buildings',
+  'neutrals',
+  'bosses',
+  'alliedHeroes',
+  'self',
+  'other',
+] as const;
+
+// How a chip names each kind of source.
+const DAMAGE_PART_WORDS: Record<(typeof DAMAGE_PARTS)[number], string> = {
+  enemyHeroes: 'enemy heroes',
+  laneCreeps: 'lane creeps',
+  buildings: 'towers',
+  neutrals: 'neutrals',
+  bosses: 'Roshan, Tormentors',
+  alliedHeroes: 'allies',
+  self: 'itself',
+  other: 'other units',
+};
+
+const damageTaken: ToolDefinition<{ player: string | number }> = {
+  name: 'damage_taken',
+  description:
+    "The damage one player took, after armour and resistances, by kind of source (enemy heroes, lane creeps, towers and fountain, neutrals, Roshan and Tormentors, allies, its own abilities and items such as Armlet, other units), by enemy hero, and by the ability or item that dealt it. An illusion's damage counts as its hero's.",
+  input: z.object({ player }),
+  run(input, data) {
+    const who = resolvePlayer(data, input.player);
+    const metrics = metricsOf(data, who.slot);
+    if (metrics === undefined || !metrics.damageTaken.applies) {
+      return {
+        result: {
+          player: who.heroName,
+          notAvailable:
+            metrics?.damageTaken.applies === false ? metrics.damageTaken.reason : 'no metrics',
+        },
+        evidence: [],
+      };
+    }
+    const taken = metrics.damageTaken.value;
+    const evidence: Evidence[] = [
+      {
+        kind: 'damage_taken',
+        playerSlot: who.slot,
+        source: 'total',
+        label: `${who.heroName} damage taken`.slice(0, 60),
+      },
+    ];
+    for (const part of DAMAGE_PARTS) {
+      if (taken[part] > 0) {
+        evidence.push({
+          kind: 'damage_taken',
+          playerSlot: who.slot,
+          source: part,
+          label: `${who.heroName} damage taken from ${DAMAGE_PART_WORDS[part]}`.slice(0, 60),
+        });
+      }
+    }
+    const byAbility = Object.entries(who.raw.damage_inflictor_received ?? {})
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([key, amount]) => ({
+        source: key === 'null' ? 'attacks and other' : abilityName(data, key),
+        amount,
+      }));
+    return {
+      result: {
+        player: who.heroName,
+        total: taken.total,
+        bySource: Object.fromEntries(DAMAGE_PARTS.map((part) => [part, taken[part]])),
+        byEnemyHero: taken.byEnemyHero.map((hero) => ({
+          hero: hero.heroName,
+          amount: hero.amount,
+        })),
+        fromHeroesByAbilityOrItem: byAbility,
+      },
+      evidence,
+    };
+  },
+  label: (input, data) => `damage taken by ${heroLabel(data, input.player)}`,
+};
+
+const actionsAndTargets: ToolDefinition<{ player: string | number }> = {
+  name: 'actions_and_targets',
+  description:
+    "One player's orders: actions per minute (OpenDota counts the time before the horn too), the most common kinds of order, and the heroes each ability was used on. An ability use counts for a hero only when the game logged that hero as its target, so area spells show only some of their uses, and allies and the player can be targets.",
+  input: z.object({ player }),
+  run(input, data) {
+    const who = resolvePlayer(data, input.player);
+    const actions = who.raw.actions;
+    if (actions === null || actions === undefined) {
+      return {
+        result: {
+          player: who.heroName,
+          notAvailable: 'no actions in this match data (needs a parsed replay)',
+        },
+        evidence: [],
+      };
+    }
+    const orders = Object.entries(actions)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([key, count]) => ({ order: ORDER_NAMES[key] ?? `order type ${plain(key, 6)}`, count }));
+    const targets = Object.entries(who.raw.ability_targets ?? {})
+      .map(([ability, byTarget]) => ({
+        ability: abilityName(data, ability),
+        targets: Object.entries(byTarget)
+          .map(([unit, count]) => ({ hero: unitHeroName(data, unit), count }))
+          .sort((a, b) => b.count - a.count),
+      }))
+      .sort(
+        (a, b) =>
+          b.targets.reduce((s, t) => s + t.count, 0) - a.targets.reduce((s, t) => s + t.count, 0),
+      )
+      .slice(0, 8);
+    return {
+      result: {
+        player: who.heroName,
+        actionsPerMinute: who.raw.actions_per_min ?? null,
+        totalOrders: Object.values(actions).reduce((sum, n) => sum + n, 0),
+        commonOrders: orders,
+        abilityTargets: targets,
+      },
+      evidence: [
+        {
+          kind: 'actions',
+          playerSlot: who.slot,
+          label: `${who.heroName} actions`.slice(0, 60),
+        },
+      ],
+    };
+  },
+  label: (input, data) => `actions of ${heroLabel(data, input.player)}`,
+};
+
+// A hero's name from its unit name, such as npc_dota_hero_lion; other units by their name.
+function unitHeroName(data: ToolData, unit: string): string {
+  for (const hero of data.constants.heroesById.values()) {
+    if (hero.unitName === unit) return hero.localizedName;
+  }
+  return plain(unit.replace(/^npc_dota_/, ''), 40);
+}
+
 export const TOOLS: readonly ToolDefinition<never>[] = [
   playerTimeline,
   itemPurchases,
@@ -1202,4 +1410,7 @@ export const TOOLS: readonly ToolDefinition<never>[] = [
   gameValues,
   comparePlayers,
   incomeSources,
+  playerEvents,
+  damageTaken,
+  actionsAndTargets,
 ] as unknown as readonly ToolDefinition<never>[];

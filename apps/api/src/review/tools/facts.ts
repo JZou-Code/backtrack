@@ -9,6 +9,8 @@ export interface MatchFacts {
   damage: ReadonlySet<string>;
   gameValues: ReadonlySet<string>;
   objectives: ReadonlySet<string>;
+  // Slots with an actions count in the replay.
+  actions: ReadonlySet<number>;
 }
 
 export function matchFacts(data: ToolData): MatchFacts {
@@ -16,7 +18,9 @@ export function matchFacts(data: ToolData): MatchFacts {
   const income = new Set<string>();
   const damage = new Set<string>();
   const objectives = new Set<string>();
+  const actions = new Set<number>();
   for (const p of data.match.players) {
+    if (p.actions !== null && p.actions !== undefined) actions.add(p.player_slot);
     for (const w of p.obs_log ?? []) wards.add(`${p.player_slot}|observer|${w.time}`);
     for (const w of p.sen_log ?? []) wards.add(`${p.player_slot}|sentry|${w.time}`);
     for (const code of Object.keys(p.gold_reasons ?? {}))
@@ -46,7 +50,7 @@ export function matchFacts(data: ToolData): MatchFacts {
     for (const key of Object.keys(data.values.abilities))
       gameValues.add(`${data.constantsPatch}|ability|${key}`);
   }
-  return { wards, income, damage, gameValues, objectives };
+  return { wards, income, damage, gameValues, objectives, actions };
 }
 
 // The identity of a reference, without its chip label: two references are the same fact when

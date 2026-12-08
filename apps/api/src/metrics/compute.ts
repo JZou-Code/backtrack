@@ -1,12 +1,17 @@
 import { isParsed, isRadiantPlayer, type OpenDotaMatch } from '../opendota/index.ts';
 import { deathMetrics } from './deaths.ts';
+import { damageTakenMetrics } from './damage-taken.ts';
+import { draftMetrics } from './draft.ts';
+import { buybackTimes, connectionMetrics, pauseMetrics } from './events.ts';
 import { heroName, type GameConstants } from './game-constants.ts';
 import { gameModeName, isStandardGameMode } from './game-modes.ts';
 import { itemTimings } from './item-timings.ts';
 import { laningMetrics } from './laning.ts';
 import { basicMetrics, benchmarkMetrics, goldXpMetrics, playerSeries } from './player-basic.ts';
 import { positionMetrics } from './positions.ts';
+import { lanePositions, mapImage, wardMetrics } from './map.ts';
 import { radarMetrics } from './radar.ts';
+import { runeMetrics } from './runes.ts';
 import { leadMetrics, objectiveMetrics, teamfightMetrics } from './team.ts';
 import {
   applies,
@@ -40,10 +45,16 @@ export function matchScope(match: OpenDotaMatch): Block<'full'> {
   return applies('full');
 }
 
-// Pure: the same match and constants always give the same metrics.
-export function computeMatchMetrics(match: OpenDotaMatch, constants: GameConstants): MatchMetrics {
+// Pure: the same match, constants and patch always give the same metrics. patchNumber is the
+// match's own patch, such as 7.41d, which the map image follows; null when it is not known.
+export function computeMatchMetrics(
+  match: OpenDotaMatch,
+  constants: GameConstants,
+  patchNumber: string | null = null,
+): MatchMetrics {
   const scope = matchScope(match);
   const skip = scope.applies ? null : notApplicable(scope.reason);
+  const map = skip ?? mapImage(patchNumber);
 
   const players = match.players.map((player): PlayerMetrics => ({
     playerSlot: player.player_slot,
@@ -57,6 +68,12 @@ export function computeMatchMetrics(match: OpenDotaMatch, constants: GameConstan
     deaths: skip ?? deathMetrics(player, match, constants),
     goldXp: skip ?? goldXpMetrics(player),
     series: skip ?? playerSeries(player),
+    buybacks: skip ?? buybackTimes(player),
+    runes: skip ?? runeMetrics(player),
+    connection: skip ?? connectionMetrics(player, match.duration),
+    damageTaken: skip ?? damageTakenMetrics(player, match, constants),
+    // Drawn on the map, so only where the map applies.
+    lanePositions: map.applies ? lanePositions(player) : map,
   }));
 
   const positions = skip ?? positionMetrics(players);
@@ -97,5 +114,9 @@ export function computeMatchMetrics(match: OpenDotaMatch, constants: GameConstan
     objectives: skip ?? objectiveMetrics(match, constants),
     positions,
     radar: radarScope ?? radarMetrics(match, players, positions),
+    draft: draftMetrics(match, constants),
+    pauses: skip ?? pauseMetrics(match),
+    wards: skip ?? (map.applies ? wardMetrics(match, patchNumber) : map),
+    map,
   };
 }

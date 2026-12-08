@@ -153,7 +153,7 @@ describe('getReview with a model', () => {
       kind: 'ok',
       response: {
         status: 'ready',
-        author: { kind: 'model', model: 'claude-opus-5-5', generator: 'review-p3+claude-opus-5-5' },
+        author: { kind: 'model', model: 'claude-opus-5-5', generator: 'review-p4+claude-opus-5-5' },
         lookups: [{ tool: 'patch_notes', label: 'patch notes for Wraith King' }],
         cached: false,
         incomplete: false,
@@ -166,7 +166,7 @@ describe('getReview with a model', () => {
     expect(run).toMatchObject({
       playerSlot: 2,
       kind: 'review',
-      generator: 'review-p3+claude-opus-5-5',
+      generator: 'review-p4+claude-opus-5-5',
       turns: 2,
       droppedIds: [],
       question: null,
@@ -275,7 +275,7 @@ describe('answerQuestion with a model', () => {
       reply: {
         status: 'answered',
         cached: false,
-        author: { kind: 'model', generator: 'question-p3+claude-opus-5-5' },
+        author: { kind: 'model', generator: 'question-p4+claude-opus-5-5' },
         answer: { lookups: [{ tool: 'item_purchases', label: 'item purchases of Wraith King' }] },
       },
     });
