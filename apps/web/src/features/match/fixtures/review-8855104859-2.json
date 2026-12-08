@@ -1,0 +1,192 @@
+{
+  "status": "ready",
+  "review": {
+    "subject": {
+      "matchId": 8855104859,
+      "playerSlot": 2,
+      "metricsVersion": 4,
+      "generator": "sample-v1"
+    },
+    "turningPoints": [
+      {
+        "time": { "from": 1140, "to": null },
+        "title": "Dire's largest lead",
+        "text": "At 19:00 Dire led by 9,437 net worth, 14% of both teams' gold, and Radiant still won.",
+        "favoured": "dire",
+        "evidence": [
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 17,
+            "toMinute": 19,
+            "label": "Lead 17:00 to 19:00"
+          }
+        ]
+      },
+      {
+        "time": { "from": 1382, "to": 1429 },
+        "title": "Teamfight at 23:02",
+        "text": "Radiant lost 2 heroes and Dire 3 heroes. Radiant gained 2,385 more gold in it. The net worth lead was Dire 8,530 ahead at 23:00 and Dire 4,562 ahead at 25:00.",
+        "favoured": "radiant",
+        "evidence": [
+          { "kind": "teamfight", "index": 4, "start": 1382, "label": "Fight at 23:02" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 23,
+            "toMinute": 25,
+            "label": "Lead 23:00 to 25:00"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 1435,
+            "label": "Dire tower lost 23:55"
+          }
+        ]
+      },
+      {
+        "time": { "from": 2100, "to": 2280 },
+        "title": "Radiant gained 9,868 in 3 minutes",
+        "text": "From 35:00 to 38:00 the net worth lead went from Dire 965 ahead to Radiant 8,903 ahead, the largest change within five minutes in this game. 1 teamfight started in that window.",
+        "favoured": "radiant",
+        "evidence": [
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 35,
+            "toMinute": 38,
+            "label": "Lead 35:00 to 38:00"
+          },
+          { "kind": "teamfight", "index": 6, "start": 2206, "label": "Fight at 36:46" },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 2142,
+            "label": "Dire tower lost 35:42"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 2249,
+            "label": "Dire tower lost 37:29"
+          }
+        ]
+      },
+      {
+        "time": { "from": 2523, "to": 2568 },
+        "title": "Teamfight at 42:03",
+        "text": "Radiant lost 0 heroes and Dire 3 heroes. Radiant gained 5,383 more gold in it. The net worth lead was Radiant 8,383 ahead at 42:00 and Radiant 14,246 ahead at 44:00.",
+        "favoured": "radiant",
+        "evidence": [
+          { "kind": "teamfight", "index": 7, "start": 2523, "label": "Fight at 42:03" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 42,
+            "toMinute": 44,
+            "label": "Lead 42:00 to 44:00"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "verdict": "cost_you",
+        "topic": "lane",
+        "claim": "Behind Shadow Fiend in the top lane at 10:00",
+        "explanation": "At 10:00 you had -1,628 gold earned, -1,441 experience and -21 last hits against Shadow Fiend, the Dire player of the same net worth rank in your lane. A gap of 300 gold either way is the line this sample draws.",
+        "evidence": [
+          { "kind": "lane_result", "playerSlot": 2, "label": "Lane against Shadow Fiend" },
+          { "kind": "position_row", "position": 3, "label": "Position 3" }
+        ]
+      },
+      {
+        "verdict": "cost_you",
+        "topic": "items",
+        "claim": "First major item at 19:07: Armlet of Mordiggian",
+        "explanation": "Centaur Warrunner, Dire position 3, finished Radiance at 16:50; yours came 2:17 later. Major items are those of 2,000 gold or more that are not components.",
+        "evidence": [
+          {
+            "kind": "item_purchase",
+            "playerSlot": 2,
+            "itemKey": "armlet",
+            "time": 1147,
+            "label": "Armlet of Mordiggian 19:07"
+          },
+          {
+            "kind": "item_purchase",
+            "playerSlot": 129,
+            "itemKey": "radiance",
+            "time": 1010,
+            "label": "Centaur Warrunner: Radiance"
+          },
+          { "kind": "position_row", "position": 3, "label": "Position 3" }
+        ]
+      },
+      {
+        "verdict": "mixed",
+        "topic": "build",
+        "claim": "Black King Bar, bought at 32:59, changed in 7.41b",
+        "explanation": "7.41b: \"Avatar now has a fixed duration and is not affected by buff duration amplification\" The notes say what changed in the game, not whether it mattered here. 25 other notes in force touch your hero or these items.",
+        "evidence": [
+          { "kind": "patch_note", "noteId": 27292, "label": "7.41b: Black King Bar" },
+          {
+            "kind": "item_purchase",
+            "playerSlot": 2,
+            "itemKey": "black_king_bar",
+            "time": 1979,
+            "label": "Black King Bar 32:59"
+          }
+        ]
+      },
+      {
+        "verdict": "cost_you",
+        "topic": "deaths",
+        "claim": "4 deaths between 4:28 and 7:29",
+        "explanation": "That is 4 of the 17 death times found, within 3:01. From 4:00 to 8:00 your side's net worth lead changed by -1,094.",
+        "evidence": [
+          { "kind": "death", "playerSlot": 2, "time": 268, "label": "Death 4:28" },
+          { "kind": "death", "playerSlot": 2, "time": 309, "label": "Death 5:09" },
+          { "kind": "death", "playerSlot": 2, "time": 402, "label": "Death 6:42" },
+          { "kind": "death", "playerSlot": 2, "time": 449, "label": "Death 7:29" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 4,
+            "toMinute": 8,
+            "label": "Lead 4:00 to 8:00"
+          }
+        ]
+      },
+      {
+        "verdict": "went_well",
+        "topic": "farm",
+        "claim": "564 GPM, more than 61% of games on Wraith King",
+        "explanation": "OpenDota ranks this against games on Wraith King it took in during the hour before this match was read, at every rank, not games of the same patch.",
+        "evidence": [
+          { "kind": "benchmark", "playerSlot": 2, "stat": "gold_per_min", "label": "GPM benchmark" }
+        ]
+      }
+    ],
+    "unknowns": [
+      "Whether a death was a mistake, a trade or a sacrifice: the data has the time and the killer, not what happened around it.",
+      "Which 5 of the 17 kills of Wraith King were ones it came back from: the scoreboard does not count them and the data does not say which.",
+      "Why the items came in this order: the purchase log has times, not what you saw when you bought them."
+    ],
+    "suggestedQuestions": [
+      { "id": "item_timings", "text": "When did I buy my items?" },
+      { "id": "biggest_fight", "text": "What happened in the biggest fight?" },
+      { "id": "lane", "text": "How did my lane go?" },
+      { "id": "patch", "text": "What changed for my hero in this patch?" }
+    ]
+  },
+  "check": { "unresolved": [], "problems": [], "dropped": { "turningPoints": 0, "findings": 0 } },
+  "author": { "kind": "sample" },
+  "lookups": [],
+  "cached": false,
+  "incomplete": false
+}

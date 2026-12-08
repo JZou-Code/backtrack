@@ -1,4 +1,4 @@
-import type { MatchMetrics } from '@dota-postgame/shared';
+import type { MatchMetrics } from '@backtrack/shared';
 import { clock, minute, number, percent } from '../format.ts';
 import { sideName } from './teams.ts';
 

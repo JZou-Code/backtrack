@@ -1,4 +1,4 @@
-import type { MatchMetrics, Side, Teamfight } from '@dota-postgame/shared';
+import type { MatchMetrics, Side, Teamfight } from '@backtrack/shared';
 import { clock, number, signed } from '../format.ts';
 import { sideName } from './teams.ts';
 
@@ -15,6 +15,8 @@ export interface ChartEvent {
   deaths: number;
   title: string;
   facts: string[];
+  // The data-evidence token of the marker, which review evidence jumps to.
+  token: string;
 }
 
 function fightSide(fight: Teamfight): Side | null {
@@ -49,6 +51,7 @@ function fightEvent(fight: Teamfight, index: number): ChartEvent {
     deaths: fight.deaths.radiant + fight.deaths.dire,
     title: `Teamfight ${clock(fight.start)} to ${clock(fight.end)}`,
     facts,
+    token: `fight-${index}`,
   };
 }
 
@@ -75,6 +78,7 @@ export function chartEvents(metrics: MatchMetrics): ChartEvent[] {
         time: firstBlood.time,
         deaths: 0,
         title: `First blood at ${clock(firstBlood.time)}`,
+        token: `objective-first_blood-${side ?? 'none'}-${firstBlood.time}`,
         facts:
           killer === null || victim === null
             ? ['The players are not in the data']
@@ -92,6 +96,7 @@ export function chartEvents(metrics: MatchMetrics): ChartEvent[] {
           time: tower.time,
           deaths: 0,
           title: `${sideName(lost)} lost a tower at ${clock(tower.time)}`,
+          token: `objective-tower-${lost}-${tower.time}`,
           facts: [`${name.charAt(0).toUpperCase()}${name.slice(1)}`],
         });
       });
@@ -105,6 +110,7 @@ export function chartEvents(metrics: MatchMetrics): ChartEvent[] {
           time,
           deaths: 0,
           title: `${sideName(killer)} killed Roshan at ${clock(time)}`,
+          token: `objective-roshan-${killer}-${time}`,
           facts: [],
         });
       });

@@ -13,7 +13,7 @@ export function Layout({ extra, children }: LayoutProps): ReactElement {
       <header className="topbar">
         <div className="topbar-left">
           <Link to="/" className="brand">
-            Postgame
+            Backtrack
             <span className="brand-note">Dota 2 match review</span>
           </Link>
           <nav aria-label="Pages" className="topnav">

@@ -1,4 +1,4 @@
-import type { MatchMetrics, PlayerMetrics, Side } from '@dota-postgame/shared';
+import type { MatchMetrics, PlayerMetrics, Side } from '@backtrack/shared';
 
 export interface LanePlayer {
   playerSlot: number;

@@ -1,4 +1,4 @@
-import type { MatchView, PlayerView, Side } from '@dota-postgame/shared';
+import type { MatchView, PlayerView, Side } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { clock, playedOn, sentence } from '../format.ts';

@@ -1,5 +1,5 @@
 {
-  "name": "@dota-postgame/web",
+  "name": "@backtrack/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -25,7 +25,7 @@
     "zod": "^4.6.7"
   },
   "dependencies": {
-    "@dota-postgame/shared": "^0.0.0",
+    "@backtrack/shared": "^0.0.0",
     "@fontsource-variable/archivo": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

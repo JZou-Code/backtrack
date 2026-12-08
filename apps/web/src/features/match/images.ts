@@ -1,4 +1,4 @@
-import type { MatchView } from '@dota-postgame/shared';
+import type { MatchView } from '@backtrack/shared';
 
 type Images = MatchView['images'];
 

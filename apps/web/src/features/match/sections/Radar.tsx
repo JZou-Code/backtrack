@@ -1,10 +1,4 @@
-import type {
-  MatchMetrics,
-  RadarAxis,
-  RadarMetrics,
-  RadarPlayer,
-  Side,
-} from '@dota-postgame/shared';
+import type { MatchMetrics, RadarAxis, RadarMetrics, RadarPlayer, Side } from '@backtrack/shared';
 import { useId, useState, type ReactElement } from 'react';
 import { polygon, RADAR_BOX, radarLayout, scorePoints } from '../charts/index.ts';
 import { AXIS_LABELS, AXIS_SOURCES, pickPlayer, rawText, sideName } from '../model/index.ts';
@@ -102,7 +96,15 @@ function Chart({
   );
 }
 
-export function Radar({ metrics }: { metrics: MatchMetrics }): ReactElement {
+// preferred: a player shown on its side until the reader picks another, such as the hero chosen
+// in the review.
+export function Radar({
+  metrics,
+  preferred = null,
+}: {
+  metrics: MatchMetrics;
+  preferred?: number | null;
+}): ReactElement {
   const [chosen, setChosen] = useState<Record<Side, number | null>>({ radiant: null, dire: null });
   const [focus, setFocus] = useState<RadarAxis | null>(null);
   const block = metrics.radar;
@@ -115,8 +117,10 @@ export function Radar({ metrics }: { metrics: MatchMetrics }): ReactElement {
     );
   }
   const radar = block.value;
-  const radiant = pickPlayer(radar, 'radiant', chosen.radiant);
-  const dire = pickPlayer(radar, 'dire', chosen.dire);
+  const preferredOn = (side: Side) =>
+    radar.players.some((p) => p.playerSlot === preferred && p.side === side) ? preferred : null;
+  const radiant = pickPlayer(radar, 'radiant', chosen.radiant ?? preferredOn('radiant'));
+  const dire = pickPlayer(radar, 'dire', chosen.dire ?? preferredOn('dire'));
   const shown = [radiant, dire].filter((player): player is RadarPlayer => player !== null);
   return (
     <section className="section" aria-labelledby="radar-heading">
@@ -165,6 +169,7 @@ export function Radar({ metrics }: { metrics: MatchMetrics }): ReactElement {
             {radar.axes.map((axis) => (
               <tr
                 key={axis}
+                data-evidence={`radar-${axis}`}
                 tabIndex={0}
                 className={axis === focus ? 'radar-row-focus' : undefined}
                 onMouseEnter={() => setFocus(axis)}

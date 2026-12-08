@@ -1,7 +1,9 @@
 export {
   ApiRequestError,
   ApiUnreachableError,
+  askQuestion,
   getMatch,
+  getReview,
   getPatch,
   getPatchChanges,
   isBadRequest,

@@ -1,4 +1,4 @@
-import type { MatchView, Side } from '@dota-postgame/shared';
+import type { MatchView, Side } from '@backtrack/shared';
 
 export function sideName(side: Side): string {
   return side === 'radiant' ? 'Radiant' : 'Dire';

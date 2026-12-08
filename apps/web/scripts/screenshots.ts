@@ -19,11 +19,25 @@ interface Shot {
   ready: string;
   // Image requests matching this glob are refused, to show the fallback.
   block?: string;
-  probe?: 'tabs' | 'tooltips' | 'items' | 'radar';
+  probe?: 'tabs' | 'tooltips' | 'items' | 'radar' | 'review';
   // CSS selectors clicked, in order, after the page is ready and before the screenshot.
   click?: string[];
+  // Saves only what is on the screen right after the clicks, for a highlight that settles.
+  viewportOnly?: boolean;
+  // Saves only this element, after the clicks.
+  element?: string;
+  // Answers the review request with this, or never when 'hang'; the rest of the page is real.
+  reviewStub?: Answer | 'hang';
+  // Answers every question with this.
+  questionStub?: Answer;
+  // Text typed into fields, as selector and text, before the clicks.
+  fill?: [string, string][];
   // Waits for this text after the clicks.
   after?: string;
+  // Waits for this selector after the clicks.
+  afterSelector?: string;
+  // How long the ready and after waits may take. Live model shots wait for a model run.
+  waitMs?: number;
   // Answers every /api/matches request in the page with this, or never when 'hang'. The
   // servers are not touched: this shows states that need a failure or a slow parse.
   stub?: Answer | 'hang' | { GET: Answer; POST: Answer };
@@ -65,12 +79,16 @@ function job(status: string, fields: Record<string, unknown> = {}): Record<strin
 
 const MATCH = 8855104859;
 
+// The sample review of Wraith King, dressed as a model's answer: the shape a model run returns,
+// with a cite-only ward chip and the lookups a run would list. For the screenshots only.
+
 const SHOTS: Shot[] = [
   { name: 'landing-1440', path: '/', width: 1440, ready: 'Read a Dota 2 match' },
   { name: 'landing-390', path: '/', width: 390, ready: 'Read a Dota 2 match' },
   ...[1440, 1280, 768, 390].map((width) => ({
     name: `report-${MATCH}-${width}`,
-    path: `/?match=${MATCH}`,
+    // Wraith King chosen in the review.
+    path: `/?match=${MATCH}&player=2`,
     width,
     ready: 'Key moments',
     probe:
@@ -99,7 +117,109 @@ const SHOTS: Shot[] = [
     path: '/?match=9124853730',
     width,
     ready: 'Key moments',
-    probe: 'radar' as const,
+    probe: width === 1280 ? ('radar' as const) : ('review' as const),
+  })),
+  ...[1440, 390].map((width) => ({
+    name: `review-${MATCH}-chip-${width}`,
+    path: `/?match=${MATCH}&player=2`,
+    width,
+    ready: 'Your game as Wraith King',
+    click: ['button[aria-label^="Lane against Shadow Fiend"]'],
+    viewportOnly: true,
+  })),
+  {
+    name: `review-${MATCH}-band-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'Your game as Wraith King',
+    click: ['button[aria-label^="Lead 35:00 to 38:00"]'],
+    viewportOnly: true,
+  },
+  {
+    name: `review-${MATCH}-note-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'Your game as Wraith King',
+    click: ['button[aria-label*="Black King Bar: show the patch note"]'],
+    viewportOnly: true,
+  },
+  {
+    name: `review-${MATCH}-marker-390`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 390,
+    ready: 'Your game as Wraith King',
+    click: ['[data-turn="3"]'],
+    viewportOnly: true,
+  },
+  // Live model shots: they need the model key in .env and spend model runs, and the running
+  // shot shows a real run only when the review is not cached. Run them by name, in this order:
+  // the running shot starts the run, the next ones wait for it.
+  {
+    name: `review-${MATCH}-running-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'Writing the review',
+    element: '.review',
+  },
+  {
+    name: `review-${MATCH}-model-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'Written by the model',
+    waitMs: 120_000,
+    element: '.review',
+  },
+  {
+    name: `review-${MATCH}-model-chip-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'Written by the model',
+    waitMs: 120_000,
+    click: ['.review button.chip-teamfight'],
+    viewportOnly: true,
+  },
+  {
+    name: `review-${MATCH}-model-question-390`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 390,
+    ready: 'Written by the model',
+    waitMs: 120_000,
+    fill: [['.ask-form input', 'How did my lane go?']],
+    click: ['.ask-form button'],
+    afterSelector: '.answers .answer .lookups',
+    element: '.ask',
+  },
+  {
+    name: `review-${MATCH}-failed-1440`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 1440,
+    ready: 'could not write this review',
+    reviewStub: { status: 200, body: { status: 'failed', reason: 'the model API answered 529' } },
+    element: '.review',
+  },
+  {
+    name: `review-${MATCH}-limited-390`,
+    path: `/?match=${MATCH}&player=2`,
+    width: 390,
+    ready: 'not written now',
+    reviewStub: {
+      status: 200,
+      body: {
+        status: 'limited',
+        message: "today's model budget is used up",
+        retryAt: '2026-12-09T00:00:00.000Z',
+      },
+    },
+    element: '.review',
+  },
+  ...[1440, 390].map((width) => ({
+    name: `review-${MATCH}-question-${width}`,
+    path: `/?match=${MATCH}&player=2`,
+    width,
+    ready: 'Your game as Wraith King',
+    click: ['.ask-suggestions button'],
+    after: 'Looked up',
+    element: '.review',
   })),
   {
     name: 'basic-9125267501-1440',
@@ -322,6 +442,48 @@ async function radarLabels(page: Page): Promise<{
   });
 }
 
+// The review section: its turning point markers inside the chart and apart, and nothing in the
+// section wider than it.
+async function reviewProbe(page: Page): Promise<{
+  markers: number;
+  markersOutside: number;
+  markersOverlapping: number;
+  wideInReview: string[];
+  heroChoices: number;
+}> {
+  return page.evaluate(() => {
+    const svg = document.querySelector('.game-chart svg')?.getBoundingClientRect();
+    const dots = [...document.querySelectorAll('.turn-dot')].map((dot) =>
+      dot.getBoundingClientRect(),
+    );
+    const outside = dots.filter(
+      (box) =>
+        svg === undefined || box.left < svg.left || box.right > svg.right || box.top < svg.top,
+    ).length;
+    let overlapping = 0;
+    dots.forEach((a, i) => {
+      dots.slice(i + 1).forEach((b) => {
+        if (!(a.right <= b.left || b.right <= a.left)) overlapping += 1;
+      });
+    });
+    const review = document.querySelector('.review')?.getBoundingClientRect();
+    const wide = [...document.querySelectorAll('.review *')]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        return review !== undefined && box.width > 0 && box.right > review.right + 1;
+      })
+      .slice(0, 6)
+      .map((el) => `${el.tagName.toLowerCase()}.${el.className.toString().split(' ')[0] ?? ''}`);
+    return {
+      markers: dots.length,
+      markersOutside: outside,
+      markersOverlapping: overlapping,
+      wideInReview: wide,
+      heroChoices: document.querySelectorAll('.hero-choice').length,
+    };
+  });
+}
+
 async function tooltipBounds(page: Page): Promise<{ checked: number; outside: string[] }> {
   const markers = page.locator('.game-chart .marker');
   const count = await markers.count();
@@ -453,8 +615,11 @@ async function main(): Promise<void> {
         if (stub === 'hang') await page.route('**/api/matches**', () => undefined);
         else if (stub !== undefined) {
           await page.route('**/api/matches**', (route) => {
-            // Patch notes come from the real API, for the matches the stubs borrow.
-            if (route.request().url().endsWith('/patch-notes')) return route.continue();
+            // Patch notes and reviews come from the real API, for the matches the stubs borrow.
+            const url = route.request().url();
+            if (url.endsWith('/patch-notes') || /\/review(\?|\/|$)/.test(url)) {
+              return route.continue();
+            }
             const method = route.request().method();
             const reply = isAnswer(stub) ? stub : method === 'POST' ? stub.POST : stub.GET;
             return route.fulfill({
@@ -464,20 +629,75 @@ async function main(): Promise<void> {
             });
           });
         }
+        // Registered after the match stub, so they answer first.
+        const { reviewStub, questionStub } = shot;
+        if (reviewStub !== undefined) {
+          await page.route(/\/api\/matches\/\d+\/review(\?player=\d+)?$/, (route) =>
+            reviewStub === 'hang'
+              ? undefined
+              : route.fulfill({
+                  status: reviewStub.status,
+                  contentType: 'application/json',
+                  body: JSON.stringify(reviewStub.body),
+                }),
+          );
+        }
+        if (questionStub !== undefined) {
+          await page.route(/\/review\/questions$/, (route) =>
+            route.fulfill({
+              status: questionStub.status,
+              contentType: 'application/json',
+              body: JSON.stringify(questionStub.body),
+            }),
+          );
+        }
         await page.setViewportSize({ width: shot.width, height: 900 });
         await page.goto(`${BASE}${shot.path}`, {
-          waitUntil: stub === 'hang' ? 'domcontentloaded' : 'networkidle',
+          waitUntil: stub === 'hang' || reviewStub === 'hang' ? 'domcontentloaded' : 'networkidle',
         });
-        await page.getByText(shot.ready).first().waitFor({ timeout: 20000 });
+        await page
+          .getByText(shot.ready)
+          .first()
+          .waitFor({ timeout: shot.waitMs ?? 20000 });
+        if (shot.viewportOnly === true || shot.element !== undefined) await loadAll(page);
+        for (const [selector, text] of shot.fill ?? []) {
+          await page.locator(selector).first().fill(text);
+        }
         for (const target of shot.click ?? []) {
           await page.locator(target).first().click();
         }
         if (shot.after !== undefined) {
-          await page.getByText(shot.after).first().waitFor({ timeout: 20000 });
+          await page
+            .getByText(shot.after)
+            .first()
+            .waitFor({ timeout: shot.waitMs ?? 20000 });
         }
-        await loadAll(page);
+        if (shot.afterSelector !== undefined) {
+          await page
+            .locator(shot.afterSelector)
+            .first()
+            .waitFor({ timeout: shot.waitMs ?? 20000 });
+        }
+        if (shot.viewportOnly === true || shot.element !== undefined) {
+          // The pointer stays where it clicked and would hover what scrolls under it.
+          await page.mouse.move(1, 1);
+          // The smooth scroll to the target takes a moment; the mark lasts 2.6 seconds.
+          await page.waitForTimeout(900);
+        } else {
+          await loadAll(page);
+        }
         const measured = await measure(page);
-        await page.screenshot({ path: `${OUT}${shot.name}.png`, fullPage: true });
+        if (shot.element !== undefined) {
+          await page
+            .locator(shot.element)
+            .first()
+            .screenshot({ path: `${OUT}${shot.name}.png` });
+        } else {
+          await page.screenshot({
+            path: `${OUT}${shot.name}.png`,
+            fullPage: shot.viewportOnly !== true,
+          });
+        }
         if (SECTION_DIR !== undefined) {
           await page.evaluate(() => window.scrollTo(0, 0));
           await page.screenshot({ path: `${SECTION_DIR}/${shot.name}-top.png` });
@@ -494,6 +714,7 @@ async function main(): Promise<void> {
           if (shot.probe === 'tooltips') probe = await tooltipBounds(page);
           if (shot.probe === 'items') probe = await itemTooltips(page);
           if (shot.probe === 'radar') probe = await radarLabels(page);
+          if (shot.probe === 'review') probe = await reviewProbe(page);
         } catch (error) {
           probe = { failed: error instanceof Error ? error.message.split('\n')[0] : String(error) };
         }

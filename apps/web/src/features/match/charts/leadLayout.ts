@@ -1,10 +1,30 @@
-import type { Side } from '@dota-postgame/shared';
+import type { Side } from '@backtrack/shared';
 import { laneCount, placeMarkers } from './markers.ts';
 import { areaPath, linePath } from './paths.ts';
 import { linearScale, symmetricTicks, timeTicks, type LinearScale } from './scale.ts';
 
 export const LEAD_MARGIN = { left: 52, right: 14 } as const;
 export const LANE_HEIGHT = 24;
+export const TURN_BAND_HEIGHT = 40;
+const TURN_BAND_Y = 18;
+// Turning point markers closer than this are pushed apart, so their numbers stay readable.
+export const TURN_MARK_GAP = 24;
+
+// The x of each turning point marker, in time order, at least TURN_MARK_GAP apart and inside
+// the plot. xs must be in order.
+export function placeTurnMarks(xs: readonly number[], left: number, right: number): number[] {
+  const placed: number[] = [];
+  for (const x of xs) {
+    const previous = placed.at(-1);
+    placed.push(previous === undefined ? x : Math.max(x, previous + TURN_MARK_GAP));
+  }
+  // Pull back from the right edge, keeping the gaps.
+  for (let i = placed.length - 1; i >= 0; i -= 1) {
+    const limit = i === placed.length - 1 ? right : (placed[i + 1] ?? right) - TURN_MARK_GAP;
+    placed[i] = Math.min(placed[i] ?? 0, limit);
+  }
+  return placed.map((x) => Math.max(left, x));
+}
 export const MAX_LANES = 3;
 // Below this width the markers are smaller and may use a fourth lane, so they do not pile up.
 export const NARROW_WIDTH = 640;
@@ -42,6 +62,8 @@ export interface LeadLayout {
   stripBottom: number;
   axisY: number;
   events: PlacedEvent[];
+  // The centre line of the turning point markers above the plot. null without the band.
+  bandY: number | null;
 }
 
 // A teamfight's marker grows with its deaths; other markers are one size. Smaller when narrow.
@@ -51,16 +73,19 @@ export function eventRadius(kind: string, deaths: number, narrow = false): numbe
 }
 
 // Everything the lead chart draws, in pixels, for a given width. series[n] is the lead at n:00.
+// markerBand: room above the plot for the review's turning point markers.
 export function leadLayout(
   width: number,
   series: readonly number[],
   events: readonly LeadEventInput[],
   durationSeconds: number,
+  markerBand = false,
 ): LeadLayout {
   const narrow = width < NARROW_WIDTH;
   const laneHeight = narrow ? NARROW_LANE_HEIGHT : LANE_HEIGHT;
   const maxLanes = narrow ? NARROW_MAX_LANES : MAX_LANES;
-  const plotTop = 10;
+  const bandY = markerBand ? TURN_BAND_Y : null;
+  const plotTop = markerBand ? TURN_BAND_HEIGHT : 10;
   const plotHeight = narrow ? 170 : 240;
   const plotBottom = plotTop + plotHeight;
   const start = Math.min(0, ...events.map((event) => event.time));
@@ -111,6 +136,7 @@ export function leadLayout(
     stripBottom,
     axisY,
     events: placed,
+    bandY,
   };
 }
 

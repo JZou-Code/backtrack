@@ -13,6 +13,12 @@ export interface Routes {
   retry?: Answer[];
   // GET /api/matches/:id/patch-notes
   patchNotes?: Answer;
+  // GET /api/matches/:id/review, by the player query: 'match' without one, else the slot.
+  review?: Record<string, Answer>;
+  // The same, one answer per call; the last repeats. Wins over review.
+  reviewSeq?: Record<string, Answer[]>;
+  // POST /api/matches/:id/review/questions, one answer per call; the last repeats.
+  question?: Answer[];
   // GET /api/patches
   patches?: Answer;
   // GET /api/patches/:patchNumber, by patch number.
@@ -60,6 +66,16 @@ export function fakeApi(routes: Routes) {
     if (method === 'POST' && path === '/api/matches') return respond(next('submit', routes.submit));
     if (method === 'POST' && path.endsWith('/retry')) return respond(next('retry', routes.retry));
     if (path.endsWith('/patch-notes')) return respond(routes.patchNotes ?? MISSING);
+    if (method === 'POST' && path.endsWith('/review/questions')) {
+      return respond(next('question', routes.question));
+    }
+    const review = /^\/api\/matches\/\d+\/review(?:\?player=(\d+))?$/.exec(path);
+    if (review !== null) {
+      const slot = review[1] ?? 'match';
+      const seq = routes.reviewSeq?.[slot];
+      if (seq !== undefined) return respond(next(`review:${slot}`, seq));
+      return respond(routes.review?.[slot] ?? MISSING);
+    }
     if (path.startsWith('/api/matches/')) return respond(next('match', routes.match));
     if (path === '/api/patches') return respond(routes.patches ?? MISSING);
     if (path.startsWith('/api/patches/')) {

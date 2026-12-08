@@ -1,4 +1,4 @@
-import type { RadarAxis, RadarMetrics, RadarPlayer, RadarValue } from '@dota-postgame/shared';
+import type { RadarAxis, RadarMetrics, RadarPlayer, RadarValue } from '@backtrack/shared';
 import { number, percent } from '../format.ts';
 
 export const AXIS_LABELS: Record<RadarAxis, string> = {

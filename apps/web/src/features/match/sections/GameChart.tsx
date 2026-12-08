@@ -1,4 +1,4 @@
-import type { MatchMetrics } from '@dota-postgame/shared';
+import type { MatchMetrics, Side } from '@backtrack/shared';
 import { useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import {
   compact,
@@ -7,6 +7,7 @@ import {
   leadLayout,
   minuteAt,
   NARROW_WIDTH,
+  placeTurnMarks,
   TimeAxis,
   Tooltip,
   useWidth,
@@ -56,7 +57,7 @@ export function LegendShape({ kind }: { kind: ChartEvent['kind'] }): ReactElemen
   return (
     <svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true" className="legend-shape">
       <EventShape
-        event={{ id: kind, kind, side: null, time: 0, deaths: 0, title: '', facts: [] }}
+        event={{ id: kind, kind, side: null, time: 0, deaths: 0, title: '', facts: [], token: '' }}
         r={6}
       />
     </svg>
@@ -65,14 +66,56 @@ export function LegendShape({ kind }: { kind: ChartEvent['kind'] }): ReactElemen
 
 type Hover = { kind: 'minute'; minute: number } | { kind: 'event'; id: string } | null;
 
+// A turning point of the review, as the chart marks it: numbered from 1, over a span in seconds.
+export interface TurnMark {
+  number: number;
+  // The time the marker stands at, in seconds.
+  at: number;
+  // The span shaded while it is in focus.
+  from: number;
+  to: number;
+  favoured: Side | null;
+  title: string;
+}
+
+// What the review asks the chart to show: its turning points, the one in focus, and a range of
+// the lead series a chip jumped to.
+export interface ChartReview {
+  marks: readonly TurnMark[];
+  active: number | null;
+  // Pointer and keyboard focus are kept apart, so a pointer leaving does not clear a focus.
+  onActive: (index: number | null, by: 'pointer' | 'focus') => void;
+  // Called when a marker is pressed, to bring its card into view.
+  onOpen: (index: number) => void;
+  range: { fromMinute: number; toMinute: number; series: 'net_worth' | 'xp' } | null;
+  // Changes with each jump, so a jump to an experience range switches the chart to it.
+  rangeKey: number;
+}
+
 export interface GameChartProps {
   metrics: MatchMetrics;
   durationSeconds: number;
   highlight: number | null;
+  review?: ChartReview | null;
 }
 
-export function GameChart({ metrics, durationSeconds, highlight }: GameChartProps): ReactElement {
+export function GameChart({
+  metrics,
+  durationSeconds,
+  highlight,
+  review = null,
+}: GameChartProps): ReactElement {
   const [measure, setMeasure] = useState<Measure>('networth');
+  const rangeSeries = review?.range?.series ?? null;
+  const rangeKey = review?.rangeKey ?? 0;
+  // A jump to a range of the other lead switches the chart to it, once per jump.
+  const [seenRange, setSeenRange] = useState(rangeKey);
+  if (seenRange !== rangeKey) {
+    setSeenRange(rangeKey);
+    if (rangeSeries !== null) setMeasure(rangeSeries === 'xp' ? 'xp' : 'networth');
+  }
+  const marks = review?.marks ?? [];
+  const withBand = marks.length > 0;
   const [hover, setHover] = useState<Hover>(null);
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref, 960);
@@ -92,14 +135,24 @@ export function GameChart({ metrics, durationSeconds, highlight }: GameChartProp
           radius: eventRadius(event.kind, event.deaths, width < NARROW_WIDTH),
         })),
         durationSeconds,
+        withBand,
       ),
-    [width, series, events, durationSeconds],
+    [width, series, events, durationSeconds, withBand],
   );
   const byId = new Map(events.map((event) => [event.id, event]));
   // Markers are drawn and reached with Tab in time order, whichever side they are on.
   const placedById = new Map(layout.events.map((placed) => [placed.id, placed]));
   const { x, y } = layout;
   const plotRight = width - LEAD_MARGIN.right;
+  const markXs = placeTurnMarks(
+    marks.map((mark) => x.map(mark.at)),
+    LEAD_MARGIN.left + 10,
+    plotRight - 10,
+  );
+  const activeMark = review?.active === null || review === null ? null : marks[review.active];
+  const range = review?.range ?? null;
+  const rangeShown =
+    range !== null && (range.series === 'xp') === (measure === 'xp') ? range : null;
 
   let tooltip: ReactElement | null = null;
   if (hover?.kind === 'minute') {
@@ -153,7 +206,7 @@ export function GameChart({ metrics, durationSeconds, highlight }: GameChartProp
           The {MEASURE_NAMES[measure]} lead is not available: {block.reason}.
         </p>
       )}
-      <div className="chart-frame" ref={ref}>
+      <div className="chart-frame" ref={ref} data-evidence-root tabIndex={-1}>
         <svg
           width={width}
           height={layout.height}
@@ -214,6 +267,31 @@ export function GameChart({ metrics, durationSeconds, highlight }: GameChartProp
               Dire ahead
             </text>
           </g>
+          {activeMark === null || activeMark === undefined ? null : (
+            <rect
+              className="turn-shade"
+              aria-hidden="true"
+              x={x.map(activeMark.from)}
+              y={layout.plotTop}
+              width={Math.max(2, x.map(activeMark.to) - x.map(activeMark.from))}
+              height={layout.plotBottom - layout.plotTop}
+            />
+          )}
+          {rangeShown === null ? null : (
+            <rect
+              key={rangeKey}
+              className="lead-band"
+              data-evidence="lead-range"
+              aria-hidden="true"
+              x={x.map(rangeShown.fromMinute * 60)}
+              y={layout.plotTop}
+              width={Math.max(
+                2,
+                x.map(rangeShown.toMinute * 60) - x.map(rangeShown.fromMinute * 60),
+              )}
+              height={layout.plotBottom - layout.plotTop}
+            />
+          )}
           {highlight === null ? null : (
             <line
               className="moment-line"
@@ -310,6 +388,7 @@ export function GameChart({ metrics, durationSeconds, highlight }: GameChartProp
                   key={placed.id}
                   role="listitem"
                   tabIndex={0}
+                  data-evidence={event.token}
                   className="marker"
                   transform={`translate(${placed.x} ${placed.y})`}
                   aria-label={[event.title, ...event.facts].join('. ')}
@@ -324,6 +403,54 @@ export function GameChart({ metrics, durationSeconds, highlight }: GameChartProp
               );
             })}
           </g>
+          {layout.bandY === null || review === null ? null : (
+            <g role="list" aria-label="Turning points of the review">
+              {marks.map((mark, index) => {
+                const cx = markXs[index] ?? x.map(mark.at);
+                const bandY = layout.bandY ?? 0;
+                const active = review.active === index;
+                return (
+                  <g
+                    key={mark.number}
+                    role="listitem"
+                    tabIndex={0}
+                    data-turn={mark.number}
+                    className={active ? 'turn-mark turn-mark-active' : 'turn-mark'}
+                    aria-label={`Turning point ${mark.number}, ${clock(mark.at)}: ${mark.title}. Press Enter to read it.`}
+                    onPointerEnter={() => review.onActive(index, 'pointer')}
+                    onPointerLeave={() => review.onActive(null, 'pointer')}
+                    onFocus={() => review.onActive(index, 'focus')}
+                    onBlur={() => review.onActive(null, 'focus')}
+                    onClick={() => review.onOpen(index)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        review.onOpen(index);
+                      }
+                    }}
+                  >
+                    <line
+                      className="turn-stem"
+                      x1={cx}
+                      x2={x.map(mark.at)}
+                      y1={bandY + 10}
+                      y2={layout.plotTop}
+                    />
+                    <circle cx={cx} cy={bandY} r={14} className="turn-hit" />
+                    <circle
+                      cx={cx}
+                      cy={bandY}
+                      r={10}
+                      className={`turn-dot turn-${mark.favoured ?? 'even'}`}
+                    />
+                    <text x={cx} y={bandY + 4} textAnchor="middle" className="turn-number">
+                      {mark.number}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          )}
           <TimeAxis x={x} ticks={layout.timeTicks} y={layout.axisY} />
         </svg>
         {tooltip}
@@ -425,16 +552,23 @@ export function KeyMoments({
 export function GameSection({
   metrics,
   durationSeconds,
+  review = null,
 }: {
   metrics: MatchMetrics;
   durationSeconds: number;
+  review?: ChartReview | null;
 }): ReactElement {
   const [highlight, setHighlight] = useState<number | null>(null);
   return (
     <section className="section game" aria-labelledby="game-heading">
       <h2 id="game-heading">How the game went</h2>
       <div className="game-grid">
-        <GameChart metrics={metrics} durationSeconds={durationSeconds} highlight={highlight} />
+        <GameChart
+          metrics={metrics}
+          durationSeconds={durationSeconds}
+          highlight={highlight}
+          review={review}
+        />
         <KeyMoments metrics={metrics} onHighlight={setHighlight} />
       </div>
     </section>

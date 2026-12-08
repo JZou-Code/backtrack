@@ -1,4 +1,4 @@
-import type { MatchMetrics, MatchView, PositionPair } from '@dota-postgame/shared';
+import type { MatchMetrics, MatchView, PositionPair } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { sideName } from '../model/index.ts';
 import { DiffRow, Hero } from './Lanes.tsx';
@@ -84,7 +84,11 @@ function PositionRow({
 }): ReactElement {
   const headingId = `position-${pair.position}`;
   return (
-    <li className="position" aria-labelledby={headingId}>
+    <li
+      className="position"
+      aria-labelledby={headingId}
+      data-evidence={`position-${pair.position}`}
+    >
       <div className="position-head">
         <h3 id={headingId}>Position {pair.position}</h3>
         <p className="position-basis">

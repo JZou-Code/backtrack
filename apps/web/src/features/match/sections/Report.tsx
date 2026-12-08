@@ -1,7 +1,24 @@
-import { isFinalJobStatus, type MatchState, type MatchView } from '@dota-postgame/shared';
-import type { ReactElement } from 'react';
+import {
+  isFinalJobStatus,
+  type Evidence,
+  type MatchState,
+  type MatchView,
+  type ReviewResponse,
+} from '@backtrack/shared';
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { getReview, useApi, type Loaded } from '../../../api/index.ts';
 import { dateTime } from '../format.ts';
-import { GameSection } from './GameChart.tsx';
+import {
+  BackToReview,
+  evidenceTokens,
+  jumpTo,
+  jumpView,
+  pointSpan,
+  prefersReducedMotion,
+  returnToChip,
+  ReviewSection,
+} from '../review/index.ts';
+import { GameSection, type ChartReview } from './GameChart.tsx';
 import { Lanes } from './Lanes.tsx';
 import { MatchHeader } from './MatchHeader.tsx';
 import { PatchChangesSection, usePatchChanges } from './PatchChanges.tsx';
@@ -10,12 +27,58 @@ import { Positions } from './Positions.tsx';
 import { Radar } from './Radar.tsx';
 import { Scoreboard } from './Scoreboard.tsx';
 import { Notice } from './States.tsx';
+import { POLL_INTERVAL_MS } from '../useMatchLookup.ts';
 
 export interface ReportProps {
   state: MatchState & { match: MatchView };
+  // The player shown in the player panel: the one in the address, else a default.
   selectedSlot: number | null;
+  // The player named in the address only: the hero the reader says they were.
+  chosenSlot?: number | null;
   onSelect: (slot: number) => void;
   onRetry: () => void;
+  // How often a review a model is writing is asked for again.
+  pollIntervalMs?: number;
+}
+
+// Loads the review once the job has ended and the metrics are there; null before that.
+// attempt: raised to ask again after a failure. While a model run writes the review, it is asked
+// for again every pollMs.
+export function useReview(
+  matchId: number,
+  playerSlot: number | null,
+  ready: boolean,
+  attempt = 0,
+  pollMs = POLL_INTERVAL_MS,
+): Loaded<ReviewResponse> | null {
+  const [poll, setPoll] = useState(0);
+  const loaded = useApi(
+    ready ? `review:${matchId}:${playerSlot ?? 'match'}:${attempt}:${poll}` : null,
+    (options) => getReview(matchId, playerSlot, options),
+  );
+  const running = loaded.status === 'ok' && loaded.data.status === 'running';
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = setTimeout(() => setPoll((count) => count + 1), pollMs);
+    return () => clearTimeout(timer);
+  }, [running, poll, pollMs]);
+  return ready ? loaded : null;
+}
+
+interface Jump {
+  evidence: Evidence;
+  chipId: string;
+  // Counts jumps, so a second jump to the same place runs again.
+  key: number;
+}
+
+function focusElement(element: Element | null): void {
+  if (!(element instanceof HTMLElement || element instanceof SVGElement)) return;
+  element.scrollIntoView?.({
+    block: 'center',
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  });
+  element.focus({ preventScroll: true });
 }
 
 function MissingNotice({
@@ -84,18 +147,97 @@ function MissingNotice({
   );
 }
 
-export function Report({ state, selectedSlot, onSelect, onRetry }: ReportProps): ReactElement {
+export function Report({
+  state,
+  selectedSlot,
+  chosenSlot = null,
+  onSelect,
+  onRetry,
+  pollIntervalMs = POLL_INTERVAL_MS,
+}: ReportProps): ReactElement {
   const { match, metrics } = state;
   const full = metrics !== null && metrics.scope.applies;
-  const changes = usePatchChanges(match.matchId, isFinalJobStatus(state.job.status));
+  const final = isFinalJobStatus(state.job.status);
+  const changes = usePatchChanges(match.matchId, final);
+  const [attempt, setAttempt] = useState(0);
+  const review = useReview(
+    match.matchId,
+    chosenSlot,
+    final && metrics !== null,
+    attempt,
+    pollIntervalMs,
+  );
+  // The turning point in focus: the one under the pointer, else the one with keyboard focus.
+  const [pointed, setPointed] = useState<number | null>(null);
+  const [focused, setFocused] = useState<number | null>(null);
+  const active = pointed ?? focused;
+  const setActive = useCallback((index: number | null, by: 'pointer' | 'focus') => {
+    if (by === 'pointer') setPointed(index);
+    else setFocused(index);
+  }, []);
+  const [jump, setJump] = useState<Jump | null>(null);
+  const [returnChip, setReturnChip] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (jump !== null) jumpTo(evidenceTokens(jump.evidence));
+  }, [jump]);
+
+  const onJump = useCallback((evidence: Evidence, chipId: string) => {
+    setJump((last) => ({ evidence, chipId, key: (last?.key ?? 0) + 1 }));
+    setReturnChip(chipId);
+  }, []);
+  const onBack = useCallback(() => {
+    if (returnChip !== null) returnToChip(returnChip, prefersReducedMotion());
+    setReturnChip(null);
+    setJump(null);
+  }, [returnChip]);
+
+  const points =
+    review?.status === 'ok' && review.data.status === 'ready'
+      ? review.data.review.turningPoints
+      : [];
+  const view = jump === null ? null : jumpView(jump.evidence);
+  const chartReview: ChartReview = {
+    marks: points.map((point, index) => ({
+      number: index + 1,
+      at: point.time.from,
+      ...pointSpan(point),
+      favoured: point.favoured,
+      title: point.title,
+    })),
+    active,
+    onActive: setActive,
+    onOpen: (index) => focusElement(document.getElementById(`turning-point-${index + 1}`)),
+    range: view?.range ?? null,
+    rangeKey: jump?.key ?? 0,
+  };
+  const radarSlot = view?.radarSlot ?? null;
+
   return (
     <article className="report">
       <MatchHeader match={match} />
       {full ? (
-        <GameSection metrics={metrics} durationSeconds={match.durationSeconds} />
+        <GameSection
+          metrics={metrics}
+          durationSeconds={match.durationSeconds}
+          review={chartReview}
+        />
       ) : (
         <MissingNotice state={state} onRetry={onRetry} />
       )}
+      <ReviewSection
+        onRetry={() => setAttempt((n) => n + 1)}
+        match={match}
+        loaded={review}
+        chosen={chosenSlot}
+        onChoose={onSelect}
+        active={active}
+        onActive={setActive}
+        onShowOnChart={(index) =>
+          focusElement(document.querySelector(`[data-turn="${index + 1}"]`))
+        }
+        onJump={onJump}
+      />
       <Scoreboard
         match={match}
         metrics={metrics}
@@ -104,10 +246,14 @@ export function Report({ state, selectedSlot, onSelect, onRetry }: ReportProps):
       />
       {full ? <Lanes metrics={metrics} match={match} /> : null}
       {full ? <Positions metrics={metrics} match={match} /> : null}
-      {metrics !== null && (full || metrics.radar.applies) ? <Radar metrics={metrics} /> : null}
-      {isFinalJobStatus(state.job.status) ? (
-        <PatchChangesSection match={match} loaded={changes} />
+      {metrics !== null && (full || metrics.radar.applies) ? (
+        <Radar
+          key={radarSlot === null ? 'radar' : `radar-${jump?.key ?? 0}`}
+          metrics={metrics}
+          preferred={radarSlot ?? chosenSlot}
+        />
       ) : null}
+      {final ? <PatchChangesSection match={match} loaded={changes} /> : null}
       {full && selectedSlot !== null ? (
         <PlayerPanel
           match={match}
@@ -117,6 +263,7 @@ export function Report({ state, selectedSlot, onSelect, onRetry }: ReportProps):
           patchChanges={changes}
         />
       ) : null}
+      <BackToReview chipId={returnChip} onBack={onBack} />
     </article>
   );
 }

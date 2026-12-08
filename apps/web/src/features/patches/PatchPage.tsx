@@ -1,4 +1,4 @@
-import type { PatchPage as PatchPageData } from '@dota-postgame/shared';
+import type { PatchPage as PatchPageData } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { getPatch, listPatches, useApi } from '../../api/index.ts';

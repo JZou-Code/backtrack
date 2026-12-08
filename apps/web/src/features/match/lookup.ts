@@ -1,4 +1,4 @@
-import { MAX_MATCH_ID, type MatchState } from '@dota-postgame/shared';
+import { MAX_MATCH_ID, type MatchState } from '@backtrack/shared';
 
 export const INVALID_ID = `A match id is a whole number from 1 to ${MAX_MATCH_ID.toLocaleString('en-US')}.`;
 

@@ -4,7 +4,7 @@ import type {
   PatchNoteView,
   PlayerMetrics,
   Side,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { getPatchChanges, useApi, type Loaded } from '../../../api/index.ts';

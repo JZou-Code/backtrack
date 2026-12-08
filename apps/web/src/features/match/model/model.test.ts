@@ -72,6 +72,7 @@ describe('chartEvents', () => {
       time: 294,
       deaths: 3,
       title: 'Teamfight 4:54 to 5:37',
+      token: 'fight-0',
       facts: [
         'Deaths: Radiant 2, Dire 1',
         'Gold gained: Radiant +867, Dire +1,014',

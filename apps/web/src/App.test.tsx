@@ -14,7 +14,7 @@ describe('App', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: /Postgame/ })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /Backtrack/ })).toHaveAttribute('href', '/');
     expect(
       screen.getByRole('heading', { level: 1, name: 'Read a Dota 2 match in a minute' }),
     ).toBeInTheDocument();

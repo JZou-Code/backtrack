@@ -1,4 +1,4 @@
-import type { PatchNoteView } from '@dota-postgame/shared';
+import type { PatchNoteView } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { noteBlocks } from './notes.ts';
 
@@ -22,6 +22,7 @@ export function NoteList({ notes }: { notes: readonly PatchNoteView[] }): ReactE
             {block.notes.map((note) => (
               <li
                 key={note.id}
+                data-evidence={`note-${note.id}`}
                 className="note"
                 style={{ marginLeft: `${(Math.max(1, note.indentLevel) - 1) * 1.25}rem` }}
               >

@@ -3,7 +3,7 @@ import type {
   PatchNoteEntityType,
   PatchNoteView,
   PatchSummary,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';
 
 export interface EntityGroup {
   key: string;

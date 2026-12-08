@@ -1,4 +1,4 @@
-import type { PatchNoteView, PatchSummary } from '@dota-postgame/shared';
+import type { PatchNoteView, PatchSummary } from '@backtrack/shared';
 import { describe, expect, it } from 'vitest';
 import { CHANGES, PATCH_741D } from '../match/fixtures/index.ts';
 import {

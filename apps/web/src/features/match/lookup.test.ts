@@ -1,4 +1,4 @@
-import type { JobView, MatchState } from '@dota-postgame/shared';
+import type { JobView, MatchState } from '@backtrack/shared';
 import { describe, expect, it } from 'vitest';
 import { INVALID_ID, parseMatchIdInput, statusText } from './lookup.ts';
 

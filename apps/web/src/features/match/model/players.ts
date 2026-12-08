@@ -1,4 +1,4 @@
-import type { MatchView } from '@dota-postgame/shared';
+import type { MatchView } from '@backtrack/shared';
 import { winningSide } from './teams.ts';
 
 // The winning side's player with the highest net worth; the lower slot on a tie.

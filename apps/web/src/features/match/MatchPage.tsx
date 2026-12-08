@@ -1,4 +1,4 @@
-import type { JobView, MatchState, MatchView } from '@dota-postgame/shared';
+import type { JobView, MatchState, MatchView } from '@backtrack/shared';
 import { useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router';
 import { Layout } from '../../Layout.tsx';
@@ -6,6 +6,7 @@ import { dateTime } from './format.ts';
 import { LookupForm, type LookupFormProps } from './LookupForm.tsx';
 import { parseMatchIdInput, statusText, type Lookup, type LookupMode } from './lookup.ts';
 import { chooseSlot } from './model/index.ts';
+import { chosenSlot } from './review/index.ts';
 import { Report } from './sections/Report.tsx';
 import { FormState, Landing, LimitedState, StatusBlock } from './sections/States.tsx';
 import { POLL_INTERVAL_MS, useMatchLookup } from './useMatchLookup.ts';
@@ -40,6 +41,7 @@ function View({
   retry,
   playerParam,
   onSelect,
+  pollIntervalMs,
 }: {
   lookup: Lookup;
   form: LookupFormProps;
@@ -47,6 +49,7 @@ function View({
   retry: () => void;
   playerParam: string | null;
   onSelect: (slot: number) => void;
+  pollIntervalMs: number;
 }): ReactElement {
   const tryAgain = (
     <button type="button" onClick={reload}>
@@ -134,8 +137,13 @@ function View({
           <Report
             state={state}
             selectedSlot={chooseSlot(playerParam, state.match)}
+            chosenSlot={chosenSlot(
+              playerParam,
+              state.match.players.map((player) => player.playerSlot),
+            )}
             onSelect={onSelect}
             onRetry={retry}
+            pollIntervalMs={pollIntervalMs}
           />
         </>
       );
@@ -209,6 +217,7 @@ export function MatchPage({ pollIntervalMs = POLL_INTERVAL_MS }: MatchPageProps)
           if (matchId !== null) ask('retry', matchId);
         }}
         playerParam={params.get('player')}
+        pollIntervalMs={pollIntervalMs}
         onSelect={(slot) =>
           setParams(
             (current) => {

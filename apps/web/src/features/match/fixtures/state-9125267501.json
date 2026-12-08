@@ -1,1 +1,285 @@
-{"job":{"matchId":9125267501,"status":"done","attempts":3,"lastError":null,"matchNotFound":false,"parseNotRequested":false,"retry":null,"nextCheckAt":null,"createdAt":"2026-12-07T01:48:20.397Z","updatedAt":"2026-12-07T01:50:52.971Z"},"match":{"matchId":9125267501,"startTime":"2026-12-07T01:35:43.000Z","durationSeconds":358,"radiantWin":false,"gameMode":{"id":19,"name":"event"},"lobbyType":12,"patchNumber":"7.42a","isParsed":true,"fetchedAt":"2026-12-07T01:50:52.971Z","constantsPatch":"7.42a","score":{"radiant":0,"dire":10,"source":"match"},"images":{"heroes":{"5":{"portrait":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/crystal_maiden.png?","icon":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/crystal_maiden.png?"},"55":{"portrait":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_seer.png?","icon":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/dark_seer.png?"},"98":{"portrait":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shredder.png?","icon":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/shredder.png?"},"145":{"portrait":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/kez.png?","icon":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/kez.png?"}},"items":{"arcane_boots":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/arcane_boots.png?t=1593393829403","boots":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/boots.png?t=1593393829403","headdress":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/headdress.png?t=1593393829403","robe":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/robe.png?t=1593393829403","shawl":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/shawl.png?t=1593393829403","vitality_booster":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/vitality_booster.png?t=1593393829403","voodoo_mask":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/voodoo_mask.png?t=1593393829403","wind_lace":"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/wind_lace.png?t=1593393829403"}},"players":[{"playerSlot":0,"side":"radiant","heroId":5,"heroName":"Crystal Maiden","kills":0,"deaths":2,"assists":0,"lastHits":163,"denies":0,"goldPerMin":322,"xpPerMin":313,"netWorth":2019,"level":4,"items":[{"id":180,"key":"arcane_boots","name":"Arcane Boots"},{"id":244,"key":"wind_lace","name":"Wind Lace"}],"backpack":[],"neutralItem":{"id":12422,"key":null,"name":"item 12422"}},{"playerSlot":1,"side":"radiant","heroId":55,"heroName":"Dark Seer","kills":0,"deaths":2,"assists":0,"lastHits":122,"denies":0,"goldPerMin":322,"xpPerMin":313,"netWorth":2059,"level":4,"items":[{"id":29,"key":"boots","name":"Boots of Speed"},{"id":94,"key":"headdress","name":"Headdress"},{"id":61,"key":"vitality_booster","name":"Vitality Booster"}],"backpack":[],"neutralItem":{"id":12422,"key":null,"name":"item 12422"}},{"playerSlot":2,"side":"radiant","heroId":98,"heroName":"Timbersaw","kills":0,"deaths":2,"assists":0,"lastHits":115,"denies":0,"goldPerMin":326,"xpPerMin":313,"netWorth":1949,"level":4,"items":[{"id":29,"key":"boots","name":"Boots of Speed"},{"id":473,"key":"voodoo_mask","name":"Voodoo Mask"},{"id":19,"key":"robe","name":"Robe of the Magi"}],"backpack":[],"neutralItem":{"id":12422,"key":null,"name":"item 12422"}},{"playerSlot":3,"side":"radiant","heroId":145,"heroName":"Kez","kills":0,"deaths":4,"assists":0,"lastHits":82,"denies":0,"goldPerMin":338,"xpPerMin":313,"netWorth":1824,"level":4,"items":[{"id":29,"key":"boots","name":"Boots of Speed"}],"backpack":[],"neutralItem":{"id":12422,"key":null,"name":"item 12422"}}]},"metrics":{"metricsVersion":4,"matchId":9125267501,"radar":{"reason":"not a standard 5v5: 4 players","applies":false},"scope":{"reason":"not a standard 5v5: 4 players","applies":false},"parsed":true,"xpLead":{"reason":"not a standard 5v5: 4 players","applies":false},"players":[{"side":"radiant","basic":{"items":[{"id":180,"key":"arcane_boots","name":"Arcane Boots"},{"id":244,"key":"wind_lace","name":"Wind Lace"}],"kills":0,"level":4,"deaths":2,"denies":0,"assists":0,"backpack":[],"lastHits":163,"netWorth":2019,"rankTier":53,"xpPerMin":313,"goldPerMin":322,"neutralItem":{"id":12422,"key":null,"name":"item 12422"},"accountPublic":true},"deaths":{"reason":"not a standard 5v5: 4 players","applies":false},"goldXp":{"reason":"not a standard 5v5: 4 players","applies":false},"heroId":5,"laning":{"reason":"not a standard 5v5: 4 players","applies":false},"series":{"reason":"not a standard 5v5: 4 players","applies":false},"heroName":"Crystal Maiden","benchmarks":{"reason":"not a standard 5v5: 4 players","applies":false},"playerSlot":0,"itemTimings":{"reason":"not a standard 5v5: 4 players","applies":false}},{"side":"radiant","basic":{"items":[{"id":29,"key":"boots","name":"Boots of Speed"},{"id":94,"key":"headdress","name":"Headdress"},{"id":61,"key":"vitality_booster","name":"Vitality Booster"}],"kills":0,"level":4,"deaths":2,"denies":0,"assists":0,"backpack":[],"lastHits":122,"netWorth":2059,"rankTier":61,"xpPerMin":313,"goldPerMin":322,"neutralItem":{"id":12422,"key":null,"name":"item 12422"},"accountPublic":true},"deaths":{"reason":"not a standard 5v5: 4 players","applies":false},"goldXp":{"reason":"not a standard 5v5: 4 players","applies":false},"heroId":55,"laning":{"reason":"not a standard 5v5: 4 players","applies":false},"series":{"reason":"not a standard 5v5: 4 players","applies":false},"heroName":"Dark Seer","benchmarks":{"reason":"not a standard 5v5: 4 players","applies":false},"playerSlot":1,"itemTimings":{"reason":"not a standard 5v5: 4 players","applies":false}},{"side":"radiant","basic":{"items":[{"id":29,"key":"boots","name":"Boots of Speed"},{"id":473,"key":"voodoo_mask","name":"Voodoo Mask"},{"id":19,"key":"robe","name":"Robe of the Magi"}],"kills":0,"level":4,"deaths":2,"denies":0,"assists":0,"backpack":[],"lastHits":115,"netWorth":1949,"rankTier":null,"xpPerMin":313,"goldPerMin":326,"neutralItem":{"id":12422,"key":null,"name":"item 12422"},"accountPublic":true},"deaths":{"reason":"not a standard 5v5: 4 players","applies":false},"goldXp":{"reason":"not a standard 5v5: 4 players","applies":false},"heroId":98,"laning":{"reason":"not a standard 5v5: 4 players","applies":false},"series":{"reason":"not a standard 5v5: 4 players","applies":false},"heroName":"Timbersaw","benchmarks":{"reason":"not a standard 5v5: 4 players","applies":false},"playerSlot":2,"itemTimings":{"reason":"not a standard 5v5: 4 players","applies":false}},{"side":"radiant","basic":{"items":[{"id":29,"key":"boots","name":"Boots of Speed"}],"kills":0,"level":4,"deaths":4,"denies":0,"assists":0,"backpack":[],"lastHits":82,"netWorth":1824,"rankTier":41,"xpPerMin":313,"goldPerMin":338,"neutralItem":{"id":12422,"key":null,"name":"item 12422"},"accountPublic":true},"deaths":{"reason":"not a standard 5v5: 4 players","applies":false},"goldXp":{"reason":"not a standard 5v5: 4 players","applies":false},"heroId":145,"laning":{"reason":"not a standard 5v5: 4 players","applies":false},"series":{"reason":"not a standard 5v5: 4 players","applies":false},"heroName":"Kez","benchmarks":{"reason":"not a standard 5v5: 4 players","applies":false},"playerSlot":3,"itemTimings":{"reason":"not a standard 5v5: 4 players","applies":false}}],"gameMode":{"id":19,"name":"event"},"lobbyType":12,"positions":{"reason":"not a standard 5v5: 4 players","applies":false},"objectives":{"reason":"not a standard 5v5: 4 players","applies":false},"radiantWin":false,"teamfights":{"reason":"not a standard 5v5: 4 players","applies":false},"playerCount":4,"netWorthLead":{"reason":"not a standard 5v5: 4 players","applies":false},"constantsPatch":"7.42a","durationSeconds":358}}
+{
+  "job": {
+    "matchId": 9125267501,
+    "status": "done",
+    "attempts": 3,
+    "lastError": null,
+    "matchNotFound": false,
+    "parseNotRequested": false,
+    "retry": null,
+    "nextCheckAt": null,
+    "createdAt": "2026-12-07T01:48:20.397Z",
+    "updatedAt": "2026-12-07T01:50:52.971Z"
+  },
+  "match": {
+    "matchId": 9125267501,
+    "startTime": "2026-12-07T01:35:43.000Z",
+    "durationSeconds": 358,
+    "radiantWin": false,
+    "gameMode": { "id": 19, "name": "event" },
+    "lobbyType": 12,
+    "patchNumber": "7.42a",
+    "isParsed": true,
+    "fetchedAt": "2026-12-07T01:50:52.971Z",
+    "constantsPatch": "7.42a",
+    "score": { "radiant": 0, "dire": 10, "source": "match" },
+    "images": {
+      "heroes": {
+        "5": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/crystal_maiden.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/crystal_maiden.png?"
+        },
+        "55": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_seer.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/dark_seer.png?"
+        },
+        "98": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shredder.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/shredder.png?"
+        },
+        "145": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/kez.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/kez.png?"
+        }
+      },
+      "items": {
+        "arcane_boots": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/arcane_boots.png?t=1593393829403",
+        "boots": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/boots.png?t=1593393829403",
+        "headdress": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/headdress.png?t=1593393829403",
+        "robe": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/robe.png?t=1593393829403",
+        "shawl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/shawl.png?t=1593393829403",
+        "vitality_booster": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/vitality_booster.png?t=1593393829403",
+        "voodoo_mask": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/voodoo_mask.png?t=1593393829403",
+        "wind_lace": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/wind_lace.png?t=1593393829403"
+      }
+    },
+    "players": [
+      {
+        "playerSlot": 0,
+        "side": "radiant",
+        "heroId": 5,
+        "heroName": "Crystal Maiden",
+        "kills": 0,
+        "deaths": 2,
+        "assists": 0,
+        "lastHits": 163,
+        "denies": 0,
+        "goldPerMin": 322,
+        "xpPerMin": 313,
+        "netWorth": 2019,
+        "level": 4,
+        "items": [
+          { "id": 180, "key": "arcane_boots", "name": "Arcane Boots" },
+          { "id": 244, "key": "wind_lace", "name": "Wind Lace" }
+        ],
+        "backpack": [],
+        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+      },
+      {
+        "playerSlot": 1,
+        "side": "radiant",
+        "heroId": 55,
+        "heroName": "Dark Seer",
+        "kills": 0,
+        "deaths": 2,
+        "assists": 0,
+        "lastHits": 122,
+        "denies": 0,
+        "goldPerMin": 322,
+        "xpPerMin": 313,
+        "netWorth": 2059,
+        "level": 4,
+        "items": [
+          { "id": 29, "key": "boots", "name": "Boots of Speed" },
+          { "id": 94, "key": "headdress", "name": "Headdress" },
+          { "id": 61, "key": "vitality_booster", "name": "Vitality Booster" }
+        ],
+        "backpack": [],
+        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+      },
+      {
+        "playerSlot": 2,
+        "side": "radiant",
+        "heroId": 98,
+        "heroName": "Timbersaw",
+        "kills": 0,
+        "deaths": 2,
+        "assists": 0,
+        "lastHits": 115,
+        "denies": 0,
+        "goldPerMin": 326,
+        "xpPerMin": 313,
+        "netWorth": 1949,
+        "level": 4,
+        "items": [
+          { "id": 29, "key": "boots", "name": "Boots of Speed" },
+          { "id": 473, "key": "voodoo_mask", "name": "Voodoo Mask" },
+          { "id": 19, "key": "robe", "name": "Robe of the Magi" }
+        ],
+        "backpack": [],
+        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+      },
+      {
+        "playerSlot": 3,
+        "side": "radiant",
+        "heroId": 145,
+        "heroName": "Kez",
+        "kills": 0,
+        "deaths": 4,
+        "assists": 0,
+        "lastHits": 82,
+        "denies": 0,
+        "goldPerMin": 338,
+        "xpPerMin": 313,
+        "netWorth": 1824,
+        "level": 4,
+        "items": [{ "id": 29, "key": "boots", "name": "Boots of Speed" }],
+        "backpack": [],
+        "neutralItem": { "id": 12422, "key": null, "name": "item 12422" }
+      }
+    ]
+  },
+  "metrics": {
+    "metricsVersion": 4,
+    "matchId": 9125267501,
+    "radar": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "scope": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "parsed": true,
+    "xpLead": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "players": [
+      {
+        "side": "radiant",
+        "basic": {
+          "items": [
+            { "id": 180, "key": "arcane_boots", "name": "Arcane Boots" },
+            { "id": 244, "key": "wind_lace", "name": "Wind Lace" }
+          ],
+          "kills": 0,
+          "level": 4,
+          "deaths": 2,
+          "denies": 0,
+          "assists": 0,
+          "backpack": [],
+          "lastHits": 163,
+          "netWorth": 2019,
+          "rankTier": 53,
+          "xpPerMin": 313,
+          "goldPerMin": 322,
+          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "accountPublic": true
+        },
+        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroId": 5,
+        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroName": "Crystal Maiden",
+        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "playerSlot": 0,
+        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+      },
+      {
+        "side": "radiant",
+        "basic": {
+          "items": [
+            { "id": 29, "key": "boots", "name": "Boots of Speed" },
+            { "id": 94, "key": "headdress", "name": "Headdress" },
+            { "id": 61, "key": "vitality_booster", "name": "Vitality Booster" }
+          ],
+          "kills": 0,
+          "level": 4,
+          "deaths": 2,
+          "denies": 0,
+          "assists": 0,
+          "backpack": [],
+          "lastHits": 122,
+          "netWorth": 2059,
+          "rankTier": 61,
+          "xpPerMin": 313,
+          "goldPerMin": 322,
+          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "accountPublic": true
+        },
+        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroId": 55,
+        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroName": "Dark Seer",
+        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "playerSlot": 1,
+        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+      },
+      {
+        "side": "radiant",
+        "basic": {
+          "items": [
+            { "id": 29, "key": "boots", "name": "Boots of Speed" },
+            { "id": 473, "key": "voodoo_mask", "name": "Voodoo Mask" },
+            { "id": 19, "key": "robe", "name": "Robe of the Magi" }
+          ],
+          "kills": 0,
+          "level": 4,
+          "deaths": 2,
+          "denies": 0,
+          "assists": 0,
+          "backpack": [],
+          "lastHits": 115,
+          "netWorth": 1949,
+          "rankTier": null,
+          "xpPerMin": 313,
+          "goldPerMin": 326,
+          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "accountPublic": true
+        },
+        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroId": 98,
+        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroName": "Timbersaw",
+        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "playerSlot": 2,
+        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+      },
+      {
+        "side": "radiant",
+        "basic": {
+          "items": [{ "id": 29, "key": "boots", "name": "Boots of Speed" }],
+          "kills": 0,
+          "level": 4,
+          "deaths": 4,
+          "denies": 0,
+          "assists": 0,
+          "backpack": [],
+          "lastHits": 82,
+          "netWorth": 1824,
+          "rankTier": 41,
+          "xpPerMin": 313,
+          "goldPerMin": 338,
+          "neutralItem": { "id": 12422, "key": null, "name": "item 12422" },
+          "accountPublic": true
+        },
+        "deaths": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "goldXp": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroId": 145,
+        "laning": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "series": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "heroName": "Kez",
+        "benchmarks": { "reason": "not a standard 5v5: 4 players", "applies": false },
+        "playerSlot": 3,
+        "itemTimings": { "reason": "not a standard 5v5: 4 players", "applies": false }
+      }
+    ],
+    "gameMode": { "id": 19, "name": "event" },
+    "lobbyType": 12,
+    "positions": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "objectives": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "radiantWin": false,
+    "teamfights": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "playerCount": 4,
+    "netWorthLead": { "reason": "not a standard 5v5: 4 players", "applies": false },
+    "constantsPatch": "7.42a",
+    "durationSeconds": 358
+  }
+}

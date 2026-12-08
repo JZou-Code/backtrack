@@ -1,5 +1,8 @@
 export {
   eventRadius,
+  placeTurnMarks,
+  TURN_BAND_HEIGHT,
+  TURN_MARK_GAP,
   LANE_HEIGHT,
   LEAD_MARGIN,
   leadLayout,

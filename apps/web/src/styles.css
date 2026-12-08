@@ -997,7 +997,7 @@ select {
 
 .scoreboard {
   width: 100%;
-  min-width: 52rem;
+  min-width: 70rem;
   border-collapse: collapse;
   font-size: var(--step-table);
 }
@@ -1034,10 +1034,69 @@ select {
   text-align: right;
 }
 
-/* The items column takes the spare width, so the numbers sit next to the hero. */
-.scoreboard td:last-child,
-.scoreboard th:last-child {
-  width: 100%;
+/* Fixed widths for the hero, net worth and items columns; the number columns share the rest
+   equally, so the table fills the page and both teams' columns line up. */
+.scoreboard {
+  table-layout: fixed;
+}
+
+.scoreboard .col-hero {
+  width: 14rem;
+}
+
+.scoreboard .col-networth {
+  width: 10.5rem;
+}
+
+.scoreboard .col-items {
+  width: 20rem;
+}
+
+.scoreboard th:last-child,
+.scoreboard td:last-child {
+  padding-left: 1.75rem;
+}
+
+.scoreboard .hero-cell {
+  max-width: 100%;
+}
+
+.scoreboard .hero-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The hero column stays in view while the rest scrolls sideways. Cells take the row's
+   background so hover and selection still show under the pinned cell. */
+.scoreboard tr {
+  background: var(--page);
+}
+
+.scoreboard th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: inherit;
+}
+
+.scoreboard .team-caption {
+  display: inline-block;
+  position: sticky;
+  left: 0;
+}
+
+.scoreboard tbody tr.is-selected th:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .scoreboard .col-hero {
+    width: 10.5rem;
+  }
+
+  .scoreboard {
+    min-width: 66.5rem;
+  }
 }
 
 .scoreboard tbody tr {
@@ -2368,5 +2427,793 @@ button.hero-name[aria-pressed='true'] {
 
   .radar-figure {
     max-width: 26rem;
+  }
+}
+
+/* Review */
+
+.review {
+  --went-well: #6cc08b;
+  --cost-you: #e5866b;
+  --mixed: var(--muted);
+  padding: 1.5rem 1.75rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  gap: 1.5rem;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-head h2 {
+  font-size: 1.75rem;
+  font-weight: 750;
+}
+
+.sample-label {
+  padding: 0.2rem 0.65rem;
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.review-note,
+.review-missing {
+  color: var(--muted);
+  font-size: var(--step-table);
+  max-width: 70ch;
+}
+
+.review-missing {
+  color: var(--text);
+}
+
+/* Which hero were you? */
+
+.hero-picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.hero-picker-label {
+  grid-row: span 2;
+  font-weight: 650;
+  font-stretch: var(--narrow);
+  font-size: 1.0625rem;
+  max-width: 7rem;
+  line-height: 1.2;
+}
+
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.hero-row-side {
+  width: 3.5rem;
+  flex: none;
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+
+.hero-row-radiant .hero-row-side {
+  color: var(--radiant);
+}
+
+.hero-row-dire .hero-row-side {
+  color: var(--dire);
+}
+
+.hero-row ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 6.75rem));
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hero-choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.3rem 0.25rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+
+.hero-choice .game-img {
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  opacity: 0.72;
+  transition: opacity 120ms ease;
+}
+
+.hero-choice-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.hero-choice:hover .game-img {
+  opacity: 1;
+}
+
+.hero-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+
+.hero-choice[aria-pressed='true'] .game-img {
+  opacity: 1;
+}
+
+.hero-choice[aria-pressed='true'] .hero-choice-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Turning points and the player's findings side by side */
+
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2rem 2.5rem;
+  align-items: start;
+}
+
+.review-turns,
+.review-player {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.review-turns .review-note {
+  margin-top: -0.5rem;
+}
+
+.turns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  position: relative;
+}
+
+/* The thread between the numbers: the turning points are moments in time order. */
+.turns::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 1px;
+  background: var(--line);
+}
+
+.turn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.85rem;
+  padding: 0.75rem 0.75rem 0.85rem 0;
+  border-radius: var(--radius);
+  outline: none;
+}
+
+.turn-active {
+  background: var(--raised);
+}
+
+.turn:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.turn-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--page);
+  border: 2px solid var(--muted);
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 62%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.turn-badge.turn-radiant {
+  border-color: var(--radiant);
+  color: var(--radiant);
+}
+
+.turn-badge.turn-dire {
+  border-color: var(--dire);
+  color: var(--dire);
+}
+
+.turn-active .turn-badge {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.turn-body {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.turn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: var(--step-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.turn-side-radiant {
+  color: var(--radiant);
+}
+
+.turn-side-dire {
+  color: var(--dire);
+}
+
+.turn-body h4,
+.finding h4 {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.turn-body > p:not(.turn-meta),
+.finding > p:not(.finding-verdict) {
+  font-size: var(--step-table);
+  max-width: 62ch;
+}
+
+.text-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: var(--step-small);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+/* Findings */
+
+.review-invite {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.review-invite p {
+  color: var(--muted);
+  font-size: var(--step-table);
+  max-width: 52ch;
+}
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.finding {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem 0.95rem;
+  border-left: 3px solid var(--mixed);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--page);
+}
+
+.finding-went_well {
+  border-left-color: var(--went-well);
+}
+
+.finding-cost_you {
+  border-left-color: var(--cost-you);
+}
+
+.finding-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--step-small);
+  font-weight: 650;
+}
+
+.finding-went_well .finding-verdict {
+  color: var(--went-well);
+}
+
+.finding-cost_you .finding-verdict {
+  color: var(--cost-you);
+}
+
+.finding-mixed .finding-verdict {
+  color: var(--mixed);
+}
+
+.finding-topic {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.verdict-mark {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.verdict-mark .verdict-half {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Evidence chips */
+
+.chips {
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  font-size: var(--step-small);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip-glyph {
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chip-glyph .chip-glyph-strong {
+  stroke-width: 2.4;
+}
+
+/* Where the data stops */
+
+.unknowns {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.5rem;
+}
+
+.unknowns ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: var(--step-table);
+  max-width: 66ch;
+}
+
+/* Questions, kept second */
+
+.ask {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.ask-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-suggestions button,
+.ask-form button {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font-size: var(--step-small);
+  cursor: pointer;
+}
+
+.ask-suggestions button:hover:not(:disabled),
+.ask-form button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.ask button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ask-form {
+  display: flex;
+  gap: 0.4rem;
+  max-width: 34rem;
+}
+
+.ask-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  font-size: var(--step-table);
+}
+
+.answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.answer {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--page);
+  font-size: var(--step-table);
+}
+
+.answer-question {
+  font-weight: 600;
+}
+
+.answer-note p:last-child {
+  color: var(--muted);
+}
+
+.lookups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
+.lookups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.lookups li {
+  padding: 0.05rem 0.45rem;
+  border-left: 2px solid var(--accent);
+  background: var(--raised);
+}
+
+/* Turning points on the lead chart */
+
+.turn-mark {
+  cursor: pointer;
+  outline: none;
+}
+
+.turn-hit {
+  fill: transparent;
+}
+
+.turn-stem {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+
+.turn-dot {
+  stroke: var(--page);
+  stroke-width: 2;
+  fill: var(--muted);
+}
+
+.turn-dot.turn-radiant {
+  fill: var(--radiant);
+}
+
+.turn-dot.turn-dire {
+  fill: var(--dire);
+}
+
+.turn-number {
+  fill: var(--page);
+  stroke: none;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--font);
+  pointer-events: none;
+}
+
+.turn-mark:hover .turn-dot,
+.turn-mark-active .turn-dot,
+.turn-mark:focus-visible .turn-dot {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.turn-mark-active .turn-stem {
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+
+.turn-shade {
+  fill: rgb(100 201 214 / 0.08);
+  stroke: none;
+}
+
+.lead-band {
+  fill: rgb(100 201 214 / 0.16);
+  stroke: var(--accent);
+  stroke-width: 1;
+  animation: band-in 1.3s ease-out 2;
+}
+
+/* A target a chip jumped to */
+
+.evidence-hit {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  background-color: rgb(100 201 214 / 0.12);
+  animation: evidence-flash 0.9s ease-out 3;
+}
+
+.marker.evidence-hit,
+.death.evidence-hit {
+  outline: none;
+  animation: none;
+}
+
+.marker.evidence-hit .marker-focus {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.death.evidence-hit path {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.timeline-items li.evidence-hit {
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+@keyframes evidence-flash {
+  from {
+    box-shadow: 0 0 0 0 rgb(100 201 214 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgb(100 201 214 / 0);
+  }
+}
+
+@keyframes band-in {
+  from {
+    fill: rgb(100 201 214 / 0.16);
+  }
+  40% {
+    fill: rgb(100 201 214 / 0.42);
+  }
+  to {
+    fill: rgb(100 201 214 / 0.16);
+  }
+}
+
+.back-to-review {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b1a1d;
+  font-weight: 650;
+  font-size: var(--step-table);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+}
+
+.back-key {
+  padding: 0 0.35rem;
+  border: 1px solid rgb(11 26 29 / 0.45);
+  border-radius: 3px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evidence-hit,
+  .lead-band {
+    animation: none;
+  }
+
+  .hero-choice .game-img {
+    transition: none;
+  }
+}
+
+@media (max-width: 64rem) {
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .review {
+    padding: 1rem 0.9rem 1.25rem;
+  }
+
+  .hero-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-picker-label {
+    grid-row: auto;
+    max-width: none;
+  }
+
+  .hero-row {
+    gap: 0.4rem;
+  }
+
+  .hero-row-side {
+    width: auto;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .hero-row ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .hero-choice {
+    align-content: start;
+  }
+
+  .hero-choice-name {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+    font-size: 0.6875rem;
+  }
+
+  .back-to-review {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+
+  .back-key {
+    display: none;
+  }
+}
+
+/* Review written by a model, and its states */
+
+.model-label {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.chip-cite {
+  cursor: default;
+  border-style: dashed;
+  background: transparent;
+}
+
+.chip-cite:hover {
+  border-color: var(--line);
+}
+
+.review-lookups {
+  padding-top: 0.25rem;
+}
+
+.review-problem {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.review-running::after {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: 0.6rem;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: review-spin 0.9s linear infinite;
+  vertical-align: -0.05rem;
+}
+
+@keyframes review-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-running::after {
+    animation: none;
   }
 }

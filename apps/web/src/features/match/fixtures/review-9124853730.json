@@ -1,0 +1,90 @@
+{
+  "status": "ready",
+  "review": {
+    "subject": {
+      "matchId": 9124853730,
+      "playerSlot": null,
+      "metricsVersion": 4,
+      "generator": "sample-v1"
+    },
+    "turningPoints": [
+      {
+        "time": { "from": 702, "to": 758 },
+        "title": "Teamfight at 11:42",
+        "text": "Radiant lost 4 heroes and Dire 0 heroes. Dire gained 3,487 more gold in it. The net worth lead was Radiant 1,203 ahead at 11:00 and Dire 316 ahead at 14:00.",
+        "favoured": "dire",
+        "evidence": [
+          { "kind": "teamfight", "index": 2, "start": 702, "label": "Fight at 11:42" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 11,
+            "toMinute": 14,
+            "label": "Lead 11:00 to 14:00"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "radiant",
+            "time": 705,
+            "label": "Radiant tower lost 11:45"
+          }
+        ]
+      },
+      {
+        "time": { "from": 1524, "to": 1566 },
+        "title": "Teamfight at 25:24",
+        "text": "Radiant lost 2 heroes and Dire 1 hero. Dire gained 1,497 more gold in it. The net worth lead was Radiant 7,831 ahead at 25:00 and Radiant 5,062 ahead at 28:00.",
+        "favoured": "dire",
+        "evidence": [
+          { "kind": "teamfight", "index": 5, "start": 1524, "label": "Fight at 25:24" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 25,
+            "toMinute": 28,
+            "label": "Lead 25:00 to 28:00"
+          }
+        ]
+      },
+      {
+        "time": { "from": 1800, "to": 2100 },
+        "title": "Radiant gained 9,935 in 5 minutes",
+        "text": "From 30:00 to 35:00 the net worth lead went from Radiant 9,223 ahead to Radiant 19,158 ahead, the largest change within five minutes in this game. 1 teamfight started in that window.",
+        "favoured": "radiant",
+        "evidence": [
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 30,
+            "toMinute": 35,
+            "label": "Lead 30:00 to 35:00"
+          },
+          { "kind": "teamfight", "index": 6, "start": 1950, "label": "Fight at 32:30" },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 1884,
+            "label": "Dire tower lost 31:24"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 1938,
+            "label": "Dire tower lost 32:18"
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "unknowns": [],
+    "suggestedQuestions": []
+  },
+  "check": { "unresolved": [], "problems": [], "dropped": { "turningPoints": 0, "findings": 0 } },
+  "author": { "kind": "sample" },
+  "lookups": [],
+  "cached": false,
+  "incomplete": false
+}

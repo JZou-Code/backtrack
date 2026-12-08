@@ -1,1 +1,11 @@
-{"patch":{"patchNumber":"7.23","version":"7.23","releasedAt":"2019-11-26T08:00:00.000Z","notesStatus":"not_found","noteCount":0},"notes":[],"images":{"heroes":{},"items":{}}}
+{
+  "patch": {
+    "patchNumber": "7.23",
+    "version": "7.23",
+    "releasedAt": "2019-11-26T08:00:00.000Z",
+    "notesStatus": "not_found",
+    "noteCount": 0
+  },
+  "notes": [],
+  "images": { "heroes": {}, "items": {} }
+}

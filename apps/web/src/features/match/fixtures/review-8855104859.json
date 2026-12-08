@@ -1,0 +1,105 @@
+{
+  "status": "ready",
+  "review": {
+    "subject": {
+      "matchId": 8855104859,
+      "playerSlot": null,
+      "metricsVersion": 4,
+      "generator": "sample-v1"
+    },
+    "turningPoints": [
+      {
+        "time": { "from": 1140, "to": null },
+        "title": "Dire's largest lead",
+        "text": "At 19:00 Dire led by 9,437 net worth, 14% of both teams' gold, and Radiant still won.",
+        "favoured": "dire",
+        "evidence": [
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 17,
+            "toMinute": 19,
+            "label": "Lead 17:00 to 19:00"
+          }
+        ]
+      },
+      {
+        "time": { "from": 1382, "to": 1429 },
+        "title": "Teamfight at 23:02",
+        "text": "Radiant lost 2 heroes and Dire 3 heroes. Radiant gained 2,385 more gold in it. The net worth lead was Dire 8,530 ahead at 23:00 and Dire 4,562 ahead at 25:00.",
+        "favoured": "radiant",
+        "evidence": [
+          { "kind": "teamfight", "index": 4, "start": 1382, "label": "Fight at 23:02" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 23,
+            "toMinute": 25,
+            "label": "Lead 23:00 to 25:00"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 1435,
+            "label": "Dire tower lost 23:55"
+          }
+        ]
+      },
+      {
+        "time": { "from": 2100, "to": 2280 },
+        "title": "Radiant gained 9,868 in 3 minutes",
+        "text": "From 35:00 to 38:00 the net worth lead went from Dire 965 ahead to Radiant 8,903 ahead, the largest change within five minutes in this game. 1 teamfight started in that window.",
+        "favoured": "radiant",
+        "evidence": [
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 35,
+            "toMinute": 38,
+            "label": "Lead 35:00 to 38:00"
+          },
+          { "kind": "teamfight", "index": 6, "start": 2206, "label": "Fight at 36:46" },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 2142,
+            "label": "Dire tower lost 35:42"
+          },
+          {
+            "kind": "objective",
+            "objective": "tower",
+            "side": "dire",
+            "time": 2249,
+            "label": "Dire tower lost 37:29"
+          }
+        ]
+      },
+      {
+        "time": { "from": 2523, "to": 2568 },
+        "title": "Teamfight at 42:03",
+        "text": "Radiant lost 0 heroes and Dire 3 heroes. Radiant gained 5,383 more gold in it. The net worth lead was Radiant 8,383 ahead at 42:00 and Radiant 14,246 ahead at 44:00.",
+        "favoured": "radiant",
+        "evidence": [
+          { "kind": "teamfight", "index": 7, "start": 2523, "label": "Fight at 42:03" },
+          {
+            "kind": "lead_range",
+            "series": "net_worth",
+            "fromMinute": 42,
+            "toMinute": 44,
+            "label": "Lead 42:00 to 44:00"
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "unknowns": [],
+    "suggestedQuestions": []
+  },
+  "check": { "unresolved": [], "problems": [], "dropped": { "turningPoints": 0, "findings": 0 } },
+  "author": { "kind": "sample" },
+  "lookups": [],
+  "cached": false,
+  "incomplete": false
+}

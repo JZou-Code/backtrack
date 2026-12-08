@@ -1,11 +1,11 @@
-import type { JobView, MatchState } from '@dota-postgame/shared';
+import type { JobView, MatchState } from '@backtrack/shared';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { FetchProvider, type Fetch } from '../../api/index.ts';
 import { answer, callsOf, fakeApi } from '../../fake-api.ts';
-import { CHANGES, FULL, UNPARSED } from './fixtures/index.ts';
+import { CHANGES, FULL, REVIEW, UNPARSED } from './fixtures/index.ts';
 import { INVALID_ID } from './lookup.ts';
 import { MatchPage } from './MatchPage.tsx';
 
@@ -102,7 +102,7 @@ describe('MatchPage: landing', () => {
 
 describe('MatchPage: links open, the button looks up', () => {
   it('only reads a match in the link: it does not submit it', async () => {
-    const fetch = fakeApi({ match: [FULL], patchNotes: CHANGES });
+    const fetch = fakeApi({ match: [FULL], patchNotes: CHANGES, review: { match: REVIEW } });
     renderPage(fetch, `/?match=${ID}`);
 
     expect(await screen.findByRole('heading', { name: 'Radiant won' })).toBeInTheDocument();
@@ -110,6 +110,7 @@ describe('MatchPage: links open, the button looks up', () => {
     expect(screen.getByLabelText('Match id')).toHaveValue(String(ID));
     for (const name of [
       'How the game went',
+      'Review',
       'Scoreboard',
       'Lanes at 10:00',
       'Patch changes',
@@ -120,10 +121,14 @@ describe('MatchPage: links open, the button looks up', () => {
     await screen.findByText(
       /Valve's notes on the heroes and items of this match from 7\.41 to 7\.41d/,
     );
-    expect(callsOf(fetch)).toEqual([
-      `GET /api/matches/${ID}`,
-      `GET /api/matches/${ID}/patch-notes`,
-    ]);
+    await screen.findByText('Turning points');
+    expect(callsOf(fetch).sort()).toEqual(
+      [
+        `GET /api/matches/${ID}`,
+        `GET /api/matches/${ID}/patch-notes`,
+        `GET /api/matches/${ID}/review`,
+      ].sort(),
+    );
   });
 
   it('shows the form with the id filled in for a match nobody has looked up, and waits', async () => {

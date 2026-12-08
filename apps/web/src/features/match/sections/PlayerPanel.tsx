@@ -1,10 +1,4 @@
-import type {
-  MatchMetrics,
-  MatchView,
-  PatchChanges,
-  PlayerMetrics,
-  Side,
-} from '@dota-postgame/shared';
+import type { MatchMetrics, MatchView, PatchChanges, PlayerMetrics, Side } from '@backtrack/shared';
 import type { Loaded } from '../../../api/index.ts';
 import { PlayerPatchNotes } from './PatchChanges.tsx';
 import { useId, useMemo, useRef, useState, type ReactElement } from 'react';
@@ -92,7 +86,12 @@ function Timeline({
   const ownSide: Side = player.side;
 
   return (
-    <div className="timeline">
+    <div
+      className="timeline"
+      data-evidence-root
+      data-evidence={`series-${player.playerSlot}`}
+      tabIndex={-1}
+    >
       <div className="chart-controls">
         <fieldset className="toggle">
           <legend>Curve</legend>
@@ -196,6 +195,7 @@ function Timeline({
               {deathTimes.map((t, i) => (
                 <g
                   key={`${t}-${i}`}
+                  data-evidence={`death-${player.playerSlot}-${t}`}
                   className="death"
                   transform={`translate(${x.map(t)} ${layout.deathsY})`}
                 >
@@ -269,7 +269,11 @@ function Timeline({
               const item = items.find((i) => i.key === placed.key);
               if (item === undefined) return null;
               return (
-                <li key={placed.key} style={{ left: placed.left, top: placed.top }}>
+                <li
+                  key={placed.key}
+                  style={{ left: placed.left, top: placed.top }}
+                  data-evidence={`item-${player.playerSlot}-${item.key}`}
+                >
                   <GameImage
                     src={itemImage(images, item.key)}
                     alt={`${item.name}, bought at ${clock(item.time)}`}
@@ -413,7 +417,7 @@ function Benchmarks({
             </thead>
             <tbody>
               {benchmarkRows(player.benchmarks.value).map((row) => (
-                <tr key={row.key}>
+                <tr key={row.key} data-evidence={`benchmark-${player.playerSlot}-${row.key}`}>
                   <th scope="row">{row.label}</th>
                   <td className="num">{benchmarkValue(row.raw)}</td>
                   <td className="pct">

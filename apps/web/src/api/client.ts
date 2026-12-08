@@ -4,8 +4,11 @@ import type {
   PatchChanges,
   PatchList,
   PatchPage,
+  QuestionReply,
+  QuestionRequest,
+  ReviewResponse,
   SubmitMatchRequest,
-} from '@dota-postgame/shared';
+} from '@backtrack/shared';
 
 export type Fetch = typeof globalThis.fetch;
 
@@ -119,6 +122,36 @@ export function getPatchChanges(matchId: number, options: CallOptions): Promise<
   return send(
     `/api/matches/${matchId}/patch-notes`,
     { headers: { Accept: 'application/json' } },
+    options,
+  );
+}
+
+// The review of the match, or of the player in the slot.
+export function getReview(
+  matchId: number,
+  playerSlot: number | null,
+  options: CallOptions,
+): Promise<ReviewResponse> {
+  const query = playerSlot === null ? '' : `?player=${playerSlot}`;
+  return send(
+    `/api/matches/${matchId}/review${query}`,
+    { headers: { Accept: 'application/json' } },
+    options,
+  );
+}
+
+export function askQuestion(
+  matchId: number,
+  request: QuestionRequest,
+  options: CallOptions,
+): Promise<QuestionReply> {
+  return send(
+    `/api/matches/${matchId}/review/questions`,
+    {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+    },
     options,
   );
 }

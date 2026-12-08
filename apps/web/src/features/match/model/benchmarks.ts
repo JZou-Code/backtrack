@@ -1,4 +1,4 @@
-import type { Benchmark } from '@dota-postgame/shared';
+import type { Benchmark } from '@backtrack/shared';
 
 // Shown in this order. deaths_per_min is left out: a higher share there means more deaths, so a
 // longer bar would read the wrong way. denies_per_min is in the scoreboard already.

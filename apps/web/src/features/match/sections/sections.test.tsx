@@ -1,4 +1,4 @@
-import type { MatchState } from '@dota-postgame/shared';
+import type { MatchState } from '@backtrack/shared';
 import { fireEvent, render as rtlRender, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';

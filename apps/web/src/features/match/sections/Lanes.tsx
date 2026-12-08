@@ -1,4 +1,4 @@
-import type { MatchMetrics, MatchView } from '@dota-postgame/shared';
+import type { MatchMetrics, MatchView } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { number, signed } from '../format.ts';
 import { GameImage, initials } from '../GameImage.tsx';
@@ -99,7 +99,12 @@ function Pair({
   scales: Record<DiffKey, number>;
 }): ReactElement {
   return (
-    <li className="pair">
+    <li
+      className="pair"
+      data-evidence={[row.radiant, row.dire]
+        .flatMap((p) => (p === null ? [] : [`lane-${p.playerSlot}`]))
+        .join(' ')}
+    >
       <p className="pair-heroes">
         <Hero player={row.radiant} images={images} />
         <span className="pair-against">against</span>

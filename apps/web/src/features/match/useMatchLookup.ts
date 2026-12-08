@@ -1,4 +1,4 @@
-import { isFinalJobStatus, type MatchState } from '@dota-postgame/shared';
+import { isFinalJobStatus, type MatchState } from '@backtrack/shared';
 import { useEffect, useState } from 'react';
 import {
   ApiUnreachableError,

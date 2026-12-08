@@ -5,7 +5,14 @@ import type {
   PatchChanges,
   PatchList,
   PatchPage,
-} from '@dota-postgame/shared';
+  QuestionReply,
+  ReviewResponse,
+} from '@backtrack/shared';
+import answerItems from './answer-8855104859-2-items.json';
+import review8855 from './review-8855104859.json';
+import review8855wk from './review-8855104859-2.json';
+import review9124 from './review-9124853730.json';
+import review9125 from './review-9125266122.json';
 import changes5174 from './changes-5174682823.json';
 import changes8855 from './changes-8855104859.json';
 import patch723 from './patch-7.23.json';
@@ -39,3 +46,12 @@ export const PATCH_741D = patch741d as unknown as PatchPage;
 export const PATCH_723 = patch723 as unknown as PatchPage;
 // The 14 newest patches.
 export const PATCHES = patches as unknown as PatchList;
+
+// Reviews from the sample generator: 8855104859 without a player and with Wraith King (slot 2),
+// 9124853730 without a player, and the unparsed turbo match.
+export const REVIEW = review8855 as unknown as ReviewResponse;
+export const REVIEW_WK = review8855wk as unknown as ReviewResponse;
+export const REVIEW_ROAMING = review9124 as unknown as ReviewResponse;
+export const REVIEW_UNPARSED = review9125 as unknown as ReviewResponse;
+// Wraith King's answer to "When did I buy my items?".
+export const ANSWER_ITEMS = answerItems as unknown as QuestionReply;
