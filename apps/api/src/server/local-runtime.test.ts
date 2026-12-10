@@ -250,11 +250,20 @@ describe('the local runtime after a restart', () => {
     // The process stops: its queue is gone. A new one starts with an empty queue.
     const queue = new InMemoryQueue<WorkMessage>({ now: work.now });
     const log = vi.fn<(line: string) => void>();
+    const stored = async () =>
+      (await work.deps.metrics.get(MATCH_ID))?.metricsVersion === METRICS_VERSION;
+    // The worker sleeps when nothing is due. Its first sleep with the metrics stored means the job
+    // is finished; no wait on the wall clock decides that.
+    let jobDone: () => void = () => undefined;
+    const idleWithMetrics = new Promise<void>((resolve) => {
+      jobDone = resolve;
+    });
     const after = createLocalRuntime({
       deps: { ...work.deps, queue },
       queue,
       // Moves the clock and yields to the event loop, so the test can watch.
       sleep: async (ms) => {
+        if (await stored()) jobDone();
         work.advance(ms / 1000);
         await new Promise((resolve) => setTimeout(resolve, 0));
       },
@@ -264,9 +273,8 @@ describe('the local runtime after a restart', () => {
 
     await after.start();
     expect(log).toHaveBeenCalledWith(`resumed 1 open jobs: ${MATCH_ID}`);
-    await vi.waitFor(async () => {
-      expect((await work.deps.metrics.get(MATCH_ID))?.metricsVersion).toBe(METRICS_VERSION);
-    });
+    await idleWithMetrics;
+    expect(await stored()).toBe(true);
     const health = await request(after.app).get('/api/health');
     expect(health.body).toMatchObject({ ok: true, workerRunning: true });
 

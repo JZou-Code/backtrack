@@ -12,6 +12,7 @@ import {
   useFetch,
 } from '../../api/index.ts';
 import type { Lookup, LookupMode } from './lookup.ts';
+import { useSchedule } from './schedule.tsx';
 
 export const POLL_INTERVAL_MS = 3000;
 
@@ -47,14 +48,12 @@ interface Held {
   lookup: Lookup;
 }
 
-// Opens, submits or retries the match, then asks again every pollIntervalMs until the job is
-// final. Stops on unmount and when the match or the request changes.
-export function useMatchLookup(
-  matchId: number | null,
-  request: LookupRequest,
-  pollIntervalMs = POLL_INTERVAL_MS,
-): Lookup {
+// Opens, submits or retries the match, then asks again POLL_INTERVAL_MS after each answer until the
+// job is final. One request at a time: the next is scheduled only when an answer has come. Stops on
+// unmount and when the match or the request changes.
+export function useMatchLookup(matchId: number | null, request: LookupRequest): Lookup {
   const fetch = useFetch();
+  const schedule = useSchedule();
   const key = `${matchId}:${request.id}`;
   const { mode } = request;
   const [held, setHeld] = useState<Held | null>(null);
@@ -64,7 +63,7 @@ export function useMatchLookup(
     const id = matchId;
     const controller = new AbortController();
     const options = { fetch, signal: controller.signal };
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancel: (() => void) | undefined;
     let last: MatchState | null = null;
 
     const hold = (lookup: Lookup) => setHeld({ key, lookup });
@@ -72,7 +71,7 @@ export function useMatchLookup(
     const show = (state: MatchState, notice: string | null) => {
       last = state;
       hold({ kind: 'loaded', matchId: id, state, unreachable: false, notice });
-      if (!isFinalJobStatus(state.job.status)) timer = setTimeout(poll, pollIntervalMs);
+      if (!isFinalJobStatus(state.job.status)) cancel = schedule(poll, POLL_INTERVAL_MS);
     };
 
     async function load(call: () => Promise<MatchState>): Promise<void> {
@@ -93,7 +92,7 @@ export function useMatchLookup(
         }
         if (last !== null && error instanceof ApiUnreachableError) {
           hold({ kind: 'loaded', matchId: id, state: last, unreachable: true, notice: null });
-          timer = setTimeout(poll, pollIntervalMs);
+          cancel = schedule(poll, POLL_INTERVAL_MS);
           return;
         }
         hold(failed(id, mode, error));
@@ -109,9 +108,9 @@ export function useMatchLookup(
     else void load(() => submitMatch(id, options));
     return () => {
       controller.abort();
-      clearTimeout(timer);
+      cancel?.();
     };
-  }, [matchId, key, mode, fetch, pollIntervalMs]);
+  }, [matchId, key, mode, fetch, schedule]);
 
   if (matchId === null) return { kind: 'idle' };
   if (held?.key !== key) return { kind: 'submitting', matchId, mode };

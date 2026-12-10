@@ -9,11 +9,7 @@ import { chooseSlot } from './model/index.ts';
 import { chosenSlot } from './review/index.ts';
 import { Report } from './sections/Report.tsx';
 import { FormState, Landing, LimitedState, StatusBlock } from './sections/States.tsx';
-import { POLL_INTERVAL_MS, useMatchLookup } from './useMatchLookup.ts';
-
-export interface MatchPageProps {
-  pollIntervalMs?: number;
-}
+import { useMatchLookup } from './useMatchLookup.ts';
 
 function hasMatch(state: MatchState): state is MatchState & { match: MatchView } {
   return state.match !== null;
@@ -41,7 +37,6 @@ function View({
   retry,
   playerParam,
   onSelect,
-  pollIntervalMs,
 }: {
   lookup: Lookup;
   form: LookupFormProps;
@@ -49,7 +44,6 @@ function View({
   retry: () => void;
   playerParam: string | null;
   onSelect: (slot: number) => void;
-  pollIntervalMs: number;
 }): ReactElement {
   const tryAgain = (
     <button type="button" onClick={reload}>
@@ -143,7 +137,6 @@ function View({
             )}
             onSelect={onSelect}
             onRetry={retry}
-            pollIntervalMs={pollIntervalMs}
           />
         </>
       );
@@ -158,7 +151,7 @@ interface Request {
   matchId: number | null;
 }
 
-export function MatchPage({ pollIntervalMs = POLL_INTERVAL_MS }: MatchPageProps): ReactElement {
+export function MatchPage(): ReactElement {
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get('match');
   const parsedUrl = fromUrl === null ? null : parseMatchIdInput(fromUrl);
@@ -174,7 +167,7 @@ export function MatchPage({ pollIntervalMs = POLL_INTERVAL_MS }: MatchPageProps)
 
   const matchId = parsedUrl?.ok === true ? parsedUrl.matchId : null;
   const mode: LookupMode = request.matchId === matchId ? request.mode : 'open';
-  const fetched = useMatchLookup(matchId, { id: request.id, mode }, pollIntervalMs);
+  const fetched = useMatchLookup(matchId, { id: request.id, mode });
   const urlError = parsedUrl !== null && !parsedUrl.ok ? parsedUrl.message : null;
   const apiError = fetched.kind === 'invalid' ? fetched.message : null;
   const error = formError ?? urlError ?? apiError;
@@ -217,7 +210,6 @@ export function MatchPage({ pollIntervalMs = POLL_INTERVAL_MS }: MatchPageProps)
           if (matchId !== null) ask('retry', matchId);
         }}
         playerParam={params.get('player')}
-        pollIntervalMs={pollIntervalMs}
         onSelect={(slot) =>
           setParams(
             (current) => {

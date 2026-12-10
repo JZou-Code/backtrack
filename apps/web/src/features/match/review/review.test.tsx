@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FetchProvider, type Fetch } from '../../../api/index.ts';
 import { answer, callsOf, fakeApi } from '../../../fake-api.ts';
+import { fakeClock, type FakeClock } from '../../../fake-schedule.ts';
 import { placeTurnMarks, TURN_MARK_GAP } from '../charts/index.ts';
 import {
   ANSWER_ITEMS,
@@ -16,6 +17,7 @@ import {
   UNPARSED,
 } from '../fixtures/index.ts';
 import { MatchPage } from '../MatchPage.tsx';
+import { ScheduleProvider } from '../schedule.tsx';
 import { GameChart } from '../sections/GameChart.tsx';
 import { chosenSlot, evidenceTokens, jumpView, pointSpan } from './evidence.ts';
 import { findTarget, HIGHLIGHT_MS, jumpTo, openAncestors } from './jump.ts';
@@ -28,13 +30,16 @@ function Location(): ReactElement {
   return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
 }
 
-function renderPage(fetch: Fetch, url: string) {
+// The page asks again only when the test runs the clock.
+function renderPage(fetch: Fetch, url: string, clock: FakeClock = fakeClock()) {
   return render(
     <FetchProvider fetch={fetch}>
-      <MemoryRouter initialEntries={[url]}>
-        <MatchPage pollIntervalMs={15} />
-        <Location />
-      </MemoryRouter>
+      <ScheduleProvider schedule={clock.schedule}>
+        <MemoryRouter initialEntries={[url]}>
+          <MatchPage />
+          <Location />
+        </MemoryRouter>
+      </ScheduleProvider>
     </FetchProvider>,
   );
 }
@@ -415,11 +420,26 @@ describe('the review written by a model', () => {
       patchNotes: CHANGES,
       reviewSeq: { '2': [running, running, REVIEW_WK] },
     });
-    renderPage(fetch, `/?match=${ID}&player=2`);
+    const clock = fakeClock();
+    const asked = () => callsOf(fetch).filter((c) => c.includes('/review')).length;
+    renderPage(fetch, `/?match=${ID}&player=2`, clock);
 
     expect(await screen.findByText(/Writing the review/)).toBeInTheDocument();
+    // The next ask is scheduled once the answer that the model is still writing has come.
+    await waitFor(() => expect(clock.pending()).toBe(1));
+    expect(asked()).toBe(1);
+    act(() => {
+      clock.runPending();
+    });
+    await waitFor(() => expect([asked(), clock.pending()]).toEqual([2, 1]));
+    expect(screen.getByText(/Writing the review/)).toBeInTheDocument();
+    act(() => {
+      clock.runPending();
+    });
+
     expect(await screen.findByText('Turning points')).toBeInTheDocument();
-    expect(callsOf(fetch).filter((c) => c.includes('/review')).length).toBe(3);
+    // A written review schedules nothing, so the page cannot ask for it again.
+    expect([asked(), clock.pending()]).toEqual([3, 0]);
   });
 
   it('says when the review is limited and when it failed, with a way to try again', async () => {

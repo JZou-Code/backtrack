@@ -1,15 +1,16 @@
 import type { JobView, MatchState } from '@backtrack/shared';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { FetchProvider, type Fetch } from '../../api/index.ts';
 import { answer, callsOf, fakeApi } from '../../fake-api.ts';
+import { fakeClock, type FakeClock } from '../../fake-schedule.ts';
 import { CHANGES, FULL, REVIEW, UNPARSED } from './fixtures/index.ts';
 import { INVALID_ID } from './lookup.ts';
 import { MatchPage } from './MatchPage.tsx';
+import { ScheduleProvider } from './schedule.tsx';
 
-const POLL_MS = 15;
 const ID = FULL.match.matchId;
 
 function job(status: JobView['status'], fields: Partial<JobView> = {}): JobView {
@@ -34,20 +35,22 @@ function Location(): ReactElement {
   return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
 }
 
-function renderPage(fetch: Fetch, url = '/') {
+// The page asks again only when the test runs the clock.
+function renderPage(fetch: Fetch, url = '/', clock: FakeClock = fakeClock()) {
   return render(
     <FetchProvider fetch={fetch}>
-      <MemoryRouter initialEntries={[url]}>
-        <MatchPage pollIntervalMs={POLL_MS} />
-        <Location />
-      </MemoryRouter>
+      <ScheduleProvider schedule={clock.schedule}>
+        <MemoryRouter initialEntries={[url]}>
+          <MatchPage />
+          <Location />
+        </MemoryRouter>
+      </ScheduleProvider>
     </FetchProvider>,
   );
 }
 
 const status = () => screen.getByRole('status');
 const location = () => screen.getByTestId('location');
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function submit(value: string) {
   fireEvent.change(screen.getAllByLabelText('Match id')[0] as HTMLElement, { target: { value } });
@@ -136,13 +139,14 @@ describe('MatchPage: links open, the button looks up', () => {
       match: [answer(404, { error: `match ${ID} has not been submitted` })],
       submit: [stateOf('queued')],
     });
-    renderPage(fetch, `/?match=${ID}`);
+    const clock = fakeClock();
+    renderPage(fetch, `/?match=${ID}`, clock);
 
     expect(
       await screen.findByRole('heading', { name: `Match ${ID} is not here yet` }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Match id')).toHaveValue(String(ID));
-    await pause(POLL_MS * 3);
+    expect(clock.pending()).toBe(0);
     expect(callsOf(fetch)).toEqual([`GET /api/matches/${ID}`]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Look up' }));
@@ -243,29 +247,42 @@ describe('MatchPage: the report', () => {
     expect(screen.queryByRole('heading', { name: 'Patch changes' })).not.toBeInTheDocument();
   });
 
-  it('asks again until the job is final, then stops', async () => {
+  it('asks again after each answer until the job is final, then stops', async () => {
     const fetch = fakeApi({
       match: [stateOf('queued'), stateOf('parse_requested', { match: UNPARSED.match }), FULL],
       patchNotes: CHANGES,
     });
-    renderPage(fetch, `/?match=${ID}`);
+    const clock = fakeClock();
+    const asked = () => callsOf(fetch).filter((call) => call === `GET /api/matches/${ID}`).length;
+    renderPage(fetch, `/?match=${ID}`, clock);
 
-    expect(await screen.findByRole('heading', { name: 'How the game went' })).toBeInTheDocument();
-    const calls = fetch.mock.calls.length;
-    await pause(POLL_MS * 4);
-    expect(fetch).toHaveBeenCalledTimes(calls);
+    await screen.findByRole('heading', { name: `Match ${ID} is queued` });
+    expect([asked(), clock.pending()]).toEqual([1, 1]);
+    act(() => {
+      clock.runPending();
+    });
+    await screen.findByRole('heading', { name: 'Waiting for OpenDota to parse the replay' });
+    expect([asked(), clock.pending()]).toEqual([2, 1]);
+    act(() => {
+      clock.runPending();
+    });
+    await screen.findByRole('heading', { name: 'How the game went' });
+
+    // A final job schedules nothing, so the page cannot ask for the match again.
+    expect([asked(), clock.pending()]).toEqual([3, 0]);
   });
 
   it('stops asking when the page goes away', async () => {
     const fetch = fakeApi({ match: [stateOf('parse_requested', { match: UNPARSED.match })] });
-    const view = renderPage(fetch, `/?match=${ID}`);
+    const clock = fakeClock();
+    const view = renderPage(fetch, `/?match=${ID}`, clock);
     await screen.findByRole('heading', { name: 'Waiting for OpenDota to parse the replay' });
+    expect(clock.pending()).toBe(1);
 
     view.unmount();
-    const calls = fetch.mock.calls.length;
-    await pause(POLL_MS * 4);
 
-    expect(fetch).toHaveBeenCalledTimes(calls);
+    expect(clock.pending()).toBe(0);
+    expect(callsOf(fetch)).toEqual([`GET /api/matches/${ID}`]);
   });
 });
 
@@ -431,6 +448,7 @@ describe('MatchPage: what went wrong', () => {
   });
 
   it('keeps the data and keeps trying while the API is away during polling', async () => {
+    const clock = fakeClock();
     renderPage(
       fakeApi({
         match: [
@@ -441,10 +459,19 @@ describe('MatchPage: what went wrong', () => {
         patchNotes: CHANGES,
       }),
       `/?match=${ID}`,
+      clock,
     );
+    await screen.findByRole('heading', { name: 'Waiting for OpenDota to parse the replay' });
+    act(() => {
+      clock.runPending();
+    });
 
     expect(await screen.findByText(/The API is not answering right now\./)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Scoreboard' })).toBeInTheDocument();
+    expect(clock.pending()).toBe(1);
+    act(() => {
+      clock.runPending();
+    });
     expect(await screen.findByRole('heading', { name: 'How the game went' })).toBeInTheDocument();
   });
 

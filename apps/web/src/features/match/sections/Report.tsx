@@ -30,6 +30,7 @@ import { Positions } from './Positions.tsx';
 import { Radar } from './Radar.tsx';
 import { Scoreboard } from './Scoreboard.tsx';
 import { Notice } from './States.tsx';
+import { useSchedule } from '../schedule.tsx';
 import { POLL_INTERVAL_MS } from '../useMatchLookup.ts';
 
 export interface ReportProps {
@@ -40,20 +41,18 @@ export interface ReportProps {
   chosenSlot?: number | null;
   onSelect: (slot: number) => void;
   onRetry: () => void;
-  // How often a review a model is writing is asked for again.
-  pollIntervalMs?: number;
 }
 
 // Loads the review once the job has ended and the metrics are there; null before that.
 // attempt: raised to ask again after a failure. While a model run writes the review, it is asked
-// for again every pollMs.
-export function useReview(
+// for again POLL_INTERVAL_MS after each answer.
+function useReview(
   matchId: number,
   playerSlot: number | null,
   ready: boolean,
   attempt = 0,
-  pollMs = POLL_INTERVAL_MS,
 ): Loaded<ReviewResponse> | null {
+  const schedule = useSchedule();
   const [poll, setPoll] = useState(0);
   const loaded = useApi(
     ready ? `review:${matchId}:${playerSlot ?? 'match'}:${attempt}:${poll}` : null,
@@ -62,9 +61,8 @@ export function useReview(
   const running = loaded.status === 'ok' && loaded.data.status === 'running';
   useEffect(() => {
     if (!running) return undefined;
-    const timer = setTimeout(() => setPoll((count) => count + 1), pollMs);
-    return () => clearTimeout(timer);
-  }, [running, poll, pollMs]);
+    return schedule(() => setPoll((count) => count + 1), POLL_INTERVAL_MS);
+  }, [running, poll, schedule]);
   return ready ? loaded : null;
 }
 
@@ -156,20 +154,13 @@ export function Report({
   chosenSlot = null,
   onSelect,
   onRetry,
-  pollIntervalMs = POLL_INTERVAL_MS,
 }: ReportProps): ReactElement {
   const { match, metrics } = state;
   const full = metrics !== null && metrics.scope.applies;
   const final = isFinalJobStatus(state.job.status);
   const changes = usePatchChanges(match.matchId, final);
   const [attempt, setAttempt] = useState(0);
-  const review = useReview(
-    match.matchId,
-    chosenSlot,
-    final && metrics !== null,
-    attempt,
-    pollIntervalMs,
-  );
+  const review = useReview(match.matchId, chosenSlot, final && metrics !== null, attempt);
   // The turning point in focus: the one under the pointer, else the one with keyboard focus.
   const [pointed, setPointed] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
