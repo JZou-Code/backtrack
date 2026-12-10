@@ -1,10 +1,11 @@
-// DRAFT for Ji to rewrite. The review prompt, version review-p4: evidence is cited by id; p4 adds the draft and
-// pauses to the context and three tools. The
+// DRAFT for Ji to rewrite. The review prompt, version review-p6: evidence is cited by id; p4 added the draft and
+// pauses to the context and three tools; p5 gave an all-pick draft's bans as the match's; p6 names
+// Captains Draft beside Captains Mode as an ordered draft. The
 // version names this text and what the harness shows the model with it (the match context and the
 // tool results); a change to either is a new version. The version is part of the generator id, so
 // cached reviews of an older version are not served for a new one.
 
-export const REVIEW_PROMPT_VERSION = 'review-p4';
+export const REVIEW_PROMPT_VERSION = 'review-p6';
 
 export const REVIEW_SYSTEM_PROMPT = `You write the post-match review of one Dota 2 match for the player who played it.
 

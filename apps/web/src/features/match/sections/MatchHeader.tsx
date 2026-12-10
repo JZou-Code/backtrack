@@ -1,10 +1,11 @@
-import type { MatchView, PlayerView, Side } from '@backtrack/shared';
+import type { DraftEntry, MatchView, PlayerView, Side } from '@backtrack/shared';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { clock, playedOn, sentence } from '../format.ts';
 import { GameImage, initials } from '../GameImage.tsx';
 import { heroPortrait } from '../images.ts';
 import { sideName, winningSide } from '../model/index.ts';
+import { BanStrip } from './BanStrip.tsx';
 
 function Team({ match, side }: { match: MatchView; side: Side }): ReactElement {
   const players = match.players.filter((player: PlayerView) => player.side === side);
@@ -35,7 +36,14 @@ function Team({ match, side }: { match: MatchView; side: Side }): ReactElement {
   );
 }
 
-export function MatchHeader({ match }: { match: MatchView }): ReactElement {
+// bans: the match's bans when the page shows no draft board, as one quiet line under the teams.
+export function MatchHeader({
+  match,
+  bans = [],
+}: {
+  match: MatchView;
+  bans?: readonly DraftEntry[];
+}): ReactElement {
   const winner = winningSide(match);
   const { score } = match;
   return (
@@ -88,6 +96,7 @@ export function MatchHeader({ match }: { match: MatchView }): ReactElement {
         </p>
         <Team match={match} side="dire" />
       </div>
+      <BanStrip bans={bans} images={match.images} />
     </header>
   );
 }

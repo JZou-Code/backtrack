@@ -19,7 +19,8 @@ function sideName(slot: number): string {
 }
 
 // The draft by side, each pick and ban a reference. In Captains Mode the step numbers are the order
-// of the draft; otherwise only the picks have an order, and the bans came from a vote before them.
+// of the draft; otherwise only the picks have an order, and the bans came from the players'
+// nominations before them.
 function draftSummary(
   metrics: ToolData['metrics'],
   cite: (item: Evidence) => string,
@@ -34,26 +35,31 @@ function draftSummary(
     const step = sequence ? `Step ${entry.order + 1} ` : '';
     const name =
       entry.kind === 'ban'
-        ? `${step}ban: ${entry.heroName}`
+        ? sequence
+          ? `${step}ban: ${entry.heroName}`
+          : `Banned before the picks: ${entry.heroName}`
         : `${sequence ? `Step ${entry.order + 1} pick` : `Pick ${pickNumber}`}: ${entry.heroName}${entry.played ? '' : ' (not played)'}`;
     label.set(entry.order, name.charAt(0).toUpperCase() + name.slice(1));
   }
+  const ref = (entry: (typeof entries)[number]) =>
+    cite({ kind: 'draft', order: entry.order, label: (label.get(entry.order) ?? '').slice(0, 60) });
   const side = (s: 'radiant' | 'dire', kind: 'pick' | 'ban') =>
-    entries
-      .filter((entry) => entry.side === s && entry.kind === kind)
-      .map((entry) =>
-        cite({
-          kind: 'draft',
-          order: entry.order,
-          label: (label.get(entry.order) ?? '').slice(0, 60),
-        }),
-      );
+    entries.filter((entry) => entry.side === s && entry.kind === kind).map(ref);
+  if (sequence) {
+    return {
+      orderMeans:
+        'the order of the draft (Captains Mode or Captains Draft), bans and picks together',
+      radiant: { picks: side('radiant', 'pick'), bans: side('radiant', 'ban') },
+      dire: { picks: side('dire', 'pick'), bans: side('dire', 'ban') },
+    };
+  }
   return {
-    orderMeans: sequence
-      ? 'the order of the Captains Mode draft, bans and picks together'
-      : 'picks in the order listed; bans came from a vote before the picks',
-    radiant: { picks: side('radiant', 'pick'), bans: side('radiant', 'ban') },
-    dire: { picks: side('dire', 'pick'), bans: side('dire', 'ban') },
+    orderMeans: 'picks in the order OpenDota lists them',
+    radiantPicks: side('radiant', 'pick'),
+    direPicks: side('dire', 'pick'),
+    bannedBeforeThePicks: entries.filter((entry) => entry.kind === 'ban').map(ref),
+    bansMean:
+      "banned for the whole match from the players' nominations before any pick, so neither team could pick them; they are not one side's bans, and neither side banned more than the other",
   };
 }
 

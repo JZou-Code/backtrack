@@ -32,6 +32,10 @@
     },
     "images": {
       "heroes": {
+        "8": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/juggernaut.png?"
+        },
         "11": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/nevermore.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/nevermore.png?"
@@ -40,13 +44,33 @@
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_lancer.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/phantom_lancer.png?"
         },
+        "14": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pudge.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/pudge.png?"
+        },
         "26": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lion.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/lion.png?"
         },
+        "29": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tidehunter.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/tidehunter.png?"
+        },
+        "32": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/riki.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/riki.png?"
+        },
+        "38": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/beastmaster.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/beastmaster.png?"
+        },
         "42": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/skeleton_king.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/skeleton_king.png?"
+        },
+        "61": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/broodmother.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/broodmother.png?"
         },
         "74": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/invoker.png?",
@@ -60,6 +84,10 @@
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/rubick.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/rubick.png?"
         },
+        "93": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/slark.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/slark.png?"
+        },
         "96": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/centaur.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/centaur.png?"
@@ -67,6 +95,10 @@
         "110": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phoenix.png?",
           "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/phoenix.png?"
+        },
+        "128": {
+          "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/snapfire.png?",
+          "icon": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/snapfire.png?"
         },
         "131": {
           "portrait": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ringmaster.png?",
@@ -779,7 +811,7 @@
     ]
   },
   "metrics": {
-    "metricsVersion": 5,
+    "metricsVersion": 7,
     "matchId": 8855104859,
     "map": {
       "value": {
@@ -874,7 +906,7 @@
           },
           {
             "kind": "ban",
-            "side": "radiant",
+            "side": null,
             "order": 10,
             "heroId": 8,
             "played": false,
@@ -882,7 +914,7 @@
           },
           {
             "kind": "ban",
-            "side": "radiant",
+            "side": null,
             "order": 11,
             "heroId": 38,
             "played": false,
@@ -890,7 +922,7 @@
           },
           {
             "kind": "ban",
-            "side": "radiant",
+            "side": null,
             "order": 12,
             "heroId": 93,
             "played": false,
@@ -898,7 +930,7 @@
           },
           {
             "kind": "ban",
-            "side": "radiant",
+            "side": null,
             "order": 13,
             "heroId": 128,
             "played": false,
@@ -906,7 +938,7 @@
           },
           {
             "kind": "ban",
-            "side": "radiant",
+            "side": null,
             "order": 14,
             "heroId": 14,
             "played": false,
@@ -914,7 +946,7 @@
           },
           {
             "kind": "ban",
-            "side": "dire",
+            "side": null,
             "order": 15,
             "heroId": 32,
             "played": false,
@@ -922,7 +954,7 @@
           },
           {
             "kind": "ban",
-            "side": "dire",
+            "side": null,
             "order": 16,
             "heroId": 29,
             "played": false,
@@ -930,7 +962,7 @@
           },
           {
             "kind": "ban",
-            "side": "dire",
+            "side": null,
             "order": 17,
             "heroId": 61,
             "played": false,

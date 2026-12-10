@@ -50,4 +50,15 @@ describe('matchContext', () => {
     ]);
     expect(context.citations.size).toBe(context.evidence.length);
   });
+
+  it("gives an all-pick draft's bans as the match's, not one side's", () => {
+    const draft = (JSON.parse(matchContext(data, 2).text) as { draft: Record<string, unknown> })
+      .draft;
+
+    expect(draft).not.toHaveProperty('radiant');
+    expect(draft.bannedBeforeThePicks).toHaveLength(8);
+    expect((draft.bannedBeforeThePicks as string[])[0]).toMatch(/^e\d+: Banned before the picks: /);
+    expect(draft.bansMean).toContain('neither side banned more than the other');
+    expect(draft.radiantPicks).toHaveLength(5);
+  });
 });

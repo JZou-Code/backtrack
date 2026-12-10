@@ -541,7 +541,7 @@
     ]
   },
   "metrics": {
-    "metricsVersion": 5,
+    "metricsVersion": 7,
     "matchId": 9125266122,
     "map": {
       "reason": "match not parsed",

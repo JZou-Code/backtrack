@@ -23,6 +23,7 @@ import {
 import { GameSection, type ChartReview } from './GameChart.tsx';
 import { Lanes } from './Lanes.tsx';
 import { MatchHeader } from './MatchHeader.tsx';
+import { headerBans } from './BanStrip.tsx';
 import { PatchChangesSection, usePatchChanges } from './PatchChanges.tsx';
 import { PlayerPanel } from './PlayerPanel.tsx';
 import { Positions } from './Positions.tsx';
@@ -217,7 +218,7 @@ export function Report({
 
   return (
     <article className="report">
-      <MatchHeader match={match} />
+      <MatchHeader match={match} bans={headerBans(metrics, match)} />
       {metrics === null ? null : <Draft metrics={metrics} match={match} />}
       {metrics === null ? null : <GameNotes metrics={metrics} />}
       {full ? (

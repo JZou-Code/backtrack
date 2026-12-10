@@ -24,7 +24,7 @@ export function run(fields: Partial<ModelRunRecord> = {}): ModelRunRecord {
     matchId: MATCH,
     playerSlot: 2,
     kind: 'review',
-    generator: 'review-p4+scripted',
+    generator: 'review-p6+scripted',
     question: null,
     toolCalls: [{ name: 'deaths', input: { player: 2 }, ok: true, resultChars: 410 }],
     inputTokens: 5200,

@@ -2,7 +2,7 @@
 
 The facts `src/metrics` takes from one stored match. Each metric is one small pure function. To change or drop a metric, change its function and this entry, and raise `METRICS_VERSION` in `src/metrics/types.ts` so stored metrics are computed again.
 
-Metrics version: 5. Version 5 adds the draft, pauses, each player's buybacks, runes, disconnects, damage taken and lane positions, the wards and the map image they are drawn on, and decides positions 4 and 5 by lane. Version 4 adds the positions and the radar scores, drops pure components from the major items, measures the winner's deficit as a share of both teams' total, and says why a death count and the death times differ. Version 3 kept the whole per-minute series for the charts, named the players of first blood, and gave each lost tower its tier and lane. Version 2 paired lane players by net worth rank (below); version 1 compared every player with the lane's richest enemy.
+Metrics version: 7. Version 7 treats Captains Draft as an ordered draft and shows another mode's draft for its bans even when its picks do not cover the ten heroes. Version 6 gives a ban outside Captains Mode no side: it was the whole match's. Version 5 adds the draft, pauses, each player's buybacks, runes, disconnects, damage taken and lane positions, the wards and the map image they are drawn on, and decides positions 4 and 5 by lane. Version 4 adds the positions and the radar scores, drops pure components from the major items, measures the winner's deficit as a share of both teams' total, and says why a death count and the death times differ. Version 3 kept the whole per-minute series for the charts, named the players of first blood, and gave each lost tower its tier and lane. Version 2 paired lane players by net worth rank (below); version 1 compared every player with the lane's richest enemy.
 
 ## Rules for every metric
 
@@ -163,11 +163,30 @@ It flags one game of five, the same as before for net worth; for xp it no longer
 
 ### Draft
 
-- Definition: every pick and ban OpenDota lists (`draftMetrics`, `src/metrics/draft.ts`), with the side (team 0 is Radiant), the hero, and for a pick whether a player of that side played the hero.
-- Order: in Captains Mode (game mode 2) the `order` field is the order of the draft, bans and picks together; both stored Captains Mode matches list 24 entries in the mode's structure (7 bans, 2 picks, 3 bans, 6 picks, 4 bans, 2 picks). In other modes OpenDota lists the picks first and the bans after them: the picks' order stands, but the bans of ranked all pick came from a vote before any pick, so they get no step.
-- Not played: 9126974930 lists 11 picks; Witch Doctor was picked by Radiant and not played. Such a pick is kept and marked.
+- Definition: every pick and ban OpenDota lists (`draftMetrics`, `src/metrics/draft.ts`), with the hero, and for a pick whether a player of that side played the hero. A pick has the side that picked it (team 0 is Radiant). In an ordered draft a ban has the side that banned it; in any other mode a ban has no side (`side: null`): it was the match's ban, closed to both teams, and OpenDota's `team` on it is not documented (data-sources.md), so it is not used.
+- Ordered drafts (`order: sequence`): Captains Mode (2) and Captains Draft (16). The page draws these as a board in draft order. Every other mode is `order: listed`: OpenDota lists the picks and then the bans, the order is not shown, and the page has no draft section: the bans are one line in the match header, under each team's heroes.
+- Applies: an ordered draft when its picks cover the ten heroes played; any other mode whenever OpenDota lists picks or bans. Does not apply, with the reason, when OpenDota lists nothing or a team is not 0 or 1.
+
+What `picks_bans` holds by mode, from real matches looked up on 2026-12-11 (OpenDota's explorer for recent public matches of each mode, then the match itself) and the stored matches:
+
+| Mode | Matches checked | `picks_bans` | Picks | Bans | Order and team | Shown as |
+|------|-----------------|--------------|-------|------|----------------|----------|
+| Captains Mode (2) | 9124853730, 9124792639 | yes, 24 entries | 10 | 14 | observed: 7 bans, 2 picks, 3 bans, 6 picks, 4 bans, 2 picks, each with its team | board |
+| Captains Draft (16) | 9133317888, 9133122890 (practice lobbies) | yes, 16 entries | 10 | 6 | observed: 6 bans alternating between the teams, then 10 picks in turns (1, 2, 2, 2, 2, 1), the same in both | board |
+| Ranked All Pick (22) | 8855104859, 9126974930, 9133430442, 9133414216; 5174682823 (2019) | yes | 10 (11 in 9126974930); 0 in 2019 | 8, 8, 7, 2; 2 in 2019 | picks first, bans after; the bans' `team` splits unevenly (5 and 3, 5 and 2, 2 and 0) and is not documented | ban line in the header |
+| Turbo (23) | 9125266122, 9133437213, 9133437066 | yes | 10, 9, 9 | 0 | picks only; a turbo match can list nine picks for ten heroes | nothing |
+| Random Draft (3) | 9133375795, 9133368866 | yes | 10, 12 | 0 | picks only; the pool the players chose from is not in the data, and nothing has `is_pick` false | nothing |
+| Single Draft (4) | 9133428990, 9133414788 | absent | | | | nothing |
+| Ability Draft (18) | 9133381902, 9133372819 | absent | | | | nothing |
+| All Pick (1), private lobby | 9132679887, 9132426197 | absent | | | | nothing |
+| All Pick (1), with bots | 9133448831, 9133445388 | absent | | | | nothing |
+| 1v1 Mid (21) | 9133250681 | absent | | | | nothing |
+| Event (19) | 9125267501 | empty | | | | nothing |
+
+Not checked: All Pick in a public lobby, All Random (5), All Random Death Match (20), Least Played (12) and Mutation. No recent public match of these was found (the explorer timed out or had none). They get the general rule: a listed draft shows its bans in the header, and no draft or no bans shows nothing. A Captains Mode or Captains Draft match whose draft does not apply says why under the Draft heading. No mode has a special case beyond the two ordered drafts.
+
+- Not played: 9126974930 lists 11 picks; Witch Doctor was picked by Radiant and not played. Such a pick is kept and marked: on the board in an ordered draft, and in the model's context in any mode. Outside an ordered draft the page does not show it.
 - Source: `picks_bans` (`order`, `team`, `is_pick`, `hero_id`), the players' `hero_id`.
-- Limits: does not apply when OpenDota lists nothing (1129793132, 9125267501), when the picks do not cover the ten heroes (5174682823 lists two bans and no picks), or with a team other than 0 or 1.
 
 ### Pauses
 

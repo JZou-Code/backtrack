@@ -201,7 +201,7 @@
     ]
   },
   "metrics": {
-    "metricsVersion": 5,
+    "metricsVersion": 7,
     "matchId": 9125267501,
     "map": {
       "reason": "not a standard 5v5: 4 players",

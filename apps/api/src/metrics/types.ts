@@ -2,7 +2,7 @@ import type { Block } from '@backtrack/shared';
 
 // Raise when the shape or meaning of any metric changes. Stored metrics with a lower version are
 // computed again from the stored match.
-export const METRICS_VERSION = 5;
+export const METRICS_VERSION = 7;
 
 export function applies<T>(value: T): Block<T> {
   return { applies: true, value };

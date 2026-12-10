@@ -69,13 +69,17 @@ All observed 2026-12-07 in the six stored matches.
 - `lane`, `lane_role` and `is_roaming` are set in the three parsed 10-player matches; 9124853730 has three roaming players. The event game and the unparsed matches have no lane.
 - `purchase_log` has each component and then the assembled item as its own entry: Ogre Axe, Mithril Hammer, then Black King Bar.
 
+### The draft by mode, 2026-12-11
+
+To see what `picks_bans` holds in each mode, recent public matches of each mode were found through OpenDota's explorer (`SELECT match_id, game_mode, lobby_type FROM public_matches WHERE game_mode = N ... ORDER BY match_id DESC LIMIT 3`) and 17 of them read with `GET /matches/{id}`: 20 explorer queries and 17 match requests, anonymous, a few seconds apart. Four explorer queries were refused with 429 and two timed out; All Random, All Random Death Match and a public-lobby All Pick were not found. Nothing from those matches is stored; what they showed is the table in metrics.md.
+
 ### What the parsed fields mean
 
 Read in OpenDota's code on 2026-12-08 (odota/parser at 3ed840663c4d, odota/core at ee679da9616a, odota/web at a076d88a9aa6, dotaconstants at 3c962c20ddec). The match JSON comes from the parser's `CreateParsedDataBlob.java`. Every `time` is game seconds from the horn; from patch 7.32e replays on, paused ticks are left out, so the game clock stops in a pause.
 
 | Field | What it is | How it was checked here |
 |-------|------------|-------------------------|
-| `picks_bans` | Valve's draft: `order`, `team` (0 Radiant), `is_pick`, `hero_id`. Present in unparsed matches | Picks against the heroes played on all stored matches; the two Captains Mode matches follow the mode's 24-step structure. All pick lists the picks first and the bans after |
+| `picks_bans` | Valve's draft: `order`, `team` (0 Radiant), `is_pick`, `hero_id`. Present in unparsed matches. Valve's `CMatchHeroSelectEvent` (dota_gcmessages_common.proto) has the three fields and no comment; OpenDota's spec says `team` is "The team that picked or banned the hero". On an all-pick ban its meaning is not documented anywhere read here (taken to be the nominating player's side, not confirmed), so Backtrack does not use it | Picks against the heroes played on all stored matches; the two Captains Mode matches follow the mode's 24-step structure. All pick lists the picks first and the bans after |
 | `pauses` | Each pause's start in game time and its length in whole seconds; only for replays from 7.32e on | Read in the parser |
 | `connection_log` | Only `disconnect` (the chat event "disconnected, waiting for reconnect") and `reconnect`; abandons and other connection messages are dropped by the parser | Read in the parser; 9124853730 has reconnects with no disconnect at the 15:00 pause |
 | `buyback_log` | One entry per buyback | Matches `buyback_count` for every player of every stored parsed match |

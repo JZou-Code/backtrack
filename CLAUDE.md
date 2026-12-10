@@ -77,7 +77,7 @@ apps/web
   src/components   Help: the question mark beside a heading and its note
   src/features/match            the page: form, polling, states, the report
   src/features/match/sections   header, draft, lead chart, scoreboard, lanes, positions, wards, player panel, states
-  src/features/match/charts     pure layout maths (scales, ticks, marker lanes) and SVG parts
+  src/features/match/charts     pure layout maths (scales, ticks, marker lanes, the draft board) and SVG parts
   src/features/match/model      pure: events, the comeback line, lane pairs, default player
   src/features/match/review     the review section, evidence targets and the chip jump
   src/features/match/fixtures   real API answers for component tests

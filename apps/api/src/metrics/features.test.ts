@@ -42,6 +42,35 @@ describe('draftMetrics', () => {
     });
   });
 
+  it('keeps the order of a Captains Draft, as the real matches list it', () => {
+    // 6 bans alternating between the teams, then 10 picks in turns, as in 9133317888.
+    const sequence = [1, 0, 1, 0, 1, 0].map((team, i) => ({
+      team,
+      hero_id: 20 + i,
+      is_pick: false,
+    }));
+    const pickTeams = [1, 0, 0, 1, 1, 0, 0, 1, 1, 0];
+    const next = { radiant: 1, dire: 6 };
+    const picks = pickTeams.map((team) => {
+      const side = team === 0 ? 'radiant' : 'dire';
+      const hero_id = next[side];
+      next[side] += 1;
+      return { team, hero_id, is_pick: true };
+    });
+    const match = buildMatch(TEN, {
+      game_mode: 16,
+      picks_bans: [...sequence, ...picks].map((entry, order) => ({ ...entry, order })),
+    });
+    const block = draftMetrics(match, TEST_CONSTANTS);
+    if (!block.applies) throw new Error(block.reason);
+
+    expect(block.value.order).toBe('sequence');
+    expect(block.value.entries.slice(0, 2).map((e) => [e.kind, e.side])).toEqual([
+      ['ban', 'dire'],
+      ['ban', 'radiant'],
+    ]);
+  });
+
   it('lists the picks of other modes, and marks a pick no one played', () => {
     const match = buildMatch(TEN, {
       game_mode: 22,
@@ -54,17 +83,49 @@ describe('draftMetrics', () => {
     expect(block.value.entries.at(-1)).toMatchObject({ heroId: 30, kind: 'pick', played: false });
   });
 
+  it("gives a ban outside Captains Mode no side: it was the whole match's", () => {
+    const bans = [
+      { team: 0, hero_id: 20 },
+      { team: 1, hero_id: 21 },
+    ];
+    const listed = draftMetrics(
+      buildMatch(TEN, { game_mode: 22, picks_bans: draft(bans) }),
+      TEST_CONSTANTS,
+    );
+    const captains = draftMetrics(
+      buildMatch(TEN, { game_mode: 2, picks_bans: draft(bans) }),
+      TEST_CONSTANTS,
+    );
+    if (!listed.applies || !captains.applies) throw new Error('no draft');
+
+    expect(listed.value.entries.filter((e) => e.kind === 'ban').map((e) => e.side)).toEqual([
+      null,
+      null,
+    ]);
+    expect(captains.value.entries.filter((e) => e.kind === 'ban').map((e) => e.side)).toEqual([
+      'radiant',
+      'dire',
+    ]);
+  });
+
   it('does not apply without picks and bans, without every hero picked, or with an odd team', () => {
     expect(draftMetrics(buildMatch(TEN), TEST_CONSTANTS)).toEqual({
       applies: false,
       reason: 'OpenDota lists no picks or bans for this match',
     });
-    const bansOnly = buildMatch(TEN, {
-      picks_bans: [{ order: 0, team: 0, hero_id: 20, is_pick: false }],
-    });
-    expect(draftMetrics(bansOnly, TEST_CONSTANTS)).toEqual({
+    // An ordered draft must cover the ten heroes; another mode's draft is shown for its bans.
+    const bansOnly = (game_mode: number) =>
+      buildMatch(TEN, {
+        game_mode,
+        picks_bans: [{ order: 0, team: 0, hero_id: 20, is_pick: false }],
+      });
+    expect(draftMetrics(bansOnly(2), TEST_CONSTANTS)).toEqual({
       applies: false,
       reason: 'the draft lists 0 of the 10 heroes played',
+    });
+    expect(draftMetrics(bansOnly(22), TEST_CONSTANTS)).toMatchObject({
+      applies: true,
+      value: { order: 'listed', entries: [{ kind: 'ban', side: null }] },
     });
     const odd = buildMatch(TEN, { picks_bans: draft([{ team: 2, hero_id: 20 }]) });
     expect(draftMetrics(odd, TEST_CONSTANTS)).toMatchObject({ applies: false });

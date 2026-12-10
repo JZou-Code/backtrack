@@ -1,7 +1,11 @@
+import type { DraftEntry } from '@backtrack/shared';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
 import { BASIC, FULL, ROAMING, UNPARSED } from '../fixtures/index.ts';
+import { BANS_SHOWN, headerBans } from './BanStrip.tsx';
 import { Draft, GameNotes, gameNotes } from './Draft.tsx';
+import { MatchHeader } from './MatchHeader.tsx';
 import { DamageTakenBlock, LaneHeatmap, PlayerEvents } from './PlayerExtras.tsx';
 import { wardPhases, Wards, wardsIn } from './Wards.tsx';
 
@@ -11,40 +15,181 @@ function player(slot: number) {
   return found;
 }
 
-describe('Draft', () => {
-  it('shows each side with its bans struck out and its picks numbered in order', () => {
-    render(<Draft metrics={FULL.metrics} match={FULL.match} />);
+// A listed draft with n bans, built on the all-pick match: its ten picks, then n bans of the heroes
+// of the other fixtures and made-up ids past them.
+function withBans(n: number): typeof FULL.metrics {
+  if (!FULL.metrics.draft.applies) throw new Error('no draft');
+  const picks = FULL.metrics.draft.value.entries.filter((e) => e.kind === 'pick');
+  const bans = Array.from({ length: n }, (_, i) => ({
+    order: picks.length + i,
+    side: null,
+    kind: 'ban' as const,
+    heroId: 200 + i,
+    heroName: `Hero ${i + 1}`,
+    played: false,
+  }));
+  return {
+    ...FULL.metrics,
+    draft: { applies: true, value: { order: 'listed', entries: [...picks, ...bans] } },
+  };
+}
 
-    const radiantPicks = screen.getByRole('list', { name: 'Radiant picks' });
-    expect(within(radiantPicks).getAllByRole('listitem')).toHaveLength(5);
-    expect(within(radiantPicks).getByText('2. Ring Master, picked')).toBeInTheDocument();
-    const direBans = screen.getByRole('list', { name: 'Dire bans' });
-    expect(within(direBans).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(direBans).getAllByText(/, banned$/)).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'About the draft' })).toHaveAccessibleDescription(
-      /bans come from a vote before any pick/,
-    );
-  });
-
-  it('numbers every step of a Captains Mode draft', () => {
+describe('Draft: an ordered draft', () => {
+  it('shows a Captains Mode draft in true order, each step named, bans and picks per side', () => {
     render(<Draft metrics={ROAMING.metrics} match={ROAMING.match} />);
 
-    expect(screen.getByText('1. Magnus, banned')).toBeInTheDocument();
-    expect(screen.getByText('8. Earthshaker, picked')).toBeInTheDocument();
-    expect(screen.getByText('9. Monkey King, picked')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'About the draft' })).toHaveAccessibleDescription(
-      /order of the draft/,
+    const steps = within(screen.getByRole('group', { name: 'The draft in order' })).getAllByRole(
+      'listitem',
     );
+    expect(steps).toHaveLength(24);
+    expect(steps[0]).toHaveAccessibleName('Step 1, Radiant ban: Magnus');
+    expect(steps[2]).toHaveAccessibleName('Step 3, Dire ban: Largo');
+    expect(steps[7]).toHaveAccessibleName('Step 8, Radiant pick: Earthshaker');
+    expect(steps[7]).toHaveAttribute('tabindex', '0');
+    expect(steps[7]).toHaveAttribute('data-evidence', 'draft-7');
+    expect(screen.getByRole('heading', { name: 'Draft' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Bans' })).toBeNull();
   });
 
-  it('shows the draft of an unparsed match, and says why there is none', () => {
-    render(<Draft metrics={UNPARSED.metrics} match={UNPARSED.match} />);
-    expect(screen.getByRole('list', { name: 'Radiant picks' })).toBeInTheDocument();
+  it('lays a wide board out like a broadcast: a row per team, one tile size, numbered', () => {
+    render(<Draft metrics={ROAMING.metrics} match={ROAMING.match} />);
 
-    render(<Draft metrics={BASIC.metrics} match={BASIC.match} />);
+    const steps = within(screen.getByRole('group', { name: 'The draft in order' })).getAllByRole(
+      'listitem',
+    );
+    const tiles = steps.map((step) => step.querySelector<HTMLElement>('.draft-tile'));
+    expect(new Set(tiles.map((tile) => tile?.style.width)).size).toBe(1);
+    expect(within(steps[0] as HTMLElement).getByText('Magnus')).toHaveClass('draft-name');
+    expect(within(steps[0] as HTMLElement).getByText('1')).toHaveClass('draft-number');
+    expect(within(steps[23] as HTMLElement).getByText('24')).toHaveClass('draft-number');
+    expect(steps[0]).toHaveClass('draft-ban', 'draft-radiant');
+    expect(steps[0]?.style.gridRow).toBe('1');
+    expect(steps[2]).toHaveClass('draft-ban', 'draft-dire');
+    expect(steps[2]?.style.gridRow).toBe('2');
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+  });
+
+  it("lays a narrow board out like the game's draft screen, still in draft order", () => {
+    // A board 358 pixels wide, as on a phone.
+    class PhoneWidth {
+      readonly report: ResizeObserverCallback;
+      constructor(report: ResizeObserverCallback) {
+        this.report = report;
+      }
+      observe() {
+        this.report(
+          [{ contentRect: { width: 358 } } as ResizeObserverEntry],
+          this as unknown as ResizeObserver,
+        );
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', PhoneWidth);
+    try {
+      render(<Draft metrics={ROAMING.metrics} match={ROAMING.match} />);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    const group = screen.getByRole('group', { name: 'The draft in order' });
+    const lists = within(group).getAllByRole('list');
+    expect(lists.map((list) => list.getAttribute('aria-label'))).toEqual([
+      'Bans 1: steps 1 to 7',
+      'Picks 1: steps 8 to 9',
+      'Bans 2: steps 10 to 12',
+      'Picks 2: steps 13 to 18',
+      'Bans 3: steps 19 to 22',
+      'Picks 3: steps 23 to 24',
+    ]);
+    const steps = within(group).getAllByRole('listitem');
+    expect(steps.map((step) => step.getAttribute('data-evidence'))).toEqual(
+      Array.from({ length: 24 }, (_, i) => `draft-${i}`),
+    );
+    expect(steps[0]?.style.gridColumn).toBe('1');
+    expect(steps[2]?.style.gridColumn).toBe('2');
+    // Radiant's third ban is step 5, under its first two.
+    expect(steps[4]?.style.gridRow).toBe('3');
+  });
+
+  it('says why when a Captains Mode draft cannot be shown', () => {
+    const metrics = {
+      ...ROAMING.metrics,
+      draft: { applies: false as const, reason: 'the draft lists 9 of the 10 heroes played' },
+    };
+    render(<Draft metrics={metrics} match={ROAMING.match} />);
+
     expect(
-      screen.getByText('Not available: OpenDota lists no picks or bans for this match.'),
+      screen.getByText('Not available: the draft lists 9 of the 10 heroes played.'),
     ).toBeInTheDocument();
+  });
+
+  it('is not a section in other modes, whatever their draft lists', () => {
+    for (const fixture of [FULL, UNPARSED, BASIC]) {
+      const { container, unmount } = render(
+        <Draft metrics={fixture.metrics} match={fixture.match} />,
+      );
+      expect(container).toBeEmptyDOMElement();
+      unmount();
+    }
+  });
+});
+
+// The all-pick match's header, with the bans given; the header links to its patch.
+function Header({ bans }: { bans: DraftEntry[] }) {
+  return (
+    <MemoryRouter>
+      <MatchHeader match={FULL.match} bans={bans} />
+    </MemoryRouter>
+  );
+}
+
+describe('MatchHeader: bans outside an ordered draft', () => {
+  it('shows the bans as one line of small struck-through thumbnails, named for a screen reader', () => {
+    render(<Header bans={headerBans(FULL.metrics, FULL.match)} />);
+
+    const strip = screen.getByRole('group', { name: 'Bans' });
+    const bans = within(strip).getAllByRole('listitem');
+    expect(bans).toHaveLength(8);
+    expect(bans[0]).toHaveAccessibleName('Banned: Juggernaut');
+    expect(bans[0]).toHaveAttribute('data-evidence', 'draft-10');
+    expect(bans[0]).toHaveAttribute('tabindex', '0');
+    expect(bans[0]?.querySelector('img')).toHaveAttribute('width', '40');
+    expect(
+      within(strip).getByRole('button', { name: 'About the bans' }),
+    ).toHaveAccessibleDescription(/closed to both teams/);
+    expect(screen.queryByText(/Radiant ban|Dire ban|Pick 1|not played/)).toBeNull();
+  });
+
+  it('shows nothing for a match with no bans, no draft, or a draft board', () => {
+    for (const fixture of [UNPARSED, BASIC, ROAMING]) {
+      expect(headerBans(fixture.metrics, fixture.match)).toEqual([]);
+    }
+    expect(headerBans(null, FULL.match)).toEqual([]);
+    render(<Header bans={headerBans(withBans(0), FULL.match)} />);
+
+    expect(screen.queryByRole('group', { name: 'Bans' })).toBeNull();
+    expect(screen.queryByText(/ban/i)).toBeNull();
+  });
+
+  it('shows 16 bans whole, and folds a longer list behind a more button', () => {
+    const { unmount } = render(<Header bans={headerBans(withBans(16), FULL.match)} />);
+    expect(
+      within(screen.getByRole('list', { name: 'Banned heroes' })).getAllByRole('listitem'),
+    ).toHaveLength(16);
+    expect(screen.queryByRole('button', { name: /more/ })).toBeNull();
+    unmount();
+
+    render(<Header bans={headerBans(withBans(34), FULL.match)} />);
+    const list = () => within(screen.getByRole('list', { name: 'Banned heroes' }));
+    expect(list().getAllByRole('listitem')).toHaveLength(BANS_SHOWN);
+    const toggle = screen.getByRole('button', { name: '+18 more' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(list().getAllByRole('listitem')).toHaveLength(34);
+    expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 });
 

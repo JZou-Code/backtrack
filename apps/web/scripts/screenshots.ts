@@ -29,6 +29,8 @@ interface Shot {
   viewportOnly?: boolean;
   // Saves only this element, after the clicks.
   element?: string;
+  // Saves the part of the page from the top of the first element to the bottom of the second.
+  span?: [string, string];
   // Answers the review request with this, or never when 'hang'; the rest of the page is real.
   reviewStub?: Answer | 'hang';
   // Answers every question with this.
@@ -181,13 +183,52 @@ const SHOTS: Shot[] = [
     click: ['label:has(input[value="all"])'],
     element: 'section[aria-labelledby="wards-heading"]',
   })),
-  {
-    name: `draft-9124853730-1440`,
-    path: '/?match=9124853730',
-    width: 1440,
-    ready: 'Draft',
-    element: 'section[aria-labelledby="draft-heading"]',
-  },
+  // The top of the page and the draft board, for a Captains Mode and a Captains Draft match: one
+  // row per team where there is room, a column per team where there is not. The Captains Draft
+  // match has no review fixture, so its review is answered as unavailable without a model run.
+  ...(['9124853730', '9133317888'] as const).flatMap((id) =>
+    [1440, 1280, 768, 390].flatMap((width) => {
+      const common = {
+        path: `/?match=${id}`,
+        width,
+        ready: 'Picks 1',
+        ...(id === '9133317888'
+          ? {
+              reviewStub: {
+                status: 200,
+                body: { status: 'unavailable', reason: 'no review for this shot' },
+              },
+            }
+          : {}),
+      };
+      return [
+        {
+          ...common,
+          name: `top-${id}-${width}`,
+          span: ['header.match-head', 'section[aria-labelledby="draft-heading"]'] as [
+            string,
+            string,
+          ],
+        },
+        {
+          ...common,
+          name: `draft-${id}-${width}`,
+          element: 'section[aria-labelledby="draft-heading"]',
+        },
+      ];
+    }),
+  ),
+  // The header of an all-pick match, with its bans in one line, and of the unparsed turbo match,
+  // which has none.
+  ...['8855104859', '9125266122'].flatMap((id) =>
+    [1440, 768, 390].map((width) => ({
+      name: `top-${id}-${width}`,
+      path: `/?match=${id}`,
+      width,
+      ready: 'kills',
+      element: 'header.match-head',
+    })),
+  ),
   // Live model shots: they need the model key in .env and spend model runs, and the running
   // shot shows a real run only when the review is not cached. Run them by name, in this order:
   // the running shot starts the run, the next ones wait for it.
@@ -268,12 +309,12 @@ const SHOTS: Shot[] = [
     width: 1440,
     ready: 'Only the basic data',
   },
-  {
-    name: 'unparsed-9125266122-1440',
+  ...[1440, 1280, 768, 390].map((width) => ({
+    name: `unparsed-9125266122-${width}`,
     path: '/?match=9125266122',
-    width: 1440,
+    width,
     ready: 'Only the basic data',
-  },
+  })),
   {
     name: 'invalid-id-1440',
     path: '/?match=12x',
@@ -395,7 +436,7 @@ async function loadAll(page: Page): Promise<void> {
 async function measure(page: Page): Promise<Omit<Measured, 'name' | 'console' | 'probe'>> {
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
-    const scrollers = [...document.querySelectorAll('.table-scroll')];
+    const scrollers = [...document.querySelectorAll('.table-scroll, .draft-frame')];
     const overflowing = [...document.querySelectorAll('body *')]
       .filter((el) => {
         const box = el.getBoundingClientRect();
@@ -549,6 +590,56 @@ async function tooltipBounds(page: Page): Promise<{ checked: number; outside: st
   return { checked: count, outside };
 }
 
+type Draft = { applies: boolean; value?: { order: string; entries: Record<string, unknown>[] } };
+
+// The all-pick match with 34 bans: real heroes from the stored fixtures, with their portraits, so
+// the header's ban line is shown folded, at a size no stored match has.
+async function manyBansShots(): Promise<Shot[]> {
+  const base = await fixture(8855104859);
+  const others = await Promise.all([9124853730, 9125266122].map((id) => fixture(id)));
+  const heroes = new Map<number, string>();
+  const images: Record<string, unknown> = {};
+  for (const state of [base, ...others]) {
+    const match = state.match as { images: { heroes: Record<string, unknown> } };
+    Object.assign(images, match.images.heroes);
+    const draft = (state.metrics as { draft: Draft }).draft;
+    for (const entry of draft.value?.entries ?? []) {
+      heroes.set(entry.heroId as number, entry.heroName as string);
+    }
+  }
+  const metrics = base.metrics as { draft: Draft };
+  const picks = (metrics.draft.value?.entries ?? []).filter((e) => e.kind === 'pick');
+  const pickIds = new Set(picks.map((e) => e.heroId));
+  const bans = [...heroes]
+    .filter(([id]) => !pickIds.has(id))
+    .slice(0, 34)
+    .map(([heroId, heroName], i) => ({
+      order: picks.length + i,
+      side: null,
+      kind: 'ban',
+      heroId,
+      heroName,
+      played: false,
+    }));
+  const match = base.match as { images: Record<string, unknown> };
+  const state = {
+    ...base,
+    match: { ...match, images: { ...match.images, heroes: images } },
+    metrics: {
+      ...(base.metrics as object),
+      draft: { applies: true, value: { order: 'listed', entries: [...picks, ...bans] } },
+    },
+  };
+  return [1440, 768, 390].map((width) => ({
+    name: `top-bans-${bans.length}-${width}`,
+    path: '/?match=8855104859',
+    width,
+    ready: `+${bans.length - 16} more`,
+    element: 'header.match-head',
+    stub: { GET: { status: 200, body: state }, POST: { status: 405, body: {} } },
+  }));
+}
+
 async function waitingShot(): Promise<Shot> {
   const unparsed = await fixture(9125266122);
   const match = unparsed.match as Record<string, unknown>;
@@ -678,7 +769,13 @@ async function main(): Promise<void> {
             ready: 'Waiting for OpenDota',
           },
         ];
-  const all = [...SHOTS, await waitingShot(), await parseNotRequestedShot(), ...liveShots];
+  const all = [
+    ...SHOTS,
+    await waitingShot(),
+    await parseNotRequestedShot(),
+    ...(await manyBansShots()),
+    ...liveShots,
+  ];
   // A live shot spends a model run, so a run with no names leaves it out.
   const shots = all.filter((shot) => (only.size === 0 ? shot.live !== true : only.has(shot.name)));
   const skipped = all.filter((shot) => only.size === 0 && shot.live === true);
@@ -788,7 +885,20 @@ async function main(): Promise<void> {
           await loadAll(page);
         }
         const measured = await measure(page);
-        if (shot.element !== undefined) {
+        if (shot.span !== undefined) {
+          const [from, to] = await Promise.all(
+            shot.span.map((selector) => page.locator(selector).first().boundingBox()),
+          );
+          if (from === null || from === undefined || to === null || to === undefined) {
+            throw new Error(`no ${shot.span.join(' or ')}`);
+          }
+          const top = await page.evaluate(() => window.scrollY);
+          await page.screenshot({
+            path: `${OUT}${shot.name}.png`,
+            fullPage: true,
+            clip: { x: 0, y: from.y + top, width: shot.width, height: to.y + to.height - from.y },
+          });
+        } else if (shot.element !== undefined) {
           await page
             .locator(shot.element)
             .first()

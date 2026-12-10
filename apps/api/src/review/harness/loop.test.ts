@@ -409,12 +409,12 @@ describe('writeReview with a scripted model', () => {
       allowed: written.harness.allowed,
     });
 
-    expect(written.generator).toBe('review-p4+scripted');
+    expect(written.generator).toBe('review-p6+scripted');
     expect(written.review.subject).toEqual({
       matchId: 8855104859,
       playerSlot: 2,
-      metricsVersion: 5,
-      generator: 'review-p4+scripted',
+      metricsVersion: 7,
+      generator: 'review-p6+scripted',
     });
     expect(written.harness.repaired).toBe(true);
     expect(written.droppedIds).toEqual([{ where: 'finding', index: 2, id: 'e999' }]);

@@ -20,6 +20,10 @@ export function isFinalJobStatus(status: JobStatus): boolean {
   return FINAL_JOB_STATUSES.includes(status);
 }
 
+// Game modes whose draft OpenDota lists in the order it was made, each side's bans and picks in
+// turn: Captains Mode (2) and Captains Draft (16). The draft metric explains how this was checked.
+export const SEQUENCE_MODES: ReadonlySet<number> = new Set([2, 16]);
+
 // The largest match id the API accepts. Match ids were around 9.1 billion in December 2026.
 export const MAX_MATCH_ID = 100_000_000_000;
 

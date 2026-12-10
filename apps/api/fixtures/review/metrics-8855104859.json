@@ -1,5 +1,5 @@
 {
-  "metricsVersion": 5,
+  "metricsVersion": 7,
   "matchId": 8855104859,
   "map": {
     "value": {
@@ -94,7 +94,7 @@
         },
         {
           "kind": "ban",
-          "side": "radiant",
+          "side": null,
           "order": 10,
           "heroId": 8,
           "played": false,
@@ -102,7 +102,7 @@
         },
         {
           "kind": "ban",
-          "side": "radiant",
+          "side": null,
           "order": 11,
           "heroId": 38,
           "played": false,
@@ -110,7 +110,7 @@
         },
         {
           "kind": "ban",
-          "side": "radiant",
+          "side": null,
           "order": 12,
           "heroId": 93,
           "played": false,
@@ -118,7 +118,7 @@
         },
         {
           "kind": "ban",
-          "side": "radiant",
+          "side": null,
           "order": 13,
           "heroId": 128,
           "played": false,
@@ -126,7 +126,7 @@
         },
         {
           "kind": "ban",
-          "side": "radiant",
+          "side": null,
           "order": 14,
           "heroId": 14,
           "played": false,
@@ -134,7 +134,7 @@
         },
         {
           "kind": "ban",
-          "side": "dire",
+          "side": null,
           "order": 15,
           "heroId": 32,
           "played": false,
@@ -142,7 +142,7 @@
         },
         {
           "kind": "ban",
-          "side": "dire",
+          "side": null,
           "order": 16,
           "heroId": 29,
           "played": false,
@@ -150,7 +150,7 @@
         },
         {
           "kind": "ban",
-          "side": "dire",
+          "side": null,
           "order": 17,
           "heroId": 61,
           "played": false,

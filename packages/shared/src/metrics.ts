@@ -388,7 +388,9 @@ export interface RadarMetrics {
 export interface DraftEntry {
   // OpenDota's order field, from 0.
   order: number;
-  side: Side;
+  // The side that picked, or that banned in Captains Mode. null for a ban of another mode: it was
+  // a ban for the whole match, from the players' nominations before the picks, not one side's ban.
+  side: Side | null;
   kind: 'pick' | 'ban';
   heroId: number;
   heroName: string;
@@ -397,9 +399,10 @@ export interface DraftEntry {
 }
 
 export interface DraftMetrics {
-  // sequence: Captains Mode, where the order is the order of the draft, bans and picks together.
-  // listed: other modes, where OpenDota lists the picks first and the bans after them, so only
-  // the picks' order means anything; in ranked all pick the bans came from a vote before the picks.
+  // sequence: Captains Mode, where the order is the order of the draft, bans and picks together,
+  // and each ban is one side's. listed: other modes, where OpenDota lists the picks first and the
+  // bans after them, so only the picks' order means anything, and the bans are the match's, from
+  // the players' nominations before the picks.
   order: 'sequence' | 'listed';
   entries: DraftEntry[];
 }
