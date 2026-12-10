@@ -92,8 +92,12 @@ select {
   outline-offset: 2px;
 }
 
+/* Held at the top left of its positioned box: left where it falls, at the end of a line, it can
+   reach past the edge of a narrow page and make it scroll sideways. */
 .visually-hidden {
   position: absolute !important;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -184,8 +188,10 @@ select {
 
 /* Lookup form */
 
+/* minmax(0, 1fr): the input's own width would otherwise make the form wider than a phone. */
 .lookup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
 }
 
@@ -279,6 +285,7 @@ select {
 
 .landing-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -496,9 +503,11 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+/* The teams' columns may be narrower than five full portraits: the portraits shrink rather than
+   push the page wider. */
 .faceoff {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   gap: 1.5rem;
 }
@@ -561,12 +570,15 @@ select {
 
 .portraits li {
   display: grid;
+  flex: 0 1 88px;
   gap: 0.3rem;
-  width: 88px;
   min-width: 0;
 }
 
 .portraits .game-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   border-radius: 4px;
   border-bottom: 3px solid var(--radiant);
 }
@@ -619,6 +631,8 @@ select {
 
 .img-fallback {
   display: inline-grid;
+  /* The box's size is set inline; a narrower parent wins. */
+  max-width: 100%;
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -631,9 +645,12 @@ select {
 
 /* Sections */
 
+/* One column that is never wider than the page: wide content, such as the scoreboard, scrolls
+   inside its own area instead of widening the section. */
 .section {
   margin-top: var(--section-gap);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -2203,17 +2220,6 @@ button.hero-name[aria-pressed='true'] {
     gap: 0.3rem;
   }
 
-  .portraits li {
-    width: calc((100vw - 2rem - 1.2rem) / 5);
-    max-width: 88px;
-  }
-
-  .portraits .game-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-
   .game-chart,
   .player {
     padding: 0.75rem;
@@ -2449,6 +2455,20 @@ button.hero-name[aria-pressed='true'] {
 
   .duel-value {
     font-size: var(--step-small);
+  }
+}
+
+/* The narrowest phones: the value columns, gaps and pill give a little more to the bars, so a pill
+   still fits beside its bar at 320 pixels. */
+@media (max-width: 23rem) {
+  .duel-stat {
+    grid-template-columns: minmax(0, 1fr) 3rem 3.75rem 3rem minmax(0, 1fr);
+    column-gap: 0.2rem;
+  }
+
+  .duel-delta {
+    padding: 0.05rem 0.25rem;
+    font-size: 0.625rem;
   }
 }
 

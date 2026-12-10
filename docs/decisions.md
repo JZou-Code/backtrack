@@ -4,6 +4,14 @@ Draft. Ji will rewrite these in his own words.
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-11: CI on GitHub Actions
+
+One workflow, one job: install with `npm ci`, then the format check, lint, type check, the API and web unit tests, the database tests and the web build, each its own step so a failure names itself. Splitting into jobs would install the dependencies once per job for no clearer message. The database tests run on a Postgres 17 service, the version in docker-compose.yml. CI has no secrets: the model key is read from `.env` only and CI has none, so the sample generator answers, and no test reaches the network (checked by running the tests with every connection to another machine refused). The workflow may only read the repository; a newer push cancels the run before it. The overflow check is not in CI: it needs the dev servers with the stored matches and a browser.
+
+## 2026-12-11: no page scrolls sideways, from 320 to 1600 pixels
+
+At 1024 the page scrolled sideways: the header's ten 88 pixel portraits and the kill score need about 1,220 pixels, and the scoreboard's 70rem table widened its section. The header's portraits now shrink with the page (about 64 pixels at 1024) beside the score, and a section is one column never wider than the page, so the scoreboard scrolls inside its own area. A sweep of every page state the screenshot script knows, at every 16 pixels from 320 to 1600, found three more causes, all at 320 to 336: the lookup form's input on the landing page, the position rows' pills, and screen-reader text held at the end of a line, which reached past the edge. `npm run check:overflow -w apps/web` runs the sweep again.
+
 ## 2026-12-11: the header stays whole
 
 Ji missed the big score bar. The header is back as it was before part 13, with both teams' rows of portraits around the kill score, in every mode, with or without a draft. The draft no longer repeats the heroes in a way that would make the header redundant.

@@ -14,6 +14,8 @@ Node version is in `.nvmrc`. Run everything from the repo root.
 | Start the API (3010) and the web page (5180) | `npm run dev` |
 | Start the API alone, no watch | `npm run start -w apps/api` |
 | Screenshots of the page in headless Chromium (dev servers running); reviews come from fixtures, live model shots only by name | `npm run screenshots -w apps/web` |
+| Check that no page state scrolls sideways from 320 to 1600 pixels (dev servers running, one headless Chromium, about 5 minutes) | `npm run check:overflow -w apps/web` |
+| Build the web page | `npm run build -w apps/web` |
 | All tests | `npm test` |
 | Tests for one workspace | `npm test -w apps/api` or `npm test -w apps/web` |
 | Type check | `npm run typecheck` |
@@ -102,7 +104,7 @@ docs               decisions, metrics, data sources, roadmap, screenshots
 - `npm run dev` runs the API under `node --watch --import tsx`, not `tsx watch`: `tsx watch` kills the API on the second Ctrl-C signal before it has stopped. The API keeps its SIGINT and SIGTERM listeners (`process.on`, not `once`).
 - An API route handler only checks input and calls a plain function in `src/match-api`. Answer shapes live in `packages/shared`; an error answer is `{ error }`.
 - The web page takes `fetch` from `FetchProvider`, so component tests pass a fake API. Component tests use Testing Library in jsdom.
-- A headless browser runs only through `npm run screenshots -w apps/web`, and only when the task asks for a browser check. Check `uptime` first and wait if the 1-minute load is above 8. One browser at a time, closed in `finally`. Afterwards confirm no `chrome-headless-shell` process is left; end a stray one by its exact PID. Never `pkill` or `killall` by name: Ji's own Chrome is open.
+- A headless browser runs only through `npm run screenshots -w apps/web` or `npm run check:overflow -w apps/web`, and only when the task asks for a browser check. Check `uptime` first and wait if the 1-minute load is above 8. One browser at a time, closed in `finally`. Afterwards confirm no `chrome-headless-shell` process is left; end a stray one by its exact PID. Never `pkill` or `killall` by name: Ji's own Chrome is open.
 - Text never wears a team colour, and a side is never shown by colour alone: Radiant is left or above, Dire right or below, with a label. Layout maths for charts goes in `charts/` as plain functions with tests.
 - `src/metrics` is pure: no I/O, no clock. A metric is facts only, never a score or a judgement, and every block holds its values or the reason it does not apply. A change to any metric changes `docs/metrics.md` and raises `METRICS_VERSION`.
 - Valve gets about one request a second: notes requests are spaced by message delay, never sent in a burst. A change to how notes become rows is applied with `--reload-notes`, which reads the stored blobs, not Valve.

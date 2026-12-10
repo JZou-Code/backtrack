@@ -3,7 +3,7 @@
 // console messages, tab order and tooltip bounds. Run with the dev servers up:
 //   npm run screenshots -w apps/web -- [name ...]
 import { mkdir, readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type BrowserContext, type Page } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5180';
@@ -11,7 +11,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:5180';
 const SECTION_DIR = process.env.SECTION_DIR;
 const OUT = fileURLToPath(new URL('../../../docs/screenshots/', import.meta.url));
 
-interface Shot {
+export interface Shot {
   name: string;
   path: string;
   width: number;
@@ -90,10 +90,14 @@ const MATCH = 8855104859;
 // The sample review of Wraith King, dressed as a model's answer: the shape a model run returns,
 // with a cite-only ward chip and the lookups a run would list. For the screenshots only.
 
+// The standard widths: desktop, small laptop, a small laptop or a tablet held sideways, a tablet,
+// a phone.
+const WIDTHS = [1440, 1280, 1024, 768, 390];
+
 const SHOTS: Shot[] = [
   { name: 'landing-1440', path: '/', width: 1440, ready: 'Read a Dota 2 match' },
   { name: 'landing-390', path: '/', width: 390, ready: 'Read a Dota 2 match' },
-  ...[1440, 1280, 768, 390].map((width) => ({
+  ...WIDTHS.map((width) => ({
     name: `report-${MATCH}-${width}`,
     // Wraith King chosen in the review.
     path: `/?match=${MATCH}&player=2`,
@@ -120,7 +124,7 @@ const SHOTS: Shot[] = [
     ready: 'How the game went',
     block: '**/heroes/lion.png*',
   },
-  ...[1440, 1280, 768, 390].map((width) => ({
+  ...WIDTHS.map((width) => ({
     name: `report-9124853730-${width}`,
     path: '/?match=9124853730',
     width,
@@ -187,7 +191,7 @@ const SHOTS: Shot[] = [
   // row per team where there is room, a column per team where there is not. The Captains Draft
   // match has no review fixture, so its review is answered as unavailable without a model run.
   ...(['9124853730', '9133317888'] as const).flatMap((id) =>
-    [1440, 1280, 768, 390].flatMap((width) => {
+    WIDTHS.flatMap((width) => {
       const common = {
         path: `/?match=${id}`,
         width,
@@ -725,7 +729,7 @@ async function fixtureText(name: string): Promise<string | null> {
   }
 }
 
-async function guardModelRoutes(context: BrowserContext, missing: string[]): Promise<void> {
+export async function guardModelRoutes(context: BrowserContext, missing: string[]): Promise<void> {
   const refuse = (what: string) => {
     missing.push(what);
     return { status: 599, contentType: 'application/json', body: '{"error":"no fixture"}' };
@@ -754,10 +758,9 @@ async function guardModelRoutes(context: BrowserContext, missing: string[]): Pro
   });
 }
 
-async function main(): Promise<void> {
-  const only = new Set(process.argv.slice(2));
-  // LIVE_MATCH names a real match being parsed now; its waiting state is shot as it is.
-  const live = process.env.LIVE_MATCH;
+// Every shot the script knows. LIVE_MATCH names a real match being parsed now; its waiting state
+// is shot as it is.
+export async function allShots(live = process.env.LIVE_MATCH): Promise<Shot[]> {
   const liveShots: Shot[] =
     live === undefined
       ? []
@@ -769,13 +772,97 @@ async function main(): Promise<void> {
             ready: 'Waiting for OpenDota',
           },
         ];
-  const all = [
+  return [
     ...SHOTS,
     await waitingShot(),
     await parseNotRequestedShot(),
     ...(await manyBansShots()),
     ...liveShots,
   ];
+}
+
+// Opens a shot's page in its state: its stubs, the viewport, the ready text, then its fills,
+// clicks and focus. The context must already have guardModelRoutes.
+export async function openShot(page: Page, shot: Shot): Promise<void> {
+  if (shot.block !== undefined) await page.route(shot.block, (route) => route.abort());
+  const { stub } = shot;
+  if (stub === 'hang') await page.route('**/api/matches**', () => undefined);
+  else if (stub !== undefined) {
+    await page.route('**/api/matches**', (route) => {
+      const url = route.request().url();
+      // Reviews go on to the guard; patch notes come from the real API, for the matches the
+      // stubs borrow.
+      if (/\/review(\?|\/|$)/.test(url)) return route.fallback();
+      if (url.endsWith('/patch-notes')) return route.continue();
+      const method = route.request().method();
+      const reply = isAnswer(stub) ? stub : method === 'POST' ? stub.POST : stub.GET;
+      return route.fulfill({
+        status: reply.status,
+        contentType: 'application/json',
+        body: typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body),
+      });
+    });
+  }
+  // Page routes answer before the context's guard: a live shot lets reviews through.
+  if (shot.live === true) {
+    await page.route(REVIEW_ROUTE, (route) => route.continue());
+    await page.route(QUESTION_ROUTE, (route) => route.continue());
+  }
+  // Registered after the match stub, so they answer first.
+  const { reviewStub, questionStub } = shot;
+  if (reviewStub !== undefined) {
+    await page.route(/\/api\/matches\/\d+\/review(\?player=\d+)?$/, (route) =>
+      reviewStub === 'hang'
+        ? undefined
+        : route.fulfill({
+            status: reviewStub.status,
+            contentType: 'application/json',
+            body: JSON.stringify(reviewStub.body),
+          }),
+    );
+  }
+  if (questionStub !== undefined) {
+    await page.route(/\/review\/questions$/, (route) =>
+      route.fulfill({
+        status: questionStub.status,
+        contentType: 'application/json',
+        body: JSON.stringify(questionStub.body),
+      }),
+    );
+  }
+  await page.setViewportSize({ width: shot.width, height: 900 });
+  await page.goto(`${BASE}${shot.path}`, {
+    waitUntil: stub === 'hang' || reviewStub === 'hang' ? 'domcontentloaded' : 'networkidle',
+  });
+  await page
+    .getByText(shot.ready)
+    .first()
+    .waitFor({ timeout: shot.waitMs ?? 20000 });
+  if (shot.viewportOnly === true || shot.element !== undefined) await loadAll(page);
+  for (const [selector, text] of shot.fill ?? []) {
+    await page.locator(selector).first().fill(text);
+  }
+  for (const target of shot.click ?? []) {
+    await page.locator(target).first().click();
+  }
+  if (shot.focus !== undefined) await page.locator(shot.focus).first().focus();
+  if (shot.after !== undefined) {
+    await page
+      .getByText(shot.after)
+      .first()
+      .waitFor({ timeout: shot.waitMs ?? 20000 });
+  }
+  if (shot.afterSelector !== undefined) {
+    await page
+      .locator(shot.afterSelector)
+      .first()
+      .waitFor({ timeout: shot.waitMs ?? 20000 });
+  }
+}
+
+async function main(): Promise<void> {
+  const only = new Set(process.argv.slice(2));
+  const all = await allShots();
   // A live shot spends a model run, so a run with no names leaves it out.
   const shots = all.filter((shot) => (only.size === 0 ? shot.live !== true : only.has(shot.name)));
   const skipped = all.filter((shot) => only.size === 0 && shot.live === true);
@@ -801,81 +888,8 @@ async function main(): Promise<void> {
           }
         });
         page.on('pageerror', (error) => messages.push(`pageerror: ${error.message}`));
-        if (shot.block !== undefined) await page.route(shot.block, (route) => route.abort());
-        const { stub } = shot;
-        if (stub === 'hang') await page.route('**/api/matches**', () => undefined);
-        else if (stub !== undefined) {
-          await page.route('**/api/matches**', (route) => {
-            // Patch notes and reviews come from the real API, for the matches the stubs borrow.
-            const url = route.request().url();
-            // Reviews go on to the guard; patch notes come from the real API.
-            if (/\/review(\?|\/|$)/.test(url)) return route.fallback();
-            if (url.endsWith('/patch-notes')) return route.continue();
-            const method = route.request().method();
-            const reply = isAnswer(stub) ? stub : method === 'POST' ? stub.POST : stub.GET;
-            return route.fulfill({
-              status: reply.status,
-              contentType: 'application/json',
-              body: typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body),
-            });
-          });
-        }
-        // Page routes answer before the context's guard: a live shot lets reviews through.
-        if (shot.live === true) {
-          await page.route(REVIEW_ROUTE, (route) => route.continue());
-          await page.route(QUESTION_ROUTE, (route) => route.continue());
-        }
         missing.length = 0;
-        // Registered after the match stub, so they answer first.
-        const { reviewStub, questionStub } = shot;
-        if (reviewStub !== undefined) {
-          await page.route(/\/api\/matches\/\d+\/review(\?player=\d+)?$/, (route) =>
-            reviewStub === 'hang'
-              ? undefined
-              : route.fulfill({
-                  status: reviewStub.status,
-                  contentType: 'application/json',
-                  body: JSON.stringify(reviewStub.body),
-                }),
-          );
-        }
-        if (questionStub !== undefined) {
-          await page.route(/\/review\/questions$/, (route) =>
-            route.fulfill({
-              status: questionStub.status,
-              contentType: 'application/json',
-              body: JSON.stringify(questionStub.body),
-            }),
-          );
-        }
-        await page.setViewportSize({ width: shot.width, height: 900 });
-        await page.goto(`${BASE}${shot.path}`, {
-          waitUntil: stub === 'hang' || reviewStub === 'hang' ? 'domcontentloaded' : 'networkidle',
-        });
-        await page
-          .getByText(shot.ready)
-          .first()
-          .waitFor({ timeout: shot.waitMs ?? 20000 });
-        if (shot.viewportOnly === true || shot.element !== undefined) await loadAll(page);
-        for (const [selector, text] of shot.fill ?? []) {
-          await page.locator(selector).first().fill(text);
-        }
-        for (const target of shot.click ?? []) {
-          await page.locator(target).first().click();
-        }
-        if (shot.focus !== undefined) await page.locator(shot.focus).first().focus();
-        if (shot.after !== undefined) {
-          await page
-            .getByText(shot.after)
-            .first()
-            .waitFor({ timeout: shot.waitMs ?? 20000 });
-        }
-        if (shot.afterSelector !== undefined) {
-          await page
-            .locator(shot.afterSelector)
-            .first()
-            .waitFor({ timeout: shot.waitMs ?? 20000 });
-        }
+        await openShot(page, shot);
         if (shot.viewportOnly === true || shot.element !== undefined) {
           // The pointer stays where it clicked and would hover what scrolls under it.
           await page.mouse.move(1, 1);
@@ -948,4 +962,7 @@ async function main(): Promise<void> {
   console.log(JSON.stringify(results, null, 2));
 }
 
-await main();
+// Run as a script, not when check-overflow.ts imports the shots.
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

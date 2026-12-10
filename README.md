@@ -1,5 +1,7 @@
 # backtrack
 
+[![CI](https://github.com/JZou-Code/backtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/JZou-Code/backtrack/actions/workflows/ci.yml)
+
 A review of a Dota 2 match after it ends.
 
 A visitor will enter a match id. The system will fetch the parsed match from the [OpenDota API](https://docs.opendota.com/), work out metrics, and write a review that cites the notes of the patch the game was played on. A daily job will find new patches and keep their notes.
@@ -24,6 +26,8 @@ In progress, local only. What exists:
 - limits for an open page: a limit on new lookups per address, a daily cap on parse requests, and a floor on OpenDota's daily allowance; a failed lookup can be tried again under a fixed rule
 
 Not built yet: a schedule that runs the patch sync each day; a counter store shared between processes; anything on AWS. The model path has run live on claude-sonnet-5-5 for three reviews and a handful of questions on two matches; the eval set is still four examples. The page has been checked in headless Chromium only. See [the roadmap](docs/roadmap.md).
+
+CI (`.github/workflows/ci.yml`) runs the format check, lint, type check, the API and web unit tests, the database tests on Postgres 17 and the web build, on each push to main and each pull request. It has no secrets and calls neither the model nor OpenDota.
 
 ## Run what exists
 
