@@ -4,6 +4,7 @@ import {
   broadcastLayout,
   columnTile,
   draftPhases,
+  nameSize,
   phaseColumns,
   type DraftSlotInput,
 } from './draftLayout.ts';
@@ -126,12 +127,31 @@ describe('broadcastLayout', () => {
     expect(broadcastLayout(CAPTAINS_DRAFT, 1232)?.tile).toBe(BROADCAST.maxTile);
   });
 
+  it('keeps a Captains Mode draft in one row on a 1024 pixel screen, its board 984 wide', () => {
+    expect(broadcastLayout(CAPTAINS, 984)?.tile).toBe(62);
+  });
+
   it('leaves the broadcast layout when its tiles would be too small or the board too narrow', () => {
-    // 13 tiles of 64 and what is around them take 1,008 pixels.
-    expect(broadcastLayout(CAPTAINS, 1008)?.tile).toBe(BROADCAST.minTile);
-    expect(broadcastLayout(CAPTAINS, 1007)).toBeNull();
+    // 13 tiles of 62 and what is around them take 982 pixels.
+    expect(broadcastLayout(CAPTAINS, 982)?.tile).toBe(BROADCAST.minTile);
+    expect(broadcastLayout(CAPTAINS, 981)).toBeNull();
+    // Captains Draft's 8 columns fit far narrower; the board's floor decides it.
+    expect(broadcastLayout(CAPTAINS_DRAFT, BROADCAST.minBoard)?.tile).toBe(96);
     expect(broadcastLayout(CAPTAINS_DRAFT, BROADCAST.minBoard - 1)).toBeNull();
     expect(broadcastLayout([], 1232)).toBeNull();
+  });
+});
+
+describe('nameSize', () => {
+  it('makes the names under narrower tiles smaller', () => {
+    expect([112, 76, 75, 68, 67, 62].map(nameSize)).toEqual([
+      '0.75rem',
+      '0.75rem',
+      '0.6875rem',
+      '0.6875rem',
+      '0.625rem',
+      '0.625rem',
+    ]);
   });
 });
 

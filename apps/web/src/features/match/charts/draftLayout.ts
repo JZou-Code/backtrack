@@ -49,13 +49,21 @@ export const BROADCAST = {
   // Extra space between two phases, on top of the gap.
   phaseGap: 8,
   // The tile's width is as large as fits, between these. Below the least the game's layout is
-  // used instead.
-  minTile: 64,
+  // used instead: under a narrower tile some hero names would break inside a word (nameSize).
+  minTile: 62,
   maxTile: 112,
   // Nor is the broadcast layout used on a board narrower than this, however few the phases'
   // columns: the game's layout gives a tablet larger tiles with their names in full.
-  minBoard: 960,
+  minBoard: 880,
 } as const;
+
+// The size of the names under the tiles. Measured on all 127 hero names in the page's font: at
+// these sizes each fits two lines under its tile without breaking inside a word.
+export function nameSize(tile: number): string {
+  if (tile >= 76) return '0.75rem';
+  if (tile >= 68) return '0.6875rem';
+  return '0.625rem';
+}
 
 export interface BroadcastPhase {
   kind: 'pick' | 'ban';

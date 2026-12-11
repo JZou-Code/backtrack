@@ -4,6 +4,12 @@ Draft. Ji will rewrite these in his own words.
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-11: the board stays in one row at 1024, and the header scales as one
+
+At a 1024 pixel window the Captains Mode board is 984 pixels wide and fell to the two-column layout, which looked sparse on a laptop. The broadcast layout now holds while its tiles are at least 62 pixels and the board at least 880: Captains Mode stays in one row from a 982 pixel board (a window of about 1,022), with 62 pixel tiles at 1024, and Captains Draft from an 880 pixel board (a window of about 920). The floor is 62 because the names under the tiles must fit: measured on all 127 hero names in the page's font, each fits two lines without breaking inside a word at 12 pixels from a 76 pixel tile, 11 from 68 and 10 from 62; under a 60 pixel tile Broodmother and Dawnbreaker break even at 10. Ban badges now have the same contrast as pick badges.
+
+In the header the portraits and the kill score scale together between the stacked layout (960) and a 1,220 pixel window: the portrait width is one clamp, and the score's numbers and label are sized from it. The teams' names sit in one row and the portraits and the score in the next, the score centred on the pictures, so the three share one centre line at every width above the stacked layout.
+
 ## 2026-12-11: CI on GitHub Actions
 
 One workflow, one job: install with `npm ci`, then the format check, lint, type check, the API and web unit tests, the database tests and the web build, each its own step so a failure names itself. Splitting into jobs would install the dependencies once per job for no clearer message. The database tests run on a Postgres 17 service, the version in docker-compose.yml. CI has no secrets: the model key is read from `.env` only and CI has none, so the sample generator answers, and no test reaches the network (checked by running the tests with every connection to another machine refused). The workflow may only read the repository; a newer push cancels the run before it. The overflow check is not in CI: it needs the dev servers with the stored matches and a browser.

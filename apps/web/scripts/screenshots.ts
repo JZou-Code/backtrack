@@ -131,6 +131,14 @@ const SHOTS: Shot[] = [
     ready: 'How the game went',
     probe: width === 1280 ? ('radar' as const) : ('review' as const),
   })),
+  // The Captains Draft match has no review fixture: its review is answered as unavailable.
+  ...[1280, 1024].map((width) => ({
+    name: `report-9133317888-${width}`,
+    path: '/?match=9133317888',
+    width,
+    ready: 'How the game went',
+    reviewStub: { status: 200, body: { status: 'unavailable', reason: 'no review for this shot' } },
+  })),
   ...[1440, 390].map((width) => ({
     name: `review-${MATCH}-chip-${width}`,
     path: `/?match=${MATCH}&player=2`,
@@ -225,7 +233,7 @@ const SHOTS: Shot[] = [
   // The header of an all-pick match, with its bans in one line, and of the unparsed turbo match,
   // which has none.
   ...['8855104859', '9125266122'].flatMap((id) =>
-    [1440, 768, 390].map((width) => ({
+    WIDTHS.map((width) => ({
       name: `top-${id}-${width}`,
       path: `/?match=${id}`,
       width,

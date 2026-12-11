@@ -10,6 +10,7 @@ import { HelpHeading } from '../../../components/index.ts';
 import {
   broadcastLayout,
   columnTile,
+  nameSize,
   draftPhases,
   type BroadcastLayout,
   type DraftPhase,
@@ -118,7 +119,15 @@ function BroadcastBoard({
   images: MatchView['images'];
 }): ReactElement {
   return (
-    <div className="draft-board draft-board-wide" style={{ gridTemplateColumns: layout.tracks }}>
+    <div
+      className="draft-board draft-board-wide"
+      style={
+        {
+          gridTemplateColumns: layout.tracks,
+          '--draft-name-size': nameSize(layout.tile),
+        } as CSSProperties
+      }
+    >
       {layout.phases.map((phase) => (
         <div
           key={phaseName(phase)}

@@ -2,13 +2,10 @@
 // resizes the window from 320 to 1600 pixels wide. At each width the page must not scroll
 // sideways. Reviews and questions come from the fixtures, as in the screenshot script, so no model
 // run starts. Run with the dev servers up:
-//   npm run check:overflow -w apps/web -- [--step 16] [state ...]
+//   npm run check:overflow -w apps/web -- [--step 16] [--from 320] [--to 1600] [state ...]
 // A state is a shot's name without its width, such as report-8855104859 or patches.
 import { chromium, type Page } from 'playwright';
 import { allShots, guardModelRoutes, openShot, type Shot } from './screenshots.ts';
-
-const FROM = 320;
-const TO = 1600;
 
 interface Overflow {
   width: number;
@@ -77,27 +74,36 @@ async function sideways(page: Page): Promise<Omit<Overflow, 'width'>> {
   });
 }
 
-function parseArgs(args: readonly string[]): { step: number; only: Set<string> } {
-  let step = 16;
-  const only = new Set<string>();
+interface Args {
+  step: number;
+  from: number;
+  to: number;
+  only: Set<string>;
+}
+
+function parseArgs(args: readonly string[]): Args {
+  const parsed: Args = { step: 16, from: 320, to: 1600, only: new Set() };
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i] ?? '';
-    if (arg === '--step') {
-      step = Number(args[i + 1]);
-      i += 1;
-    } else {
-      only.add(arg);
+    const option = /^--(step|from|to)$/.exec(arg)?.[1] as 'step' | 'from' | 'to' | undefined;
+    if (option === undefined) {
+      parsed.only.add(arg);
+      continue;
     }
+    const value = Number(args[i + 1]);
+    if (!Number.isInteger(value) || value < 1)
+      throw new Error(`${arg} takes a whole number of pixels`);
+    parsed[option] = value;
+    i += 1;
   }
-  if (!Number.isInteger(step) || step < 1) throw new Error('--step takes a whole number of pixels');
-  return { step, only };
+  return parsed;
 }
 
 async function main(): Promise<void> {
-  const { step, only } = parseArgs(process.argv.slice(2));
+  const { step, from, to, only } = parseArgs(process.argv.slice(2));
   const states = statesOf(await allShots(), only);
   const widths: number[] = [];
-  for (let width = FROM; width <= TO; width += step) widths.push(width);
+  for (let width = from; width <= to; width += step) widths.push(width);
   const started = Date.now();
   const results: Result[] = [];
   const browser = await chromium.launch({ headless: true });
@@ -136,7 +142,7 @@ async function main(): Promise<void> {
   const bad = results.filter((r) => r.failed !== undefined || r.overflows.length > 0);
   const seconds = Math.round((Date.now() - started) / 1000);
   console.log(
-    `${results.length} states at ${widths.length} widths (${FROM} to ${TO}, every ${step} px) in ${seconds} s: ${bad.length === 0 ? 'none scrolls sideways' : `${bad.length} with a problem`}`,
+    `${results.length} states at ${widths.length} widths (${from} to ${to}, every ${step} px) in ${seconds} s: ${bad.length === 0 ? 'none scrolls sideways' : `${bad.length} with a problem`}`,
   );
   if (bad.length > 0) process.exitCode = 1;
 }

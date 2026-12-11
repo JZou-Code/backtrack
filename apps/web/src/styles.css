@@ -503,26 +503,39 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* The teams' columns may be narrower than five full portraits: the portraits shrink rather than
-   push the page wider. */
+/* One grid for both teams and the score: the teams' names in the first row, their portraits in
+   the second, and the score in the second row too, centred on the pictures, so all three share one
+   centre line. The portraits and the score grow and shrink together with the page, between 56 and
+   88 pixels of portrait; the portraits may still shrink further rather than push the page wider. */
 .faceoff {
+  --portrait: clamp(56px, (100vw - 206px) / 11.2, 88px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
-  gap: 1.5rem;
+  grid-template-rows: auto auto;
+  column-gap: 1.5rem;
+  row-gap: 0.5rem;
 }
 
 .team {
-  display: grid;
-  gap: 0.5rem;
+  display: contents;
+}
+
+.team-radiant > * {
+  grid-column: 1;
+}
+
+.team-dire > * {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.team > :not(.team-name) {
+  grid-row: 2;
   min-width: 0;
 }
 
-.team-dire {
-  justify-items: end;
-}
-
 .team-name {
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -570,7 +583,7 @@ select {
 
 .portraits li {
   display: grid;
-  flex: 0 1 88px;
+  flex: 0 1 var(--portrait);
   gap: 0.3rem;
   min-width: 0;
 }
@@ -596,14 +609,17 @@ select {
 }
 
 .score {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding-bottom: 1.6rem;
+  height: calc(var(--portrait) * 9 / 16);
 }
 
 .score-value {
-  font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+  font-size: calc(var(--portrait) * 0.68);
   font-weight: 760;
   font-stretch: 70%;
   line-height: 1;
@@ -613,7 +629,7 @@ select {
   display: grid;
   justify-items: center;
   color: var(--muted);
-  font-size: var(--step-table);
+  font-size: calc(var(--portrait) * 0.16);
 }
 
 .score-note {
@@ -2163,14 +2179,27 @@ button.hero-name[aria-pressed='true'] {
     margin-top: 1.25rem;
   }
 
+  /* Stacked: the score, then each team's name and portraits. */
   .faceoff {
+    --portrait: 88px;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     justify-items: start;
     gap: 1rem;
   }
 
-  .team-dire {
-    justify-items: start;
+  .team {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .team > *,
+  .team > :not(.team-name),
+  .team-dire > * {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: auto;
   }
 
   .team-dire .portraits {
@@ -2179,7 +2208,17 @@ button.hero-name[aria-pressed='true'] {
 
   .score {
     order: -1;
-    padding-bottom: 0;
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+  }
+
+  .score-value {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+  }
+
+  .score-label {
+    font-size: var(--step-table);
   }
 
   .lanes {
@@ -3500,19 +3539,14 @@ button.hero-name[aria-pressed='true'] {
   min-width: 18px;
   height: 18px;
   padding: 0 3px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 9px;
   background: var(--panel);
-  color: var(--muted);
+  color: var(--text);
   font-size: 0.6875rem;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-
-.draft-pick .draft-number {
-  border-color: var(--muted);
-  color: var(--text);
-  font-weight: 650;
 }
 
 .draft-name {
@@ -3571,8 +3605,10 @@ button.hero-name[aria-pressed='true'] {
   gap: 3px;
 }
 
-/* Two lines under the tile: a long name wraps rather than being cut. */
+/* Two lines under the tile: a long name wraps rather than being cut. Narrower tiles take a smaller
+   size, set on the board. */
 .draft-board-wide .draft-name {
+  font-size: var(--draft-name-size, 0.75rem);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
